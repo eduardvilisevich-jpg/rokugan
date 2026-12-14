@@ -73,6 +73,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:.2em 0 .4em}
 #map{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 .tlab{font-size:17px;font-weight:800;letter-spacing:2px;fill:#2a1f16;fill-opacity:.62;stroke:#f7eedb;stroke-width:4px;stroke-opacity:.75;paint-order:stroke;stroke-linejoin:round;font-family:var(--serif)}
 #map.far .pname{display:none}
+#map:not(.far) .tlab{fill-opacity:.45;stroke-opacity:.6}
 #map.far .tlab{font-size:22px}
 .kj{font-family:var(--kanji)}
 #ticker{position:absolute;left:8px;top:8px;right:52px;background:rgba(31,26,21,.82);color:#f7efdd;font-size:12.5px;padding:6px 10px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -94,6 +95,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:.2em 0 .4em}
 #hand::-webkit-scrollbar{display:none}
 .tok{flex:0 0 auto;width:54px;height:60px;border-radius:50% 50% 44% 44%/40% 40% 60% 60%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),var(--tc);border:2px solid rgba(0,0,0,.25);box-shadow:0 2px 3px rgba(0,0,0,.25);position:relative;transition:transform .12s;cursor:pointer}
 .tok .kj{font-size:21px;line-height:1.05}
+.tok .ic{display:block;margin-top:2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .tok .nm{font-size:9.5px;line-height:1.1;text-align:center;opacity:.95}
 .tok .st{position:absolute;right:3px;top:1px;font-weight:800;font-size:14px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .tok.sel{transform:translateY(-7px);border-color:#fff;box-shadow:0 0 0 3px #1d1915,0 6px 10px rgba(0,0,0,.3)}
@@ -178,6 +180,16 @@ svg text{pointer-events:none}
   #players{padding:5px 6px}
   .pchip .k{width:24px;height:24px;font-size:14px}
 }
+
+#mine{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;margin:0 0 4px}
+#mine .ml{color:var(--ink2);margin-right:2px}
+#mine .mt{display:inline-flex;align-items:center;gap:3px;background:#fffaf0;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:8px;padding:2px 7px 2px 3px;cursor:pointer}
+#mine .mt .ic{background:var(--tc);border-radius:50%;padding:2px;width:20px;height:20px}
+.lg-row{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}
+.lg-row span:not(.lg-ic){font-size:13.5px;color:var(--ink2)}
+.lg-ic{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #1d1915;position:relative;color:#fff}
+.lg-ic i{position:absolute;font-style:normal;font-weight:800;font-size:18px;color:#fff}
+.lg-ic.dash{outline:2px dashed #8a4fa6;outline-offset:2px}
 </style></head><body>
 <script>'use strict';
 /* =====================================================================
@@ -825,12 +837,13 @@ function applyInner(st, a) {
         const e = baseEntry(st, a.onto);
         if (!e || tk(st, e.tok).owner !== p || e.up) return false;
         removeFrom(pl.hand, a.tok); e.bl.push(a.tok);
-        ev(st, pname(st, p) + ' кладёт благословение ' + t.str + '.', { place: e.pos });
+        ev(st, CLANS[pl.clan].name + ' кладёт благословение +' + t.str + ' на свой жетон (' + describePos(e.pos) + ').', { place: e.pos });
       } else {
         if (!a.pos || !spotAllowed(st, p, a.pos)) return false;
         removeFrom(pl.hand, a.tok);
         st.board.push({ tok: a.tok, pos: normPos(a.pos), bl: [], up: false });
-        ev(st, pname(st, p) + ' выкладывает жетон: ' + describePos(a.pos) + '.', { place: a.pos });
+        const where = a.pos.t === 'b' ? 'атака ' + P[a.pos.a].name + ' → ' + P[a.pos.b].name : a.pos.t === 's' ? 'атака с моря → ' + P[a.pos.q].name : (ctrl(st, a.pos.q) === p ? 'в свою провинцию ' : 'в провинцию ') + P[a.pos.q].name;
+        ev(st, CLANS[pl.clan].name + ' выкладывает закрытый жетон: ' + where + '.', { place: a.pos });
       }
       st.placedThisTurn = true;
       if (pl.clan === 'scorpion' && !pl.peeked && st.board.some(e => tk(st, e.tok).owner !== p && !e.up && e.bl.length === 0)) { st.peekPending = true; return true; }
@@ -1909,6 +1922,47 @@ return { bounds, MW, MH, LP, cells, segs, shared, slot, road, walls, gameAdj, ad
 if (typeof module !== 'undefined') module.exports = Geo;
 
 'use strict';
+/* Пиктограммы жетонов и особых меток (24×24). Основной цвет — fill (белый), «прорези» — currentColor (цвет жетона). */
+const Icons = (() => {
+  const burst = (n, R, r, cx, cy) => { let p = ''; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? r : R; p += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2); } return p + 'Z'; };
+  const star = (cx, cy, R) => burst(5, R, R * 0.45, cx, cy);
+  const I = {
+    // армия: самурайский шлем-кабуто с рогами
+    army: `<path d="M12 4.2 7.3.9c-.4 2.3.6 4.3 2.6 5.3zM12 4.2 16.7.9c.4 2.3-.6 4.3-2.6 5.3z"/><path d="M3.6 14.6C3.6 9.4 7.4 5.6 12 5.6s8.4 3.8 8.4 9z"/><path d="M1.8 14.2h20.4l-2.6 4.4H4.4z"/><path d="M5.2 19.2h13.6l-1.6 3H6.8z"/><rect x="10.4" y="8.3" width="3.2" height="4.4" rx=".8" fill="currentColor"/>`,
+    // флот: корабль с прямым парусом
+    navy: `<rect x="11.1" y="1.6" width="1.8" height="14" rx=".5"/><path d="M5.2 3.8h13.6c-.6 3-.6 6.4 0 9.4H5.2c.6-3 .6-6.4 0-9.4z"/><path d="M8 6.4h8M8 9.4h8" stroke="currentColor" stroke-width="1.1"/><path d="M1.5 14.6h21l-3.4 4.6H4.6z"/><path d="M1 21.6c1.8-1.2 3.6-1.2 5.5 0s3.7 1.2 5.5 0 3.7-1.2 5.5 0 3.7 1.2 5.5 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`,
+    // синоби: голова ниндзя в капюшоне
+    shinobi: `<path d="M12 1.8c-5.2 0-8.6 4.2-8.6 9.8 0 6 3.9 10.6 8.6 10.6s8.6-4.6 8.6-10.6c0-5.6-3.4-9.8-8.6-9.8z"/><path d="M19.6 6.4l3.9-2.6-.7 4.8zM20 9.6l3.6.6-2.6 2.6z"/><path d="M4.6 9.6h14.8v4.6H4.6z" fill="currentColor"/><path d="M6.6 12c1-1.3 3-1.4 4.2 0-1.2 1-3.2 1-4.2 0zM13.2 12c1.2-1.4 3.2-1.3 4.2 0-1 1-3 1-4.2 0z"/>`,
+    // рейд: взрыв
+    raid: `<path d="${burst(11, 11.6, 5.4, 12, 12)}"/><path d="${burst(7, 6.4, 3, 12, 12.4)}" fill="currentColor"/><circle cx="12" cy="12.4" r="1.8"/>`,
+    // дипломатия: чайник
+    diplomacy: `<circle cx="12" cy="3.2" r="1.4"/><path d="M8 7.4c0-1.7 1.8-2.9 4-2.9s4 1.2 4 2.9z"/><path d="M4.4 11.4c0-2.6 3.4-4.2 7.6-4.2s7.6 1.6 7.6 4.2v2.8c0 3.6-3.4 6.6-7.6 6.6s-7.6-3-7.6-6.6z"/><path d="M19.2 12.6l3.6-3.8 1 .9-3.4 5.2z"/><path d="M4.8 10.4c-3.4 0-3.9 5.2-.2 6.2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M7.5 13.6h9" stroke="currentColor" stroke-width="1.2"/>`,
+    // благословение: лотос
+    blessing: `<path d="M12 2.4c2.3 2.7 3.2 5.8 3.2 8.4s-1.4 5.3-3.2 6.4c-1.8-1.1-3.2-3.8-3.2-6.4s.9-5.7 3.2-8.4z"/><path d="M2.4 8.8c3.2 0 6 1.5 7.4 4.3 1 2 1 3.7.6 5.1-3.8-.4-7.7-4-8-9.4zM21.6 8.8c-3.2 0-6 1.5-7.4 4.3-1 2-1 3.7-.6 5.1 3.8-.4 7.7-4 8-9.4z"/><path d="M3.4 19.4h17.2c-1.6 1.8-4.8 2.8-8.6 2.8s-7-1-8.6-2.8z"/>`,
+    // блеф: маска театра но
+    bluff: `<path d="M12 1.6c-4.6 0-7.8 3.6-7.8 8.9 0 6.4 3.8 11.9 7.8 11.9s7.8-5.5 7.8-11.9c0-5.3-3.2-8.9-7.8-8.9z"/><path d="M6.9 9.6c.9-1.1 2.8-1.1 3.6 0-.8.9-2.7.9-3.6 0zM13.5 9.6c.8-1.1 2.7-1.1 3.6 0-.9.9-2.8.9-3.6 0zM8.8 16.3c2 1.5 4.4 1.5 6.4 0-.9 1.9-5.5 1.9-6.4 0zM11.3 11.6h1.4l.3 2.6h-2z" fill="currentColor"/>`,
+    // закрытый жетон: веер-рубашка
+    back: `<path d="M12 21 2.6 9.4C5 6 8.3 4.2 12 4.2S19 6 21.4 9.4z" opacity=".35"/><path d="M12 21 7.4 5.1M12 21l4.6-15.9M12 21V4.2M12 21 3.9 7.6M12 21l8.1-13.4" stroke="#fff" stroke-width=".9" opacity=".55"/>`,
+    // особые метки провинций
+    peace: `<path d="M2.6 12.6c3.2-.8 6-3.6 9.2-3.6 2.9 0 4.9 1.5 6 3.1l3.6-1.2-2.4 3.1c-1.4 3-4.2 4.8-7.8 4.8-4 0-6.9-2.3-8.6-6.2z"/><path d="M8.8 9.4C9.4 5.8 11.4 3.2 15 2.6c-.4 2.8-1.8 5.2-4.1 6.7z"/><circle cx="16.4" cy="11.4" r=".9" fill="currentColor"/>`,
+    scorched: `<path d="M12 1.6c1.1 3.7 6 5.5 6 11.2a6 6 0 0 1-12 0c0-2.8 1.5-4.6 3-5.9.1 2 1 3.2 2.4 3.7C10.4 8 10.6 4.6 12 1.6z"/><path d="M12 13.6c.4 1.4 2.3 2.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1 .5-1.7 1.1-2.2.1.7.4 1.1.9 1.3-.2-1 0-2.2.3-3.3z" fill="currentColor"/>`,
+    shrine: `<path d="M1.6 4.6c3.3 1 6.8 1.3 10.4 1.3s7.1-.3 10.4-1.3v2.6c-3.3.9-6.8 1.2-10.4 1.2S4.9 8.1 1.6 7.2z"/><path d="M4 10.4h16v2H4z"/><path d="M5.8 8.2h2.4v14H5.8zM15.8 8.2h2.4v14h-2.4z"/><path d="M11 7.9h2v4.5h-2z"/>`,
+    battlefield: `<path d="M3.4 2.2l13.2 13.2-1.6 1.6L1.8 3.8zM20.6 2.2 7.4 15.4l1.6 1.6L22.2 3.8z"/><path d="M5.2 16.4l2.4 2.4-3 3-2.4-2.4zM18.8 16.4l2.4 2.4 3-3-2.4-2.4z" transform="translate(-1.2 .2)"/><path d="M4.4 13.8l5.8 5.8M19.6 13.8l-5.8 5.8" stroke="#fff" stroke-width="2"/>`,
+    harbor: `<circle cx="12" cy="4" r="2.2" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="11" y="6" width="2" height="14"/><rect x="7.2" y="8.6" width="9.6" height="1.9" rx=".9"/><path d="M3.4 13.6c0 4.4 3.8 7.8 8.6 7.8s8.6-3.4 8.6-7.8l-2.8 1.4c-.5 2.8-3 4.6-5.8 4.6s-5.3-1.8-5.8-4.6z"/>`,
+    def: `<path d="M12 1.8l8.6 3.2v6.2c0 5.6-3.6 9.9-8.6 11.8-5-1.9-8.6-6.2-8.6-11.8V5z"/><path d="M12 4.6l5.8 2.2v4.4c0 3.8-2.4 6.9-5.8 8.3z" fill="currentColor" opacity=".35"/>`,
+    honor: `<path d="${star(12, 12.6, 11)}"/>`,
+    castle: `<path d="M3 21.6h18v-3H3z"/><path d="M5 18.6V12h14v6.6z"/><path d="M3.6 12.4 12 6.6l8.4 5.8z"/><path d="M7 6.6 12 2.6l5 4z"/><rect x="10.4" y="14.6" width="3.2" height="4" fill="currentColor"/>`,
+    sea: `<path d="M1 9c1.8-1.3 3.6-1.3 5.5 0s3.7 1.3 5.5 0 3.7-1.3 5.5 0 3.7 1.3 5.5 0M1 15c1.8-1.3 3.6-1.3 5.5 0s3.7 1.3 5.5 0 3.7-1.3 5.5 0 3.7 1.3 5.5 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
+  };
+  const NAMES = Object.keys(I);
+  function defs() { return NAMES.map(k => `<symbol id="ic-${k}" viewBox="0 0 24 24">${I[k]}</symbol>`).join(''); }
+  function use(k, x, y, size, color) { return `<use href="#ic-${k}" x="${(x - size / 2).toFixed(1)}" y="${(y - size / 2).toFixed(1)}" width="${size}" height="${size}" fill="#fff" color="${color}"/>`; }
+  function inline(k, size, color, cls) { return `<svg class="${cls || 'ic'}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="#fff" color="${color}" aria-hidden="true">${I[k]}</svg>`; }
+  return { I, defs, use, inline };
+})();
+if (typeof module !== 'undefined') module.exports = Icons;
+
+'use strict';
 /* =====================================================================
    Интерфейс: экраны, карта, панель хода, онлайн-комната
    ===================================================================== */
@@ -2411,9 +2465,9 @@ function enterGame() {
     <div id="players"></div>
     <div id="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
       <div id="ticker"></div>
-      <div id="zoom"><button data-z="follow" title="Следить за ходами">◎</button><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">⤢</button><button data-z="rot">⟲</button></div>
+      <div id="zoom"><button data-z="legend" title="Обозначения">?</button><button data-z="follow" title="Следить за ходами">◎</button><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">⤢</button><button data-z="rot">⟲</button></div>
       <div id="toast"></div></div>
-    <div id="panel"><div id="prompt"></div><div id="acts"></div><div id="hand"></div><div id="cards"></div></div>`;
+    <div id="panel"><div id="prompt"></div><div id="acts"></div><div id="hand"></div><div id="mine"></div><div id="cards"></div></div>`;
   if (App.mode === 'online') Net.setStatus(Net.status === 'ok' ? 'ok' : 'bad');
   bindMap();
   $('#zoom').onclick = (ev) => {
@@ -2421,6 +2475,7 @@ function enterGame() {
     const k = z.dataset.z;
     if (k === 'in') zoomBy(0.7); else if (k === 'out') zoomBy(1.4);
     else if (k === 'fit') animateView(fitView());
+    else if (k === 'legend') legendModal();
     else if (k === 'follow') { App.follow = !App.follow; LS.set('rk_follow', App.follow); toast(App.follow ? 'Камера следит за ходами соперников' : 'Камера больше не следит за ходами'); renderZoom(); }
     else { App.orient = orient() === 'land' ? 'port' : 'land'; LS.set('rk_orient', App.orient); App.view = null; App.staticKey = null; drawMap(); }
   };
@@ -2430,6 +2485,7 @@ function enterGame() {
   $('#hand').onclick = onHandClick;
   $('#acts').onclick = onActClick;
   $('#cards').onclick = onCardsClick;
+  $('#mine').onclick = (ev) => { const m = ev.target.closest('[data-mt]'); if (!m) return; const p = tokXY(m.dataset.mt); if (p) { focusOn([p], 0.45); pulseAt([p]); } };
   window.onresize = () => { App.view = null; App.staticKey = null; drawMap(); };
   App.seenActs = null;
   renderZoom();
@@ -2578,7 +2634,8 @@ function posXY(pos) { if (pos.t === 'c') return C(pos.q); if (pos.t === 's') ret
 function cellPath(q) { return 'M' + G.cells[q].map(([x, y]) => pt(x, y).map(n => n.toFixed(1)).join(',')).join('L') + 'Z'; }
 const segPath = (A, B) => { const a = pt(A[0], A[1]), b = pt(B[0], B[1]); return `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`; };
 function centerSlots(q) { return App.st.board.filter(e => e.pos.t === 'c' && e.pos.q === q); }
-function centerXY(q, i) { const [x, y] = C(q), ang = Math.PI * 0.62 + i * 0.78; return [x + Math.cos(ang) * 29, y + Math.sin(ang) * 29]; }
+const CANG = [180, 0, 148, 32, 212, 328, 116, 64].map(d => d * Math.PI / 180);
+function centerXY(q, i) { const [x, y] = C(q), ang = CANG[i % CANG.length], R = 31 + Math.floor(i / CANG.length) * 12; return [x + Math.cos(ang) * R, y + Math.sin(ang) * R]; }
 function tokXY(id) {
   const st = App.st, e = E.baseEntry(st, id) || st.board.find(x => x.bl.includes(id)); if (!e) return null;
   if (e.pos.t !== 'c') return posXY(e.pos);
@@ -2591,7 +2648,7 @@ function staticLayer() {
   let s = `<defs><pattern id="waves" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 13 q10 -8 20 0 t20 0" fill="none" stroke="#d7e3ea" stroke-width="1.2" opacity=".55"/></pattern>
     <pattern id="burnt" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#4a3a31"/><line x1="0" y1="0" x2="0" y2="8" stroke="#6b5243" stroke-width="3"/></pattern>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-opacity=".4"/></filter>
-    ${PIDS.map(q => `<clipPath id="cp${q}"><path d="${cellPath(q)}"/></clipPath>`).join('')}</defs>`;
+    ${PIDS.map(q => `<clipPath id="cp${q}"><path d="${cellPath(q)}"/></clipPath>`).join('')}${Icons.defs()}</defs>`;
   s += `<rect x="-600" y="-600" width="${W + 1200}" height="${H + 1200}" fill="#8fa9ba"/><rect x="-600" y="-600" width="${W + 1200}" height="${H + 1200}" fill="url(#waves)"/>`;
   s += '<g>' + PIDS.map(q => `<path d="${cellPath(q)}" fill="#e9dcb9" stroke="#e9dcb9" stroke-width="16" stroke-linejoin="round"/>`).join('') + '</g>';
   App.staticKey = key;
@@ -2617,15 +2674,21 @@ function staticLayer() {
   return s;
 }
 function chip(st, e, x, y, r, extra, opts) {
-  const t = st.tokens[e.tok], col = clanColor(st, t.owner);
-  const vis = opts && opts.reveal ? true : visibleToMe(st, e.tok);
-  const known = !(opts && opts.reveal) && st.known[App.me][e.tok] && t.owner !== App.me && !e.up;
-  const mineHidden = !(opts && opts.reveal) && t.owner === App.me && !e.up;
-  let s = `<g data-tok="${e.tok}" ${opts && opts.dim ? 'opacity=".35"' : ''}><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${mineHidden ? '#fff' : '#1d1915'}" stroke-width="${mineHidden ? 1.8 : 1.3}" ${mineHidden ? 'stroke-dasharray="3 2"' : ''} filter="url(#sh)"/>`;
-  const lab = vis ? tokenShort(t) : '?';
-  s += `<text x="${x}" y="${y + r * 0.37}" text-anchor="middle" font-size="${r * (lab.length > 2 ? 0.78 : 1.02)}" font-weight="800" fill="#fff">${esc(lab)}</text>`;
-  if (known) s += `<circle cx="${x + r * 0.85}" cy="${y - r * 0.85}" r="${r * 0.48}" fill="#fff" stroke="#1d1915" stroke-width=".8"/><text x="${x + r * 0.85}" y="${y - r * 0.62}" text-anchor="middle" font-size="${r * 0.62}">👁</text>`;
-  e.bl.forEach((b, i) => { s += `<circle cx="${x + r * 0.95}" cy="${y + r * 0.8 - i * 7}" r="${r * 0.56}" fill="#e9c35a" stroke="#6b4f12" stroke-width="1"/><text x="${x + r * 0.95}" y="${y + r * 1.0 - i * 7}" text-anchor="middle" font-size="${r * 0.62}" font-weight="800" fill="#3b2a05">+${st.tokens[b].str}</text>`; });
+  const t = st.tokens[e.tok], col = clanColor(st, t.owner), reveal = !!(opts && opts.reveal);
+  const vis = reveal || visibleToMe(st, e.tok);
+  const known = !reveal && st.known[App.me][e.tok] && t.owner !== App.me && !e.up;
+  const mineHidden = !reveal && t.owner === App.me && !e.up;
+  let s = `<g data-tok="${e.tok}" ${opts && opts.dim ? 'opacity=".35"' : ''}>`;
+  if (mineHidden) s += `<circle cx="${x}" cy="${y}" r="${r + 3}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.4"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#1d1915" stroke-width="1.3" filter="url(#sh)"/>`;
+  if (vis) {
+    s += Icons.use(t.kind, x, y - (t.str ? r * 0.06 : 0), r * 1.42, col);
+    if (t.str) s += `<circle cx="${x + r * 0.74}" cy="${y + r * 0.7}" r="${r * 0.52}" fill="#fffaf0" stroke="#1d1915" stroke-width=".9"/><text x="${x + r * 0.74}" y="${y + r * 0.7 + r * 0.2}" text-anchor="middle" font-size="${r * 0.68}" font-weight="800" fill="#1d1915">${t.str}</text>`;
+  } else {
+    s += Icons.use('back', x, y + r * 0.1, r * 1.45, col) + `<text x="${x}" y="${y + r * 0.45}" text-anchor="middle" font-size="${r * 1.25}" font-weight="900" fill="#fff" stroke="#1d1915" stroke-width="${(r * 0.16).toFixed(1)}" paint-order="stroke">?</text>`;
+  }
+  if (known) s += `<circle cx="${x - r * 0.8}" cy="${y - r * 0.8}" r="${r * 0.46}" fill="#fff" stroke="#1d1915" stroke-width=".8"/><text x="${x - r * 0.8}" y="${y - r * 0.6}" text-anchor="middle" font-size="${r * 0.58}">👁</text>`;
+  e.bl.forEach((b, i) => { const bx = x + r * 0.95, by = y - r * 0.75 - i * r * 0.7; s += `<circle cx="${bx}" cy="${by}" r="${r * 0.55}" fill="#e9c35a" stroke="#6b4f12" stroke-width="1"/>${Icons.use('blessing', bx, by - r * 0.05, r * 0.62, '#e9c35a')}<text x="${bx + r * 0.62}" y="${by + r * 0.62}" font-size="${r * 0.58}" font-weight="800" fill="#3b2a05" stroke="#fffaf0" stroke-width="2" paint-order="stroke">+${st.tokens[b].str}</text>`; });
   if (extra) s += extra;
   return s + '</g>';
 }
@@ -2665,8 +2728,8 @@ function drawMap() {
     if (!E.isCoastal(st, q)) continue;
     const [x, y] = seaXY(q), A = C(q);
     const e = occ['s' + q];
-    if (e) s += chip(st, e, x, y, 12, arrowTo(x, y, A[0], A[1], clanColor(st, st.tokens[e.tok].owner)), { reveal: !!rv, dim: dimOf(e) });
-    else s += `<g data-sea="${q}"><circle cx="${x}" cy="${y}" r="8.5" fill="#dfeaf1" stroke="#2f5d7c" stroke-width="1.2"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10" fill="#2f5d7c">〜</text></g>`;
+    if (e) s += chip(st, e, x, y, 13, arrowTo(x, y, A[0], A[1], clanColor(st, st.tokens[e.tok].owner), 13), { reveal: !!rv, dim: dimOf(e) });
+    else s += `<g data-sea="${q}"><circle cx="${x}" cy="${y}" r="9" fill="#2f5d7c" stroke="#dfeaf1" stroke-width="1.4"/>${Icons.use('sea', x, y, 12, '#2f5d7c')}</g>`;
   }
   s += '</g>';
   // слоты сухопутных границ
@@ -2674,7 +2737,7 @@ function drawMap() {
   for (const [a, b] of E.EDGES) {
     const [x, y] = slotXY(a, b), key = 'b' + Math.min(a, b) + '-' + Math.max(a, b);
     const e = occ[key];
-    if (e) { const T = C(e.pos.b); s += chip(st, e, x, y, 12, arrowTo(x, y, T[0], T[1], clanColor(st, st.tokens[e.tok].owner)), { reveal: !!rv, dim: dimOf(e) }); }
+    if (e) { const T = C(e.pos.b); s += chip(st, e, x, y, 13, arrowTo(x, y, T[0], T[1], clanColor(st, st.tokens[e.tok].owner), 13), { reveal: !!rv, dim: dimOf(e) }); }
     else s += `<g data-slot="${a}-${b}"><rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" transform="rotate(45 ${x} ${y})" fill="#fbf6ea" stroke="#3a3027" stroke-width="1.2"/></g>`;
   }
   s += '</g>';
@@ -2686,23 +2749,23 @@ function drawMap() {
     const h = E.provHonor(st, q);
     s += `<g data-q="${q}" filter="url(#sh)">`;
     s += `<circle cx="${x}" cy="${y}" r="18.5" fill="${col || '#fffaf0'}" stroke="${col ? '#1d1915' : '#7a6e5d'}" stroke-width="${col ? 1.6 : 1.4}"/>`;
-    if (sp && sp.k === 'scorched') s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="${col ? '#fff' : '#5b4a40'}" class="kj">焦</text>`;
+    if (sp && sp.k === 'scorched') s += `<circle cx="${x}" cy="${y}" r="18.5" fill="#5b4a40" stroke="#1d1915" stroke-width="1.4"/>` + Icons.use('scorched', x, y, 24, '#5b4a40');
     else if (h > 0) s += `<text x="${x - 1}" y="${y + 5}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${col ? '#fff' : '#9a6b08'}">${h}<tspan font-size="10">★</tspan></text>`;
     else s += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" fill="${col ? '#fff' : '#5a2a2a'}" class="kj">影</text>`;
-    if (P[q].printedDef) s += `<g><rect x="${x - 29}" y="${y - 25}" width="21" height="13" rx="3" fill="${P[q].shadow ? '#5a2a2a' : '#a8322a'}" stroke="#fff" stroke-width=".8"/><text x="${x - 18.5}" y="${y - 15.4}" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">${P[q].shadow ? '影' : '城'}+${P[q].printedDef}</text></g>`;
+    if (P[q].printedDef) { const bc = P[q].shadow ? '#5a2a2a' : '#a8322a'; s += `<g><rect x="${x - 32}" y="${y - 27}" width="25" height="15" rx="4" fill="${bc}" stroke="#fff" stroke-width=".9"/>${P[q].shadow ? `<text x="${x - 26}" y="${y - 16}" text-anchor="middle" font-size="9.5" fill="#fff" class="kj">影</text>` : Icons.use('castle', x - 25.5, y - 19.5, 11.5, bc)}<text x="${x - 14.5}" y="${y - 16}" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="800">+${P[q].printedDef}</text></g>`; }
     if (pr.up > 0) s += `<g><circle cx="${x + 15}" cy="${y + 13}" r="8" fill="#fffaf0" stroke="${col}" stroke-width="2"/><text x="${x + 15}" y="${y + 16.4}" text-anchor="middle" font-size="9.5" fill="#1d1915" font-weight="800">+${pr.up}</text></g>`;
     if (sp && sp.k !== 'scorched') {
-      const map = { peace: ['和 мир', '#3d8b4f'], shrine: ['社', '#7a4a1e'], battlefield: ['戦', '#6b5a3a'], harbor: ['港 порт', '#2f5d7c'], honor: ['誉' + (sp.set ? '=' : '+') + sp.v, '#a8740b'], def: ['守+' + sp.v, '#4b5d6b'] };
-      const [lab, c] = map[sp.k] || ['?', '#555'];
-      const w = 9 + lab.length * 6.5;
-      s += `<g><rect x="${x + 6}" y="${y - 27}" width="${w}" height="14" rx="4" fill="${c}" stroke="#fff" stroke-width=".8"/><text x="${x + 6 + w / 2}" y="${y - 17}" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">${lab}</text></g>`;
+      const map = { peace: ['peace', 'мир', '#3d8b4f'], shrine: ['shrine', '', '#7a4a1e'], battlefield: ['battlefield', '', '#6b5a3a'], harbor: ['harbor', 'порт', '#2f5d7c'], honor: ['honor', (sp.set ? '=' : '+') + sp.v, '#a8740b'], def: ['def', '+' + sp.v, '#4b5d6b'] };
+      const [ic, lab, c] = map[sp.k] || ['honor', '?', '#555'];
+      const w = 17 + lab.length * 6.2;
+      s += `<g><rect x="${x + 6}" y="${y - 29}" width="${w}" height="16" rx="5" fill="${c}" stroke="#fff" stroke-width=".9"/>${Icons.use(ic, x + 14, y - 21, 12, c)}${lab ? `<text x="${x + 21}" y="${y - 17}" font-size="9.5" fill="#fff" font-weight="800">${lab}</text>` : ''}</g>`;
     }
     const nm = P[q].name.replace(' · столица', ' ★');
     const nw = 8 + nm.length * 4.9;
     s += `<g class="pname"><rect x="${x - nw / 2}" y="${y + 20}" width="${nw}" height="12" rx="6" fill="#fffaf0" fill-opacity=".9"/><text x="${x}" y="${y + 29}" text-anchor="middle" font-size="8.6" fill="#2a241d" font-weight="600">${esc(nm)}</text></g></g>`;
     // жетоны в центре
     const cen = boardEntries.filter(e => e.pos.t === 'c' && e.pos.q === q);
-    cen.forEach((e, i) => { const [cx, cy] = centerXY(q, i); s += chip(st, e, cx, cy, 10.5, '', { reveal: !!rv, dim: dimOf(e) }); });
+    cen.forEach((e, i) => { const [cx, cy] = centerXY(q, i); s += chip(st, e, cx, cy, 11.5, '', { reveal: !!rv, dim: dimOf(e) }); });
   }
   s += '</g>';
   // подсветки
@@ -3031,9 +3094,9 @@ function revealToast(id) {
 /* ---------------- Панель хода и карты на руке ---------------- */
 const SHORT = { army: 'Армия', navy: 'Флот', shinobi: 'Синоби', blessing: 'Благосл.', diplomacy: 'Диплом.', raid: 'Рейд', bluff: 'Блеф' };
 function tokHtml(st, id, opts) {
-  const t = st.tokens[id], col = clanColor(st, t.owner), inf = TOKEN_INFO[t.kind];
+  const t = st.tokens[id], col = clanColor(st, t.owner);
   const cls = ['tok']; if (opts && opts.sel) cls.push('sel'); if (t.lock === st.round) cls.push('locked'); if (opts && opts.mini) cls.push('mini');
-  return `<div class="${cls.join(' ')}" data-${opts && opts.attr || 'hand'}="${id}" style="--tc:${col}"><span class="kj">${inf.kanji}</span>${t.str ? `<span class="st">${t.str}</span>` : ''}<span class="nm">${SHORT[t.kind]}</span></div>`;
+  return `<div class="${cls.join(' ')}" data-${opts && opts.attr || 'hand'}="${id}" style="--tc:${col}" title="${TOKEN_INFO[t.kind].name}">${Icons.inline(t.kind, opts && opts.mini ? 22 : 28, col)}${t.str ? `<span class="st">${t.str}</span>` : ''}<span class="nm">${SHORT[t.kind]}</span></div>`;
 }
 function canAct() { const { pend, mine } = myPend(); return { pend, mine, st: App.st }; }
 function canUseStart() { const st = App.st, { pend, mine } = myPend(); return mine && pend.kind === 'place' && !st.placedThisTurn && !st.peekPending && !App.ui.wiz && !App.ui.review; }
@@ -3143,6 +3206,56 @@ function renderPanel() {
   A.style.display = acts.length ? '' : 'none';
   H.innerHTML = pl.hand.map(id => tokHtml(st, id, { sel: handSel(id) })).join('') || '<span class="small">Рука пуста</span>';
   K.innerHTML = cardsHtml();
+  renderMine();
+}
+function renderMine() {
+  const st = App.st, M = $('#mine'); if (!M) return;
+  const mine = st.board.filter(e => st.tokens[e.tok].owner === App.me);
+  if (!mine.length || App.ui.review) { M.style.display = 'none'; M.innerHTML = ''; return; }
+  M.style.display = '';
+  M.innerHTML = '<span class="ml">Ваши жетоны на поле:</span>' + mine.map(e => {
+    const t = st.tokens[e.tok], col = clanColor(st, t.owner);
+    const bl = e.bl.reduce((a, b) => a + st.tokens[b].str, 0);
+    return `<span class="mt" data-mt="${e.tok}" style="--tc:${col}">${Icons.inline(t.kind, 16, col)}<b>${t.str || ''}${bl ? '+' + bl : ''}</b> ${esc(posShort(e.pos))}</span>`;
+  }).join('');
+}
+function posShort(pos) {
+  if (pos.t === 'b') return '→ ' + P[pos.b].name;
+  if (pos.t === 's') return '≈→ ' + P[pos.q].name;
+  return (App.st.prov[pos.q].owner === App.me ? '🛡 ' : '→ ') + P[pos.q].name;
+}
+function legendModal() {
+  const c = '#8a4fa6';
+  const ic = (k, col) => `<span class="lg-ic" style="background:${col || c}">${Icons.inline(k, 22, col || c)}</span>`;
+  const row = (icon, title, text) => `<div class="lg-row">${icon}<div><b>${title}</b><br><span>${text}</span></div></div>`;
+  modal(`<h2>Обозначения</h2>
+    <h3>Боевые жетоны</h3>
+    ${row(ic('army'), 'Армия (сила 1–6)', 'На границе — атака из вашей провинции, стрелка указывает цель. В центре своей провинции — защита.')}
+    ${row(ic('navy'), 'Флот', 'У побережья (кружок с волнами) — атака прибрежной провинции с моря. В центре своей прибрежной — защита.')}
+    ${row(ic('shinobi'), 'Синоби', 'В центр любой провинции: в чужой атакует, в своей защищает.')}
+    ${row(ic('raid'), 'Рейд', 'В чужую провинцию рядом с вашей: всё вокруг сбрасывается, провинция становится выжженной землёй навсегда.')}
+    ${row(ic('diplomacy'), 'Дипломатия', 'В свою провинцию: перемирие, все жетоны вокруг сбрасываются, атаковать её больше нельзя.')}
+    ${row(ic('blessing'), 'Благословение', 'Кладётся открытым на ваш жетон и добавляет ему силу (+2 или +3).')}
+    ${row(ic('bluff'), 'Блеф', 'Обманка: при раскрытии возвращается вам в руку.')}
+    ${row(`<span class="lg-ic" style="background:#b3343a">${Icons.inline('back', 22, '#b3343a')}<i>?</i></span>`, 'Закрытый жетон соперника', 'Цвет показывает клан. Что внутри — неизвестно до раскрытия.')}
+    ${row(`<span class="lg-ic dash" style="background:${c}">${Icons.inline('shinobi', 22, c)}</span>`, 'Ваш закрытый жетон', 'Пунктирная рамка: вы видите его, соперники — только «?».')}
+    ${row('<span class="lg-ic" style="background:#fff;color:#1d1915;font-size:18px">👁</span>', 'Подсмотренный жетон', 'Вы узнали его разведчиком, картой или способностью.')}
+    <h3>Карта</h3>
+    ${row('<span class="lg-ic" style="background:#fffaf0;color:#9a6b08;font-weight:800;border:1.5px solid #7a6e5d">2★</span>', 'Провинция', 'Число — честь в конце игры. Цвет кружка и рамка провинции — клан-владелец.')}
+    ${row(`<span class="lg-ic" style="background:#a8322a">${Icons.inline('castle', 20, '#a8322a')}</span>`, 'Столица +2 / Земли Тени +1', 'Встроенная защита провинции.')}
+    ${row('<span class="lg-ic" style="background:#fffaf0;color:#1d1915;font-weight:800;border:2px solid #8a4fa6">+1</span>', 'Открытые жетоны контроля', 'Каждый: +1 к защите и +1 честь в конце. Даются за успешную защиту.')}
+    ${row('<span class="lg-ic" style="background:#fbf6ea;border:1.5px solid #3a3027;border-radius:3px;transform:rotate(45deg) scale(.55)"></span>', 'Ромбик на границе', 'Место для армии: через эту границу можно атаковать.')}
+    ${row(`<span class="lg-ic" style="background:#2f5d7c">${Icons.inline('sea', 20, '#2f5d7c')}</span>`, 'Кружок с волнами', 'Место для флота: атака этой провинции с моря.')}
+    ${row(`<span class="lg-ic" style="background:#3d8b4f">${Icons.inline('peace', 20, '#3d8b4f')}</span>`, 'Перемирие', 'Нельзя атаковать и нельзя атаковать отсюда.')}
+    ${row(`<span class="lg-ic" style="background:#5b4a40">${Icons.inline('scorched', 20, '#5b4a40')}</span>`, 'Выжженная земля', 'Провинция уничтожена рейдом: её нельзя занять.')}
+    ${row(`<span class="lg-ic" style="background:#7a4a1e">${Icons.inline('shrine', 20, '#7a4a1e')}</span>`, 'Святыня', 'Провинцию нельзя атаковать.')}
+    ${row(`<span class="lg-ic" style="background:#6b5a3a">${Icons.inline('battlefield', 20, '#6b5a3a')}</span>`, 'Поле боя', 'Сюда нельзя дипломатию и рейд.')}
+    ${row(`<span class="lg-ic" style="background:#2f5d7c">${Icons.inline('harbor', 20, '#2f5d7c')}</span>`, 'Порт', 'Внутренняя провинция считается прибрежной.')}
+    ${row(`<span class="lg-ic" style="background:#a8740b">${Icons.inline('honor', 20, '#a8740b')}</span>`, 'Жетон чести', '+1/+2 чести, или «=4» (Бусидо).')}
+    ${row(`<span class="lg-ic" style="background:#4b5d6b">${Icons.inline('def', 20, '#4b5d6b')}</span>`, 'Жетон защиты', '+1/+2 к защите и +1 честь.')}
+    <p class="small">Толстая тёмная линия — граница территорий (регионов одного цвета). Пунктир — граница провинций внутри территории.</p>
+    <button class="primary" data-close style="width:100%">Понятно</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
 }
 function posText(pos) {
   if (pos.t === 'b') return 'атака ' + P[pos.a].name + ' → ' + P[pos.b].name;
@@ -3300,6 +3413,7 @@ function renderReviewPanel() {
   $('#acts').innerHTML = `<button data-act="rv-prev" ${rv.i ? '' : 'disabled'}>◀</button><button class="primary" data-act="${last ? 'rv-end' : 'rv-next'}">${last ? (App.st.phase === 'over' ? 'К итогам игры' : 'Продолжить игру') : 'Дальше ▶'}</button>${last ? '' : '<button data-act="rv-end">Пропустить</button>'}`;
   $('#hand').style.display = 'none';
   $('#cards').style.display = 'none';
+  $('#mine').style.display = 'none';
 }
 function reviewHighlights(it) {
   const out = [];
@@ -3398,7 +3512,7 @@ function showFinal() {
 function openMenu() {
   const st = App.st;
   const ev = st.events.slice(-120).reverse();
-  modal(`<div class="row" style="margin-bottom:10px"><button data-m="rules">Правила</button><button data-m="home">Главное меню</button></div>
+  modal(`<div class="row" style="margin-bottom:10px"><button data-m="legend">Обозначения</button><button data-m="rules">Правила</button><button data-m="home">Главное меню</button></div>
     ${App.mode === 'online' ? `<p class="small">Комната <b>${esc(Net.room)}</b> · <a href="#" data-m="link">ссылка-приглашение</a></p>` : ''}
     <h3>Журнал</h3><div class="loglist">${ev.map(e => `<div><span class="r">Р${e.r}</span>${esc(e.txt)}</div>`).join('')}</div>
     <p></p><button data-close style="width:100%">Закрыть</button>`);
@@ -3407,6 +3521,7 @@ function openMenu() {
     if (e.target.closest('[data-close]')) closeModal();
     if (!m) return;
     e.preventDefault(); closeModal();
+    if (m.dataset.m === 'legend') { legendModal(); return; }
     if (m.dataset.m === 'rules') renderRules();
     if (m.dataset.m === 'home') { if (App.mode === 'online') Net.close(); App.mode = null; renderHome(); }
     if (m.dataset.m === 'link') copy(inviteLink(Net.db, Net.room));
