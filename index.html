@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Рокуган"><meta name="theme-color" content="#2a241d">
+<title>Битва за Рокуган</title>
+<meta name="claude:search" content="Мобильная браузерная версия стратегической настольной игры о борьбе кланов за провинции Рокугана: игрок выкладывает закрытые приказы на карту, блефует и захватывает территории. Есть игра против ботов трёх уровней сложности и онлайн-комнаты для друзей. Карта в японском стиле с цветными территориями и жетонами кланов.">
+<style>:root{
+  --paper:#f4ecdc; --paper2:#eadfc8; --ink:#2a241d; --ink2:#5c5246; --red:#b3322a; --gold:#c99a2e;
+  --sea:#9fb5c4; --sea2:#8aa3b5; --ok:#2e8b57; --warn:#d68a1a; --line:#cbbd9f;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#fffaf0;border-radius:10px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button:disabled{opacity:.45}
+input,select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);width:100%}
+h1,h2,h3{font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,"Times New Roman",serif;font-weight:600;margin:.2em 0 .4em}
+.screen{display:none;flex:1;overflow:auto;padding:16px 16px calc(24px + var(--safe-b))}
+.screen.on{display:block}
+#game.on{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.hero{text-align:center;padding:26px 10px 10px}
+.hero .kan{font-size:64px;line-height:1;color:var(--red);font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.hero h1{font-size:30px}
+.hero p{color:var(--ink2);margin:.2em 0 1em}
+.menu{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto}
+.menu button{padding:14px;font-size:17px}
+.card{background:#fffaf0;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px auto;max-width:520px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;padding:8px 6px;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.clanpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.clanpick button{padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.clanpick button .k{font-size:22px;line-height:1}
+.clanpick button.on{outline:3px solid var(--ink)}
+.clanpick button.taken{opacity:.3}
+.small{font-size:12.5px;color:var(--ink2)}
+.err{color:var(--red);font-size:13px}
+.seat{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px dashed var(--line)}
+.seat:last-child{border-bottom:0}
+.seat .k{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex:0 0 34px}
+.seat .nm{flex:1}
+.seat select{width:auto;padding:5px}
+.codebox{font-size:30px;letter-spacing:6px;text-align:center;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+
+/* --- игра --- */
+#hdr{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--ink);color:#f4ecdc;font-size:13.5px;flex:0 0 auto}
+#hdr .rd{font-weight:700}
+#hdr .ph{flex:1;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdr button{background:transparent;border:0;color:#f4ecdc;padding:4px 8px;font-size:18px}
+#hdr .net{font-size:11px;padding:2px 6px;border-radius:6px;background:#3d6b45}
+#hdr .net.bad{background:#8a2c22}
+#players{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--paper2);flex:0 0 auto;scrollbar-width:none}
+#players::-webkit-scrollbar{display:none}
+.pchip{display:flex;align-items:center;gap:6px;background:#fffaf0;border:2px solid transparent;border-radius:12px;padding:3px 9px 3px 3px;white-space:nowrap;font-size:13px;flex:0 0 auto}
+.pchip.turn{border-color:var(--red);box-shadow:0 0 0 2px rgba(179,50,42,.18)}
+.pchip .k{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.pchip b{font-size:14px}
+.pchip .me{font-size:10px;background:var(--ink);color:#fff;border-radius:5px;padding:0 4px}
+#mapwrap{flex:1 1 auto;position:relative;overflow:hidden;background:var(--sea);touch-action:none}
+#map{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:6px;bottom:8px;display:flex;flex-direction:column;gap:5px}
+#zoom button{width:32px;height:32px;padding:0;border-radius:50%;background:rgba(255,250,240,.8);font-size:17px;line-height:1}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(42,36,29,.92);color:#fff;padding:8px 14px;border-radius:12px;font-size:14px;max-width:86%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}
+#panel{flex:0 0 auto;background:var(--paper);border-top:1px solid var(--line);padding:8px 10px calc(8px + var(--safe-b));max-height:46vh;overflow:auto}
+#prompt{font-size:14.5px;margin-bottom:6px;line-height:1.35}
+#prompt .warn{color:var(--warn);font-weight:600}
+#hand{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+#hand::-webkit-scrollbar{display:none}
+.tok{flex:0 0 auto;width:56px;height:62px;border-radius:14px 14px 28px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;border:2px solid rgba(0,0,0,.15);position:relative;transition:transform .12s}
+.tok .kj{font-size:21px;line-height:1.05;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.tok .nm{font-size:9.5px;opacity:.95;line-height:1.1;text-align:center}
+.tok .st{position:absolute;right:4px;top:2px;font-weight:800;font-size:14px}
+.tok.sel{transform:translateY(-6px);border-color:#fff;box-shadow:0 0 0 3px var(--ink)}
+.tok.locked{opacity:.35}
+.tok.mini{width:44px;height:48px}
+.tok.mini .kj{font-size:17px}
+#acts{display:flex;gap:6px;flex-wrap:wrap}
+#acts button{padding:8px 11px;font-size:14px}
+#acts .tcard{background:#fff3d6;border-color:#d8b56a}
+.modal{position:fixed;inset:0;background:rgba(30,24,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:var(--paper);width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + var(--safe-b))}
+.modal .box h2{margin-top:0}
+.objcard{border:1px solid var(--line);background:#fffaf0;border-radius:12px;padding:12px;margin:8px 0}
+.objcard b{font-size:16px}
+.objcard .pts{float:right;color:var(--red);font-weight:700}
+.loglist{font-size:13px;line-height:1.45}
+.loglist div{padding:3px 0;border-bottom:1px dotted var(--line)}
+.loglist .r{color:var(--ink2);font-size:11px;margin-right:4px}
+.res-line{padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.score-table{width:100%;border-collapse:collapse;font-size:14px}
+.score-table td,.score-table th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+.score-table td:first-child,.score-table th:first-child{text-align:left}
+.rules h3{margin-top:1.1em}
+.rules p,.rules li{line-height:1.5}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--paper2);font-size:12px;margin:0 2px}
+.fade{opacity:.6}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+svg text{pointer-events:none}
+.hl-ok{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+</style></head><body>
+<script>'use strict';
+/* =====================================================================
+   Битва за Рокуган — игровой движок (детерминированный, по журналу действий)
+   ===================================================================== */
+const Engine = (() => {
+
+/* ---------------- Данные ---------------- */
+const CLAN_ORDER = ['crab', 'crane', 'dragon', 'lion', 'phoenix', 'scorpion', 'unicorn'];
+const CLANS = {
+  crab:     { name: 'Краб',     gen: 'Краба',     color: '#4f6b85', light: '#c9d4de', kanji: '蟹', capital: 23, unique: ['navy', 3],
+              ability: 'Каждый ваш открытый жетон контроля даёт +2 защиты (а не +1).' },
+  crane:    { name: 'Журавль',  gen: 'Журавля',   color: '#3b8fc0', light: '#cfe4f1', kanji: '鶴', capital: 25, unique: ['diplomacy', 0],
+              ability: 'При ничьей в бою вы всегда побеждаете.' },
+  dragon:   { name: 'Дракон',   gen: 'Дракона',   color: '#3f8a55', light: '#cde3d2', kanji: '龍', capital: 2, unique: ['blessing', 3],
+              ability: 'Набирая жетоны, берите на один больше, затем верните один (не блеф) в запас.' },
+  lion:     { name: 'Лев',      gen: 'Льва',      color: '#c49512', light: '#f1e3b4', kanji: '獅', capital: 29, unique: ['army', 6],
+              ability: 'Ваш блеф, выложенный на защиту своей провинции, даёт +2 защиты и не сбрасывается.' },
+  phoenix:  { name: 'Феникс',   gen: 'Феникса',   color: '#de6f2a', light: '#f6d6bf', kanji: '鳳', capital: 4, unique: ['blessing', 3],
+              ability: 'Атакуя, вы игнорируете напечатанную на поле защиту столиц.' },
+  scorpion: { name: 'Скорпион', gen: 'Скорпиона', color: '#b3343a', light: '#efc9c9', kanji: '蠍', capital: 21, unique: ['shinobi', 3],
+              ability: 'Раз в раунд, выложив жетон, можете тайно посмотреть любой боевой жетон на поле.' },
+  unicorn:  { name: 'Единорог', gen: 'Единорога', color: '#8a4fa6', light: '#e3d0ec', kanji: '麟', capital: 6, unique: ['raid', 0],
+              ability: 'Перед раскрытием можете поменять местами два своих жетона на поле.' },
+};
+const TERRS = {
+  crab:     { name: 'Земли Краба',      fill: '#aeb9c2' },
+  crane:    { name: 'Земли Журавля',    fill: '#b9d6e4' },
+  dragon:   { name: 'Земли Дракона',    fill: '#b2c9a6' },
+  lion:     { name: 'Земли Льва',       fill: '#e6d08a' },
+  phoenix:  { name: 'Земли Феникса',    fill: '#e9b48b' },
+  scorpion: { name: 'Земли Скорпиона',  fill: '#d49a96' },
+  unicorn:  { name: 'Земли Единорога',  fill: '#cdb2d9' },
+  imperial: { name: 'Земли Императора', fill: '#e8d3a6' },
+  islands:  { name: 'Острова',          fill: '#c3bfd3' },
+  shadowN:  { name: 'Земли Тени (север)', fill: '#7c4b47', shadow: true },
+  shadowS:  { name: 'Земли Тени (юг)',    fill: '#7c4b47', shadow: true },
+};
+const TERR_ORDER = Object.keys(TERRS);
+
+// id: [территория, честь (звёзды), прибрежная, x, y]  — координаты по фото поля (альбомная ориентация)
+const PROV_RAW = {
+  1: ['dragon', 1, 0, 1725, 400],   2: ['dragon', 2, 0, 1700, 700],   3: ['phoenix', 2, 0, 1760, 1050],
+  4: ['phoenix', 2, 0, 1660, 900],  5: ['phoenix', 1, 1, 1640, 1185], 6: ['unicorn', 2, 0, 1555, 300],
+  7: ['lion', 2, 0, 1455, 615],     8: ['lion', 2, 1, 1310, 985],     9: ['crane', 2, 1, 985, 885],
+  10: ['crab', 3, 0, 905, 490],     11: ['shadowN', 0, 0, 625, 175],  12: ['imperial', 3, 1, 370, 625],
+  13: ['scorpion', 1, 0, 1150, 360],14: ['scorpion', 3, 0, 1215, 600],15: ['dragon', 3, 0, 1420, 825],
+  16: ['islands', 1, 1, 300, 960],  17: ['shadowS', 0, 1, 245, 285],  18: ['unicorn', 1, 0, 1365, 215],
+  19: ['crab', 2, 0, 640, 440],     20: ['imperial', 2, 1, 690, 850], 21: ['scorpion', 2, 0, 1040, 650],
+  22: ['islands', 2, 1, 505, 1150], 23: ['crab', 2, 1, 385, 470],     24: ['unicorn', 3, 0, 1390, 460],
+  25: ['crane', 2, 1, 1125, 945],   26: ['crab', 1, 0, 975, 215],     27: ['imperial', 3, 0, 680, 650],
+  28: ['islands', 1, 1, 255, 1090], 29: ['lion', 2, 0, 1240, 795],    30: ['crane', 3, 1, 865, 745],
+};
+// направление к морю для прибрежных провинций (единичный вектор в координатах фото)
+const SEA_DIR = { 5: [0.25, 1], 8: [-0.2, 1], 25: [0, 1], 9: [-0.1, 1], 30: [-0.3, 1], 20: [-1, 0.45], 12: [-0.55, 1],
+  23: [-1, 0.35], 17: [-1, 0.75], 16: [-1, -0.2], 22: [0.9, 0.5], 28: [-0.6, 0.85] };
+const EDGES = [
+  [1,2],[1,6],[1,7],[2,4],[2,7],[2,15],[3,4],[3,5],[3,8],[4,8],[4,15],[5,8],[6,7],[6,18],[6,24],
+  [7,14],[7,15],[7,24],[7,29],[8,15],[8,25],[8,29],[9,21],[9,25],[9,29],[9,30],[10,13],[10,19],[10,21],
+  [10,26],[10,27],[10,30],[11,17],[11,19],[11,23],[11,26],[12,19],[12,20],[12,23],[12,27],[13,14],[13,18],
+  [13,21],[13,24],[13,26],[14,21],[14,24],[14,29],[15,29],[16,22],[16,28],[17,23],[18,24],[18,26],[19,23],
+  [19,26],[19,27],[20,27],[20,30],[21,29],[21,30],[22,28],[25,29],[27,30],
+];
+const PIDS = Object.keys(PROV_RAW).map(Number);
+const P = {};
+for (const id of PIDS) {
+  const [terr, honor, coastal, x, y] = PROV_RAW[id];
+  P[id] = { id, terr, honor, coastal: !!coastal, x, y, adj: [], capital: null, shadow: !!TERRS[terr].shadow };
+}
+for (const [a, b] of EDGES) { P[a].adj.push(b); P[b].adj.push(a); }
+for (const c of CLAN_ORDER) P[CLANS[c].capital].capital = c;
+for (const id of PIDS) P[id].printedDef = P[id].capital ? 2 : (P[id].shadow ? 1 : 0);
+const TERR_PROVS = {};
+for (const t of TERR_ORDER) TERR_PROVS[t] = PIDS.filter(id => P[id].terr === t);
+// имена провинций: «Краб · столица», «Краб I» …
+(() => {
+  const roman = ['I', 'II', 'III', 'IV'];
+  for (const t of TERR_ORDER) {
+    const short = { crab: 'Краб', crane: 'Журавль', dragon: 'Дракон', lion: 'Лев', phoenix: 'Феникс', scorpion: 'Скорпион',
+      unicorn: 'Единорог', imperial: 'Имп. земли', islands: 'Острова', shadowN: 'Тень-север', shadowS: 'Тень-юг' }[t];
+    let k = 0;
+    const list = TERR_PROVS[t].slice().sort((a, b) => P[b].honor - P[a].honor || a - b);
+    for (const id of list) {
+      if (P[id].capital) P[id].name = short + ' · столица';
+      else if (P[id].shadow) P[id].name = TERRS[t].name;
+      else P[id].name = short + ' ' + roman[k++];
+    }
+  }
+})();
+
+const TOKEN_INFO = {
+  army:      { name: 'Армия',         kanji: '兵' },
+  navy:      { name: 'Флот',          kanji: '船' },
+  shinobi:   { name: 'Синоби',        kanji: '忍' },
+  blessing:  { name: 'Благословение', kanji: '祝' },
+  diplomacy: { name: 'Дипломатия',    kanji: '和' },
+  raid:      { name: 'Рейд',          kanji: '火' },
+  bluff:     { name: 'Блеф',          kanji: '空' },
+};
+// общий набор (26) + блеф; плюс клановый жетон = 27
+const COMMON_SET = [['army',1,6],['army',2,4],['army',3,3],['army',4,2],['army',5,1],['navy',1,2],['navy',2,1],
+  ['shinobi',1,1],['shinobi',2,1],['diplomacy',0,1],['raid',0,1],['blessing',2,2]];
+
+const CARDS = {
+  harbor:     { terr: 'crab',     name: 'Инженерный подвиг',     text: 'Положите порт во внутреннюю (не прибрежную) провинцию: теперь она прибрежная.' },
+  promotion:  { terr: 'crab',     name: 'Продвижение',           text: 'Верните армию, флот или синоби из своего сброса в руку. Затем уберите один жетон из руки в запас или в сброс.' },
+  honor:      { terr: 'crane',    name: 'Кодекс чести',          text: 'Положите по жетону +1 чести в две разные провинции (не Земли Тени).' },
+  peace:      { terr: 'crane',    name: 'Дипломатическая миссия',text: 'Положите перемирие в любую провинцию. Если это провинция соперника, добавьте 2 открытых жетона контроля в свою провинцию.' },
+  shrine:     { terr: 'dragon',   name: 'Священная земля',       text: 'Положите святыню: провинцию нельзя атаковать, но из неё можно атаковать.' },
+  purpose:    { terr: 'dragon',   name: 'Сила устремления',      text: 'Добавьте по открытому жетону контроля в две разные свои провинции.' },
+  bushido:    { terr: 'lion',     name: 'Бусидо',                text: 'Провинция (не Земли Тени) теперь приносит 4 чести вместо напечатанного значения.' },
+  battlefield:{ terr: 'lion',     name: 'Честный бой',           text: 'Положите поле боя: в эту провинцию нельзя выкладывать дипломатию и рейд.' },
+  kami:       { terr: 'phoenix',  name: 'Помощь ками',           text: 'Положите жетон +2 защиты (и +1 чести) в провинцию (не Земли Тени).' },
+  bless:      { terr: 'phoenix',  name: 'Благословение земель',  text: 'Уберите выжженную землю из провинции и займите её: 2 ваших жетона контроля, один открытый.' },
+  rebellion:  { terr: 'scorpion', name: 'Подъём восстания',      text: 'Уберите перемирие из провинции. Если провинция ваша, добавьте в неё 2 открытых жетона контроля.' },
+  spy:        { terr: 'scorpion', name: 'Сеть шпионов',          approx: true, text: 'Тайно посмотрите все жетоны в руке одного соперника.' },
+  exchange:   { terr: 'unicorn',  name: 'Культурный обмен',      text: 'Поменяйте местами все жетоны контроля между своей провинцией и провинцией соперника.' },
+  reinforce:  { terr: 'unicorn',  name: 'Подкрепление',          text: 'Верните до 2 армий из своего сброса в руку. Затем уберите столько же жетонов из руки в запас или в сброс.' },
+  port:       { terr: 'islands',  name: 'Процветающий порт',     text: 'Положите жетон +2 чести в провинцию (не Земли Тени).' },
+  pirates:    { terr: 'islands',  name: 'Пиратские набеги',      approx: true, text: 'Выжгите прибрежную провинцию (не Земли Тени, без перемирия): жетоны контроля из неё убираются.' },
+  levies:     { terr: 'imperial', name: 'Рекруты асигару',       text: 'Положите по жетону +1 защиты (и +1 чести) в три разные провинции (не Земли Тени).' },
+  harvest:    { terr: 'imperial', name: 'Обильный урожай',       text: 'Добавьте 2 открытых жетона контроля в свою провинцию.' },
+  dark:       { terr: 'shadowN',  name: 'Тёмные любимцы',        shadow: true, text: 'Пожертвуйте свой жетон контроля (не в Землях Тени). Тайно посмотрите до 4 боевых жетонов на поле, затем откройте и сбросьте один из них.' },
+  purge:      { terr: 'shadowN',  name: 'Изгнание слабых',       shadow: true, text: 'Сбросьте жетон из руки — в этот ход вы не выкладываете жетон. Откройте и сбросьте 2 боевых жетона на поле.' },
+  animate:    { terr: 'shadowS',  name: 'Оживление мёртвых',     shadow: true, text: 'Пожертвуйте свой жетон контроля (не в Землях Тени). Выложите жетон из своего сброса открытым по обычным правилам, затем сделайте обычный ход.' },
+  fear:       { terr: 'shadowS',  name: 'Вселить страх',         shadow: true, text: 'Пожертвуйте свой жетон контроля (не в Землях Тени). Уберите с поля до 2 особых жетонов.' },
+};
+const TERR_CARDS = {};
+for (const [id, c] of Object.entries(CARDS)) (TERR_CARDS[c.terr] = TERR_CARDS[c.terr] || []).push(id);
+
+const OBJECTIVES = {
+  crab:     { name: 'Последняя линия обороны', pts: 5,  text: 'Контролируйте столицу Краба или две провинции Земель Краба.' },
+  crane:    { name: 'Рисовая чаша империи',    pts: 6,  text: 'Контролируйте столицу Журавля или две провинции Земель Журавля.' },
+  dragon:   { name: 'Великая стена севера',    pts: 6,  text: 'Контролируйте столицу Дракона или две провинции Земель Дракона.' },
+  lion:     { name: 'Поля сражений',           pts: 7,  text: 'Контролируйте столицу Льва или две провинции Земель Льва.' },
+  phoenix:  { name: 'Великая библиотека',      pts: 7,  text: 'Контролируйте столицу Феникса или две провинции Земель Феникса.' },
+  scorpion: { name: 'Логово тайн',             pts: 7,  text: 'Контролируйте столицу Скорпиона или две провинции Земель Скорпиона.' },
+  unicorn:  { name: 'Двор пяти ветров',        pts: 6,  text: 'Контролируйте столицу Единорога или две провинции Земель Единорога.' },
+  sail:     { name: 'Путь паруса',             pts: 10, text: 'Контролируйте 6 прибрежных провинций.' },
+  empire:   { name: 'Изумрудная империя',      pts: 10, text: 'Контролируйте 6 соседних провинций, лежащих в 3 разных территориях.' },
+  humility: { name: 'Путь человечности',       pts: 10, text: 'Контролируйте наименьшее число провинций (ничья засчитывается).' },
+  influence:{ name: 'Сеть влияния',            pts: 10, text: 'Контролируйте хотя бы по одной провинции в 7 разных территориях.' },
+  lost:     { name: 'Завоевание потерянных земель', pts: 3, text: 'Контролируйте обе провинции Земель Тени.' },
+};
+const INITIATIVE_NEUTRAL = {
+  empire:     { name: 'Расцвет империи',   text: 'Первым становится игрок с наибольшим числом карт территорий.' },
+  tactics:    { name: 'Мастер тактики',    text: 'Первым становится игрок с наибольшим числом жетонов контроля на поле.' },
+  governance: { name: 'Мастер управления', text: 'Первым становится игрок, контролирующий больше всего провинций.' },
+};
+const SETUP_CONTROLS = { 2: 11, 3: 7, 4: 5, 5: 4 };
+
+/* ---------------- Случайность (детерминированная) ---------------- */
+function rand(st) {
+  st.rng = (st.rng + 0x6D2B79F5) >>> 0;
+  let t = st.rng;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function shuffle(st, arr) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand(st) * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+
+/* ---------------- Утилиты ---------------- */
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function posKey(pos) { return pos.t === 'b' ? 'b' + Math.min(pos.a, pos.b) + '-' + Math.max(pos.a, pos.b) : pos.t + pos.q; }
+function posTarget(pos) { return pos.t === 'b' ? pos.b : pos.q; }
+function posTouches(pos, q) { return pos.t === 'b' ? (pos.a === q || pos.b === q) : pos.q === q; }
+const tk = (st, id) => st.tokens[id];
+const clanOf = (st, p) => st.players[p].clan;
+function ctrl(st, q) { return st.prov[q].owner; }
+function spk(st, q) { const s = st.prov[q].sp; return s ? s.k : null; }
+function blocked(st, q) { const k = spk(st, q); return k === 'peace' || k === 'scorched'; }
+function isCoastal(st, q) { return P[q].coastal || spk(st, q) === 'harbor'; }
+function shrineBlocks(st, q, p) { return spk(st, q) === 'shrine' && ctrl(st, q) !== p; }
+function controlsOnBoard(st, p) { let n = 0; for (const q of PIDS) if (st.prov[q].owner === p) n += st.prov[q].down + st.prov[q].up; return n; }
+function provincesOf(st, p) { return PIDS.filter(q => st.prov[q].owner === p); }
+function ev(st, txt, extra) { st.events.push(Object.assign({ r: st.round, txt }, extra || {})); }
+function pname(st, p) { return st.players[p].name + ' (' + CLANS[st.players[p].clan].name + ')'; }
+function tokName(t) { const i = TOKEN_INFO[t.kind]; return i.name + (t.str ? ' ' + t.str : ''); }
+function entryOf(st, tokId) { return st.board.find(e => e.tok === tokId || e.bl.includes(tokId)); }
+function baseEntry(st, tokId) { return st.board.find(e => e.tok === tokId); }
+function entryStrength(st, e) { let s = tk(st, e.tok).str; for (const b of e.bl) s += tk(st, b).str; return s; }
+
+/* ---------------- Новая партия ---------------- */
+function newGame(cfg) {
+  const n = cfg.players.length;
+  if (n < 2 || n > 5) throw new Error('2–5 игроков');
+  const st = {
+    v: 1, rng: (cfg.seed >>> 0) || 12345, n, players: [], tokens: {}, prov: {}, board: [], terr: {},
+    init: [], first: 0, firstCard: { used: false }, round: 0, phase: 'objectives', turn: null, passes: 0,
+    placedThisTurn: false, peekPending: false, known: {}, events: [], res: null, step: 0, final: null,
+  };
+  const chosen = new Set(cfg.players.map(p => p.clan).filter(c => c && c !== 'random'));
+  const free = shuffle(st, CLAN_ORDER.filter(c => !chosen.has(c)));
+  cfg.players.forEach((pc, i) => {
+    let clan = pc.clan && pc.clan !== 'random' ? pc.clan : free.pop();
+    const pl = { name: pc.name || ('Игрок ' + (i + 1)), clan, bot: pc.bot || null, hand: [], pool: [], discard: [],
+      objChoices: [], objective: null, scouts: 2, shugenja: 1, ronin: false, peeked: false };
+    st.players.push(pl);
+    st.known[i] = {};
+    let k = 0;
+    const add = (kind, str, where) => { const id = i + '.' + (k++); st.tokens[id] = { id, owner: i, kind, str, lock: 0 }; pl[where].push(id); };
+    add('bluff', 0, 'hand');
+    for (const [kind, str, cnt] of COMMON_SET) for (let c = 0; c < cnt; c++) add(kind, str, 'pool');
+    add(CLANS[clan].unique[0], CLANS[clan].unique[1], 'pool');
+    shuffle(st, pl.pool);
+  });
+  for (const q of PIDS) st.prov[q] = { owner: null, down: 0, up: 0, sp: null };
+  for (const t of TERR_ORDER) { const opts = TERR_CARDS[t]; st.terr[t] = { card: opts[Math.floor(rand(st) * opts.length)], holder: null, used: false }; }
+  const objs = shuffle(st, Object.keys(OBJECTIVES));
+  st.players.forEach(pl => { pl.objChoices = [objs.pop(), objs.pop()]; });
+  st.players.forEach((pl, i) => { const c = CLANS[pl.clan].capital; st.prov[c].owner = i; st.prov[c].down = 1; });
+  // инициатива
+  const clanCards = shuffle(st, st.players.map(pl => pl.clan));
+  const firstClan = clanCards.shift();
+  st.first = st.players.findIndex(pl => pl.clan === firstClan);
+  const neutrals = shuffle(st, Object.keys(INITIATIVE_NEUTRAL));
+  const deck = clanCards.slice();
+  while (deck.length < 4 && neutrals.length) deck.push(neutrals.pop());
+  st.init = shuffle(st, deck);
+  st.setupLeft = st.players.map(() => SETUP_CONTROLS[n]);
+  ev(st, 'Партия началась. Первым ходит ' + pname(st, st.first) + '.');
+  st.phase = 'objectives';
+  return st;
+}
+
+/* ---------------- Ожидаемое действие ---------------- */
+function pending(st) {
+  switch (st.phase) {
+    case 'objectives': return { kind: 'objective', players: st.players.map((pl, i) => pl.objective ? -1 : i).filter(i => i >= 0) };
+    case 'setup': return { kind: 'setup', players: [st.turn] };
+    case 'dragon': return { kind: 'dragon', players: [st.players.findIndex(pl => pl.clan === 'dragon')] };
+    case 'cards': return { kind: 'cards', players: [st.turn] };
+    case 'place': return { kind: st.peekPending ? 'peek' : 'place', players: [st.turn] };
+    case 'unicorn': return { kind: 'unicorn', players: [st.players.findIndex(pl => pl.clan === 'unicorn')] };
+    default: return { kind: 'none', players: [] };
+  }
+}
+
+/* ---------------- Правила размещения ---------------- */
+// Законность жетона вида kind в позиции pos для игрока p (без учёта занятости границ)
+function kindLegalAt(st, p, kind, pos, ronin) {
+  if (pos.t === 'b') {
+    const { a, b } = pos;
+    if (!P[a].adj.includes(b)) return false;
+    if (blocked(st, a) || blocked(st, b)) return false;
+    if (shrineBlocks(st, a, p) || shrineBlocks(st, b, p)) return false;
+    if (kind !== 'army') return false;
+    if (ctrl(st, b) === p) return false;
+    if (ronin) return true;
+    return ctrl(st, a) === p;
+  }
+  const q = pos.q;
+  if (blocked(st, q) || shrineBlocks(st, q, p)) return false;
+  if (pos.t === 's') return kind === 'navy' && isCoastal(st, q) && ctrl(st, q) !== p;
+  const mine = ctrl(st, q) === p;
+  switch (kind) {
+    case 'army': return mine;
+    case 'navy': return mine && isCoastal(st, q);
+    case 'shinobi': return true;
+    case 'diplomacy': return mine && spk(st, q) !== 'battlefield' && !ronin;
+    case 'raid': return !mine && spk(st, q) !== 'battlefield' && !ronin;
+  }
+  return false;
+}
+const PLACE_KINDS = ['army', 'navy', 'shinobi', 'diplomacy', 'raid'];
+let ALL_POS = null;
+function allPositions() {
+  if (ALL_POS) return ALL_POS;
+  ALL_POS = [];
+  for (const q of PIDS) ALL_POS.push({ t: 'c', q });
+  for (const [a, b] of EDGES) { ALL_POS.push({ t: 'b', a, b }); ALL_POS.push({ t: 'b', a: b, b: a }); }
+  for (const q of PIDS) ALL_POS.push({ t: 's', q });
+  return ALL_POS;
+}
+function occupiedKeys(st) { const s = new Set(); for (const e of st.board) if (e.pos.t !== 'c') s.add(posKey(e.pos)); return s; }
+// Куда игрок вообще может положить жетон (законно для какого-нибудь вида — можно блефовать)
+function placementSpots(st, p) {
+  const occ = occupiedKeys(st), ronin = st.players[p].ronin, out = [];
+  for (const pos of allPositions()) {
+    if (pos.t !== 'c' && occ.has(posKey(pos))) continue;
+    if (pos.t === 's' && !isCoastal(st, pos.q)) continue;
+    if (PLACE_KINDS.some(k => kindLegalAt(st, p, k, pos, ronin))) out.push(pos);
+  }
+  return out;
+}
+function spotAllowed(st, p, pos) {
+  if (pos.t === 'b' && !P[pos.a].adj.includes(pos.b)) return false;
+  if (pos.t !== 'c' && occupiedKeys(st).has(posKey(pos))) return false;
+  if (pos.t === 's' && !isCoastal(st, pos.q)) return false;
+  return PLACE_KINDS.some(k => kindLegalAt(st, p, k, pos, st.players[p].ronin));
+}
+function raidTriggers(st, p, q) {
+  if (st.board.some(e => e.pos.t === 'c' && e.pos.q === q && tk(st, e.tok).owner === p && tk(st, e.tok).kind === 'shinobi')) return true;
+  return P[q].adj.some(r => ctrl(st, r) === p && spk(st, r) !== 'peace');
+}
+function blessTargets(st, p) { return st.board.filter(e => tk(st, e.tok).owner === p && !e.up).map(e => e.tok); }
+function targetable(st, e) { return e && e.bl.length === 0; } // благословлённые стопки защищены от карт и способностей
+
+/* ---------------- Перемещение жетонов ---------------- */
+function removeFrom(arr, id) { const i = arr.indexOf(id); if (i >= 0) arr.splice(i, 1); return i >= 0; }
+function toDiscard(st, tokId, lockBluff) {
+  const t = tk(st, tokId), pl = st.players[t.owner];
+  if (t.kind === 'bluff') { pl.hand.push(tokId); if (lockBluff) t.lock = st.round; }
+  else pl.discard.push(tokId);
+}
+function removeEntry(st, e, lockBluff) {
+  st.board.splice(st.board.indexOf(e), 1);
+  toDiscard(st, e.tok, lockBluff);
+  for (const b of e.bl) toDiscard(st, b, lockBluff);
+}
+function clearControls(st, q) { const s = st.prov[q]; s.owner = null; s.down = 0; s.up = 0; }
+function setSpecial(st, q, sp) {
+  const cur = spk(st, q);
+  if (cur === 'peace' || cur === 'scorched') return false;
+  st.prov[q].sp = sp; return true;
+}
+function sacrifice(st, p, q) {
+  const s = st.prov[q];
+  if (s.owner !== p || P[q].shadow) return false;
+  if (s.down > 0) s.down--; else s.up--;
+  if (s.down + s.up === 0) s.owner = null;
+  return true;
+}
+
+/* ---------------- Раунды ---------------- */
+function startRound(st) {
+  st.round++;
+  if (st.round > 5) { finish(st); return; }
+  if (st.round > 1) {
+    const card = st.init.shift();
+    if (card) {
+      let np = st.first;
+      if (CLANS[card]) np = st.players.findIndex(pl => pl.clan === card);
+      else {
+        const metric = p => card === 'empire' ? Object.values(st.terr).filter(t => t.holder === p && !t.used).length
+          : card === 'tactics' ? controlsOnBoard(st, p) : provincesOf(st, p).length;
+        const vals = st.players.map((_, p) => metric(p)); const mx = Math.max(...vals);
+        const tied = vals.map((v, p) => v === mx ? p : -1).filter(p => p >= 0);
+        if (!(tied.length === 1 && tied[0] === st.first)) {
+          for (let k = 1; k <= st.n; k++) { const c = ((st.first - k) % st.n + st.n) % st.n; if (tied.includes(c) && c !== st.first) { np = c; break; } }
+        }
+      }
+      st.first = np;
+      ev(st, 'Инициатива: «' + (CLANS[card] ? 'Клан ' + CLANS[card].gen : INITIATIVE_NEUTRAL[card].name) + '». Первый игрок — ' + pname(st, np) + '.', { kind: 'init' });
+    }
+  }
+  st.firstCard = { used: st.n <= 2 };
+  st.players.forEach((pl, p) => {
+    pl.ronin = controlsOnBoard(st, p) === 0;
+    if (pl.ronin) ev(st, pname(st, p) + ' — ронин: нет жетонов контроля на поле.');
+    pl.peeked = false;
+    for (const id of pl.hand) st.tokens[id].lock = 0;
+    const target = pl.clan === 'dragon' ? 7 : 6;
+    while (pl.hand.length < target && pl.pool.length) pl.hand.push(pl.pool.splice(Math.floor(rand(st) * pl.pool.length), 1)[0]);
+  });
+  const di = st.players.findIndex(pl => pl.clan === 'dragon');
+  if (di >= 0 && st.players[di].hand.filter(id => tk(st, id).kind !== 'bluff').length > 0 && st.players[di].hand.length > 6) { st.phase = 'dragon'; return; }
+  afterDraw(st);
+}
+function upkeepCardsOf(st, p) { return TERR_ORDER.filter(t => st.terr[t].holder === p && !st.terr[t].used && !CARDS[st.terr[t].card].shadow).map(t => st.terr[t].card); }
+function shadowCardsOf(st, p) { return TERR_ORDER.filter(t => st.terr[t].holder === p && !st.terr[t].used && CARDS[st.terr[t].card].shadow).map(t => st.terr[t].card); }
+function afterDraw(st) {
+  if (st.round > 1 && st.players.some((_, p) => upkeepCardsOf(st, p).length)) {
+    st.phase = 'cards'; st.turn = st.first; st.passes = 0; skipCardTurns(st);
+  } else startPlacement(st);
+}
+function skipCardTurns(st) {
+  while (st.phase === 'cards') {
+    if (st.passes >= st.n) { startPlacement(st); return; }
+    if (upkeepCardsOf(st, st.turn).length) return;
+    st.passes++; st.turn = (st.turn + 1) % st.n;
+  }
+}
+function startPlacement(st) {
+  st.phase = 'place'; st.turn = st.first; st.placedThisTurn = false; st.peekPending = false;
+  ev(st, 'Раунд ' + st.round + ': размещение. Начинает ' + pname(st, st.first) + '.', { kind: 'phase' });
+  if (isDone(st, st.turn)) nextTurn(st);
+}
+function canPlaceAny(st, p) {
+  const pl = st.players[p];
+  const usable = pl.hand.filter(id => tk(st, id).lock !== st.round);
+  if (usable.some(id => tk(st, id).kind !== 'blessing') && placementSpots(st, p).length) return true;
+  return usable.some(id => tk(st, id).kind === 'blessing') && blessTargets(st, p).length > 0;
+}
+function isDone(st, p) { return st.players[p].hand.length <= 1 || !canPlaceAny(st, p); }
+function nextTurn(st) {
+  st.peekPending = false; st.placedThisTurn = false;
+  for (let k = 1; k <= st.n; k++) {
+    const c = (st.turn + k) % st.n;
+    if (!isDone(st, c)) { st.turn = c; return; }
+  }
+  endPlacement(st);
+}
+function unicornCanSwap(st) {
+  const u = st.players.findIndex(pl => pl.clan === 'unicorn');
+  return u >= 0 && st.board.filter(e => tk(st, e.tok).owner === u && e.bl.length === 0).length >= 2;
+}
+function endPlacement(st) {
+  st.turn = null;
+  if (unicornCanSwap(st)) { st.phase = 'unicorn'; return; }
+  resolve(st);
+}
+
+/* ---------------- Фаза исполнения ---------------- */
+function resolve(st) {
+  const rep = { round: st.round, placed: [], illegal: [], raids: [], peace: [], battles: [], claims: [] };
+  st.phase = 'resolve';
+  for (const e of st.board) { e.up = true; rep.placed.push({ tok: e.tok, bl: e.bl.slice(), pos: e.pos }); }
+  // 2. блеф и незаконные жетоны
+  const verdict = (e, raidsToo) => {
+    const t = tk(st, e.tok), owner = t.owner, ronin = st.players[owner].ronin;
+    if (e.bl.length && !['army', 'navy', 'shinobi'].includes(t.kind)) return 'illegal';
+    if (t.kind === 'bluff') {
+      if (st.players[owner].clan === 'lion' && e.pos.t === 'c' && ctrl(st, e.pos.q) === owner && !blocked(st, e.pos.q) && !shrineBlocks(st, e.pos.q, owner)) return 'ok';
+      return 'bluff';
+    }
+    if (!kindLegalAt(st, owner, t.kind, e.pos, ronin)) return 'illegal';
+    if (t.kind === 'raid' && raidsToo && !raidTriggers(st, owner, e.pos.q)) return 'illegal';
+    return 'ok';
+  };
+  for (const pass of [false, true]) {
+    for (const e of st.board.slice()) {
+      if (pass === false && tk(st, e.tok).kind === 'raid') continue;
+      if (pass === true && tk(st, e.tok).kind !== 'raid') continue;
+      const v = verdict(e, pass);
+      if (v !== 'ok') { rep.illegal.push({ tok: e.tok, why: v, pos: e.pos }); removeEntry(st, e); }
+    }
+  }
+  // 3. рейды
+  const raidQs = [...new Set(st.board.filter(e => tk(st, e.tok).kind === 'raid').map(e => e.pos.q))];
+  for (const q of raidQs) {
+    const by = [...new Set(st.board.filter(e => e.pos.t === 'c' && e.pos.q === q && tk(st, e.tok).kind === 'raid').map(e => tk(st, e.tok).owner))];
+    const lost = st.prov[q].owner;
+    for (const e of st.board.slice()) if (posTouches(e.pos, q)) removeEntry(st, e);
+    clearControls(st, q); st.prov[q].sp = { k: 'scorched' };
+    rep.raids.push({ q, by, lost });
+    ev(st, 'Рейд: ' + P[q].name + ' превращена в выжженную землю.', { kind: 'raid', q });
+  }
+  // 4. дипломатия
+  for (const e of st.board.slice()) {
+    if (!st.board.includes(e)) continue;
+    const t = tk(st, e.tok);
+    if (t.kind !== 'diplomacy') continue;
+    const q = e.pos.q;
+    for (const x of st.board.slice()) if (posTouches(x.pos, q)) removeEntry(st, x);
+    st.prov[q].sp = { k: 'peace' };
+    rep.peace.push({ q, by: t.owner });
+    ev(st, 'Перемирие: ' + P[q].name + ' (' + CLANS[clanOf(st, t.owner)].name + ').', { kind: 'peace', q });
+  }
+  // 5. бои (одновременно)
+  const outcomes = [];
+  for (const q of PIDS) {
+    if (blocked(st, q)) continue;
+    const owner = ctrl(st, q);
+    const atk = {}, atkEntries = [];
+    let def = 0, realDef = false, defEntries = [];
+    for (const e of st.board) {
+      if (!posTouches(e.pos, q)) continue;
+      const t = tk(st, e.tok);
+      if (e.pos.t === 'b') { if (e.pos.b !== q) continue; }
+      if (e.pos.t === 'c' && t.owner === owner) {
+        defEntries.push(e);
+        if (t.kind === 'bluff') def += 2; else { def += entryStrength(st, e); realDef = true; }
+        continue;
+      }
+      atk[t.owner] = (atk[t.owner] || 0) + entryStrength(st, e);
+      atkEntries.push(e);
+    }
+    const attackers = Object.keys(atk).map(Number);
+    if (!attackers.length) {
+      if (owner !== null && realDef) outcomes.push({ q, kind: 'hold', owner, def, attackers: [] });
+      continue;
+    }
+    const s = st.prov[q];
+    const bonus = (s.sp && s.sp.k === 'def' ? s.sp.v : 0) + (owner !== null ? s.up * (clanOf(st, owner) === 'crab' ? 2 : 1) : 0);
+    const D = def + bonus + P[q].printedDef;
+    const Dfor = i => (clanOf(st, i) === 'phoenix' && P[q].capital) ? D - P[q].printedDef : D;
+    const M = Math.max(...attackers.map(i => atk[i]));
+    const top = attackers.filter(i => atk[i] === M);
+    let winner = null;
+    const crane = top.find(i => clanOf(st, i) === 'crane');
+    if (top.length > 1) { if (crane !== undefined && M >= Dfor(crane)) winner = crane; }
+    else { const i = top[0]; if (M > Dfor(i) || (M === Dfor(i) && clanOf(st, i) === 'crane')) winner = i; }
+    const list = attackers.map(i => ({ p: i, total: atk[i], vs: Dfor(i) }));
+    outcomes.push({ q, kind: winner !== null ? 'taken' : (owner !== null ? 'defended' : 'repelled'), owner, winner, def: D, attackers: list });
+  }
+  for (const o of outcomes) {
+    const s = st.prov[o.q];
+    if (o.kind === 'taken') { clearControls(st, o.q); s.owner = o.winner; s.down = 1; }
+    else if (o.kind === 'defended' || o.kind === 'hold') { s.up++; }
+    rep.battles.push(o);
+    if (o.kind === 'taken') ev(st, P[o.q].name + ': ' + pname(st, o.winner) + ' захватывает провинцию.', { kind: 'battle', q: o.q });
+    else if (o.kind === 'defended') ev(st, P[o.q].name + ': ' + pname(st, o.owner) + ' отбивает атаку.', { kind: 'battle', q: o.q });
+  }
+  for (const e of st.board.slice()) removeEntry(st, e);
+  // 6. территории
+  for (const t of TERR_ORDER) {
+    const qs = TERR_PROVS[t].filter(q => spk(st, q) !== 'scorched');
+    if (!qs.length) continue;
+    const o = ctrl(st, qs[0]);
+    if (o === null || !qs.every(q => ctrl(st, q) === o)) continue;
+    const card = st.terr[t];
+    if (!card.used && card.holder !== o) {
+      card.holder = o; rep.claims.push({ terr: t, p: o, card: card.card });
+      ev(st, pname(st, o) + ' получает карту территории «' + CARDS[card.card].name + '» (' + TERRS[t].name + ').', { kind: 'claim' });
+    }
+  }
+  st.res = rep;
+  startRound(st);
+}
+
+/* ---------------- Подсчёт ---------------- */
+function controlledTerritories(st, p) {
+  return TERR_ORDER.filter(t => {
+    if (TERRS[t].shadow) return false;
+    const qs = TERR_PROVS[t].filter(q => spk(st, q) !== 'scorched');
+    return qs.length && qs.every(q => ctrl(st, q) === p);
+  });
+}
+function provHonor(st, q) {
+  const s = st.prov[q].sp;
+  let h = P[q].honor;
+  if (s && s.k === 'honor') h = s.set ? s.v : h + s.v;
+  if (s && s.k === 'def') h += 1;
+  return h;
+}
+function objectiveMet(st, p, id) {
+  const mine = provincesOf(st, p), has = q => ctrl(st, q) === p;
+  if (CLANS[id]) return has(CLANS[id].capital) || mine.filter(q => P[q].terr === id).length >= 2;
+  switch (id) {
+    case 'sail': return mine.filter(q => isCoastal(st, q)).length >= 6;
+    case 'humility': return st.players.every((_, o) => provincesOf(st, o).length >= mine.length);
+    case 'influence': return new Set(mine.map(q => P[q].terr)).size >= 7;
+    case 'lost': return has(11) && has(17);
+    case 'empire': {
+      const set = new Set(mine), seen = new Set();
+      const grow = (cur) => {
+        const key = cur.slice().sort((a, b) => a - b).join(',');
+        if (seen.has(key)) return false; seen.add(key);
+        if (cur.length === 6) return new Set(cur.map(q => P[q].terr)).size >= 3;
+        if (seen.size > 20000) return false;
+        const nb = new Set(); for (const q of cur) for (const r of P[q].adj) if (set.has(r) && !cur.includes(r)) nb.add(r);
+        for (const r of nb) if (grow(cur.concat([r]))) return true;
+        return false;
+      };
+      return mine.some(q => grow([q]));
+    }
+  }
+  return false;
+}
+function score(st, p) {
+  const mine = provincesOf(st, p);
+  const prov = mine.reduce((s, q) => s + provHonor(st, q), 0);
+  const faceup = mine.filter(q => !P[q].shadow).reduce((s, q) => s + st.prov[q].up, 0);
+  const terrs = controlledTerritories(st, p);
+  const obj = st.players[p].objective;
+  const objPts = obj && objectiveMet(st, p, obj) ? OBJECTIVES[obj].pts : 0;
+  return { prov, faceup, terr: terrs.length * 5, terrs, obj: objPts, objMet: objPts > 0, total: prov + faceup + terrs.length * 5 + objPts, provinces: mine.length };
+}
+function finish(st) {
+  st.round = 5; st.phase = 'over';
+  const scores = st.players.map((_, p) => score(st, p));
+  const key = p => [scores[p].total, scores[p].terrs.length, scores[p].provinces];
+  let best = [0];
+  for (let p = 1; p < st.n; p++) {
+    const a = key(p), b = key(best[0]);
+    const cmp = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    if (cmp > 0) best = [p]; else if (cmp === 0) best.push(p);
+  }
+  st.final = { scores, winners: best };
+  ev(st, 'Игра окончена. ' + (best.length > 1 ? 'Общая победа: ' : 'Побеждает ') + best.map(p => pname(st, p)).join(', ') + '.', { kind: 'over' });
+}
+
+/* ---------------- Применение действий ---------------- */
+function apply(st, a) {
+  try { const ok = applyInner(st, a); if (ok) st.step++; return ok; }
+  catch (e) { if (typeof console !== 'undefined') console.warn('action error', a, e); return false; }
+}
+function applyInner(st, a) {
+  const p = a.p;
+  if (typeof p !== 'number' || p < 0 || p >= st.n) return false;
+  if (a.step !== undefined && a.step !== st.step) return false;
+  const pl = st.players[p];
+  switch (a.type) {
+    case 'objective': {
+      if (st.phase !== 'objectives' || pl.objective || !pl.objChoices.includes(a.pick)) return false;
+      pl.objective = a.pick;
+      ev(st, pname(st, p) + ' выбирает секретную цель.');
+      if (st.players.every(x => x.objective)) { st.phase = 'setup'; st.turn = st.first; }
+      return true;
+    }
+    case 'setup': {
+      if (st.phase !== 'setup' || st.turn !== p || !PIDS.includes(a.q) || st.prov[a.q].owner !== null) return false;
+      st.prov[a.q].owner = p; st.prov[a.q].down = 1; st.setupLeft[p]--;
+      ev(st, pname(st, p) + ' занимает ' + P[a.q].name + '.', { q: a.q });
+      if (st.setupLeft.every(x => x === 0)) { st.turn = null; startRound(st); return true; }
+      for (let k = 1; k <= st.n; k++) { const c = (p + k) % st.n; if (st.setupLeft[c] > 0) { st.turn = c; break; } }
+      return true;
+    }
+    case 'dragon': {
+      if (st.phase !== 'dragon' || pl.clan !== 'dragon' || !pl.hand.includes(a.tok) || tk(st, a.tok).kind === 'bluff') return false;
+      removeFrom(pl.hand, a.tok); pl.pool.push(a.tok);
+      ev(st, pname(st, p) + ' возвращает один жетон в запас.');
+      afterDraw(st); return true;
+    }
+    case 'pass': {
+      if (st.phase !== 'cards' || st.turn !== p) return false;
+      st.passes++; st.turn = (st.turn + 1) % st.n; skipCardTurns(st); return true;
+    }
+    case 'card': return playCard(st, p, a);
+    case 'scout': case 'shugenja': case 'firstcard': {
+      if (st.phase !== 'place' || st.turn !== p || st.placedThisTurn || st.peekPending) return false;
+      const e = baseEntry(st, a.tok);
+      if (!targetable(st, e)) return false;
+      const owner = tk(st, a.tok).owner;
+      if (a.type === 'scout') {
+        if (pl.scouts <= 0 || owner === p) return false;
+        pl.scouts--; st.known[p][a.tok] = true;
+        ev(st, pname(st, p) + ' отправляет разведчика к жетону игрока ' + st.players[owner].name + '.', { look: a.tok });
+      } else if (a.type === 'shugenja') {
+        if (pl.shugenja <= 0 || owner === p) return false;
+        pl.shugenja--;
+        ev(st, pname(st, p) + ' призывает сюгэндзя: сброшен жетон «' + tokName(tk(st, a.tok)) + '» игрока ' + st.players[owner].name + '.', { kind: 'reveal' });
+        removeEntry(st, e, true);
+      } else {
+        if (st.first !== p || st.firstCard.used) return false;
+        st.firstCard.used = true; st.known[p][a.tok] = true;
+        st.board.splice(st.board.indexOf(e), 1);
+        const t = tk(st, a.tok);
+        if (t.kind === 'bluff') { st.players[owner].hand.push(a.tok); t.lock = st.round; }
+        else st.players[owner].pool.push(a.tok);
+        ev(st, pname(st, p) + ' использует карту первого игрока: жетон игрока ' + st.players[owner].name + ' возвращён в запас.', { look: a.tok });
+      }
+      return true;
+    }
+    case 'place': {
+      if (st.phase !== 'place' || st.turn !== p || st.peekPending || st.placedThisTurn) return false;
+      if (!pl.hand.includes(a.tok)) return false;
+      const t = tk(st, a.tok);
+      if (t.lock === st.round) return false;
+      if (t.kind === 'blessing') {
+        const e = baseEntry(st, a.onto);
+        if (!e || tk(st, e.tok).owner !== p || e.up) return false;
+        removeFrom(pl.hand, a.tok); e.bl.push(a.tok);
+        ev(st, pname(st, p) + ' кладёт благословение ' + t.str + '.', { place: e.pos });
+      } else {
+        if (!a.pos || !spotAllowed(st, p, a.pos)) return false;
+        removeFrom(pl.hand, a.tok);
+        st.board.push({ tok: a.tok, pos: normPos(a.pos), bl: [], up: false });
+        ev(st, pname(st, p) + ' выкладывает жетон: ' + describePos(a.pos) + '.', { place: a.pos });
+      }
+      st.placedThisTurn = true;
+      if (pl.clan === 'scorpion' && !pl.peeked && st.board.some(e => tk(st, e.tok).owner !== p && !e.up && e.bl.length === 0)) { st.peekPending = true; return true; }
+      nextTurn(st); return true;
+    }
+    case 'peek': {
+      if (st.phase !== 'place' || st.turn !== p || !st.peekPending) return false;
+      if (a.tok != null) {
+        const e = baseEntry(st, a.tok);
+        if (!targetable(st, e)) return false;
+        st.known[p][a.tok] = true; pl.peeked = true;
+        ev(st, pname(st, p) + ' подсматривает жетон игрока ' + st.players[tk(st, a.tok).owner].name + '.', { look: a.tok });
+      }
+      nextTurn(st); return true;
+    }
+    case 'swap': {
+      if (st.phase !== 'unicorn' || pl.clan !== 'unicorn') return false;
+      if (a.a != null || a.b != null) {
+        const e1 = baseEntry(st, a.a), e2 = baseEntry(st, a.b);
+        if (!e1 || !e2 || e1 === e2 || e1.bl.length || e2.bl.length) return false;
+        if (tk(st, e1.tok).owner !== p || tk(st, e2.tok).owner !== p) return false;
+        const tmp = e1.pos; e1.pos = e2.pos; e2.pos = tmp;
+        ev(st, pname(st, p) + ' меняет местами два своих жетона.');
+      }
+      resolve(st); return true;
+    }
+  }
+  return false;
+}
+function normPos(pos) { return pos.t === 'b' ? { t: 'b', a: pos.a, b: pos.b } : { t: pos.t, q: pos.q }; }
+function describePos(pos) {
+  if (pos.t === 'b') return P[pos.a].name + ' → ' + P[pos.b].name;
+  if (pos.t === 's') return 'море → ' + P[pos.q].name;
+  return P[pos.q].name;
+}
+
+/* ---------------- Карты территорий ---------------- */
+function holdsCard(st, p, card) { const t = CARDS[card].terr; return st.terr[t].card === card && st.terr[t].holder === p && !st.terr[t].used; }
+function okProv(q) { return PIDS.includes(q); }
+function cardTargetsValid(st, p, a) {
+  const c = a.card, mine = q => okProv(q) && ctrl(st, q) === p;
+  const free = q => okProv(q) && !blocked(st, q);
+  const nonShadow = q => okProv(q) && !P[q].shadow;
+  const distinct = (arr, n) => Array.isArray(arr) && arr.length === n && new Set(arr).size === n;
+  const pl = st.players[p];
+  switch (c) {
+    case 'harbor': return free(a.q) && !P[a.q].coastal && spk(st, a.q) !== 'harbor';
+    case 'promotion': {
+      if (!pl.discard.includes(a.take) || !['army', 'navy', 'shinobi'].includes(tk(st, a.take).kind)) return false;
+      return (pl.hand.includes(a.ret) || a.ret === a.take) && ['pool', 'discard'].includes(a.dest);
+    }
+    case 'honor': return distinct(a.qs, 2) && a.qs.every(q => free(q) && nonShadow(q));
+    case 'peace': {
+      if (!free(a.q)) return false;
+      const o = ctrl(st, a.q);
+      if (o !== null && o !== p) return mine(a.bonus) && a.bonus !== a.q;
+      return true;
+    }
+    case 'shrine': case 'battlefield': return free(a.q);
+    case 'purpose': return distinct(a.qs, 2) && a.qs.every(mine);
+    case 'bushido': case 'kami': case 'port': return free(a.q) && nonShadow(a.q);
+    case 'bless': return okProv(a.q) && spk(st, a.q) === 'scorched';
+    case 'rebellion': return okProv(a.q) && spk(st, a.q) === 'peace';
+    case 'spy': return typeof a.target === 'number' && a.target !== p && a.target >= 0 && a.target < st.n;
+    case 'exchange': return mine(a.mine) && okProv(a.theirs) && ctrl(st, a.theirs) !== null && ctrl(st, a.theirs) !== p;
+    case 'reinforce': {
+      const take = a.take || [], ret = a.ret || [];
+      if (take.length > 2 || new Set(take).size !== take.length) return false;
+      if (!take.every(id => pl.discard.includes(id) && tk(st, id).kind === 'army')) return false;
+      if (ret.length !== take.length || new Set(ret).size !== ret.length) return false;
+      return ret.every(id => pl.hand.includes(id) || take.includes(id)) && ['pool', 'discard'].includes(a.dest);
+    }
+    case 'pirates': return free(a.q) && nonShadow(a.q) && isCoastal(st, a.q);
+    case 'levies': return distinct(a.qs, 3) && a.qs.every(q => free(q) && nonShadow(q));
+    case 'harvest': return mine(a.q);
+    case 'dark': {
+      if (!(mine(a.sac) && !P[a.sac].shadow)) return false;
+      const looks = a.looks || [];
+      if (looks.length > 4 || new Set(looks).size !== looks.length) return false;
+      if (!looks.every(id => targetable(st, baseEntry(st, id)))) return false;
+      return a.kill == null || looks.includes(a.kill);
+    }
+    case 'purge': {
+      if (!pl.hand.includes(a.handTok)) return false;
+      const ks = a.kills || [];
+      if (ks.length > 2 || new Set(ks).size !== ks.length) return false;
+      return ks.every(id => targetable(st, baseEntry(st, id)));
+    }
+    case 'animate': {
+      if (!(mine(a.sac) && !P[a.sac].shadow)) return false;
+      if (!pl.discard.includes(a.tok)) return false;
+      return true; // законность места проверяется после жертвы
+    }
+    case 'fear': {
+      if (!(mine(a.sac) && !P[a.sac].shadow)) return false;
+      const qs = a.qs || [];
+      return qs.length <= 2 && new Set(qs).size === qs.length && qs.every(q => okProv(q) && st.prov[q].sp);
+    }
+  }
+  return false;
+}
+function playCard(st, p, a) {
+  const c = a.card;
+  if (!CARDS[c] || !holdsCard(st, p, c)) return false;
+  const shadow = !!CARDS[c].shadow;
+  if (shadow) { if (st.phase !== 'place' || st.turn !== p || st.placedThisTurn || st.peekPending) return false; }
+  else if (st.phase !== 'cards' || st.turn !== p) return false;
+  if (!cardTargetsValid(st, p, a)) return false;
+  const pl = st.players[p];
+  if (c === 'animate') {
+    // проверим место на копии
+    const tmp = clone(st); sacrifice(tmp, p, a.sac);
+    const t = tk(tmp, a.tok);
+    if (t.kind === 'blessing') { const e = baseEntry(tmp, a.onto); if (!e || tk(tmp, e.tok).owner !== p || e.up) return false; }
+    else if (!a.pos || !spotAllowed(tmp, p, a.pos)) return false;
+  }
+  const name = CARDS[c].name;
+  switch (c) {
+    case 'harbor': setSpecial(st, a.q, { k: 'harbor' }); break;
+    case 'promotion': removeFrom(pl.discard, a.take); pl.hand.push(a.take); removeFrom(pl.hand, a.ret); (a.dest === 'pool' ? pl.pool : pl.discard).push(a.ret); break;
+    case 'honor': for (const q of a.qs) setSpecial(st, q, { k: 'honor', v: 1 }); break;
+    case 'peace': {
+      const o = ctrl(st, a.q);
+      st.prov[a.q].sp = { k: 'peace' };
+      if (o !== null && o !== p) st.prov[a.bonus].up += 2;
+      break;
+    }
+    case 'shrine': setSpecial(st, a.q, { k: 'shrine' }); break;
+    case 'battlefield': setSpecial(st, a.q, { k: 'battlefield' }); break;
+    case 'purpose': for (const q of a.qs) st.prov[q].up++; break;
+    case 'bushido': setSpecial(st, a.q, { k: 'honor', v: 4, set: true }); break;
+    case 'kami': setSpecial(st, a.q, { k: 'def', v: 2 }); break;
+    case 'port': setSpecial(st, a.q, { k: 'honor', v: 2 }); break;
+    case 'bless': st.prov[a.q].sp = null; clearControls(st, a.q); st.prov[a.q].owner = p; st.prov[a.q].down = 1; st.prov[a.q].up = 1; break;
+    case 'rebellion': st.prov[a.q].sp = null; if (ctrl(st, a.q) === p) st.prov[a.q].up += 2; break;
+    case 'spy': for (const id of st.players[a.target].hand) st.known[p][id] = true; break;
+    case 'exchange': {
+      const A = st.prov[a.mine], B = st.prov[a.theirs];
+      const t = { owner: A.owner, down: A.down, up: A.up };
+      A.owner = B.owner; A.down = B.down; A.up = B.up; B.owner = t.owner; B.down = t.down; B.up = t.up;
+      break;
+    }
+    case 'reinforce':
+      for (const id of a.take) { removeFrom(pl.discard, id); pl.hand.push(id); }
+      for (const id of a.ret) { removeFrom(pl.hand, id); (a.dest === 'pool' ? pl.pool : pl.discard).push(id); }
+      break;
+    case 'pirates': clearControls(st, a.q); st.prov[a.q].sp = { k: 'scorched' }; break;
+    case 'levies': for (const q of a.qs) setSpecial(st, q, { k: 'def', v: 1 }); break;
+    case 'harvest': st.prov[a.q].up += 2; break;
+    case 'dark': {
+      sacrifice(st, p, a.sac);
+      for (const id of a.looks) st.known[p][id] = true;
+      if (a.kill != null) { const e = baseEntry(st, a.kill); ev(st, 'Сброшен жетон «' + tokName(tk(st, a.kill)) + '» игрока ' + st.players[tk(st, a.kill).owner].name + '.', { kind: 'reveal' }); removeEntry(st, e, true); }
+      break;
+    }
+    case 'purge': {
+      removeFrom(pl.hand, a.handTok); toDiscard(st, a.handTok, true);
+      for (const id of a.kills) { const e = baseEntry(st, id); if (e) { ev(st, 'Сброшен жетон «' + tokName(tk(st, id)) + '» игрока ' + st.players[tk(st, id).owner].name + '.', { kind: 'reveal' }); removeEntry(st, e, true); } }
+      break;
+    }
+    case 'animate': {
+      sacrifice(st, p, a.sac);
+      removeFrom(pl.discard, a.tok);
+      const t = tk(st, a.tok);
+      if (t.kind === 'blessing') baseEntry(st, a.onto).bl.push(a.tok);
+      else st.board.push({ tok: a.tok, pos: normPos(a.pos), bl: [], up: true });
+      break;
+    }
+    case 'fear': sacrifice(st, p, a.sac); for (const q of a.qs) st.prov[q].sp = null; break;
+  }
+  st.terr[CARDS[c].terr].used = true;
+  ev(st, pname(st, p) + ' играет карту «' + name + '».', { kind: 'card', card: c });
+  if (!shadow) { st.passes = 0; st.turn = (st.turn + 1) % st.n; skipCardTurns(st); }
+  else if (c === 'purge') { st.placedThisTurn = true; nextTurn(st); }
+  return true;
+}
+
+/* ---------------- Запуск партии из журнала ---------------- */
+function replay(cfg, actions) {
+  const st = newGame(cfg);
+  for (const a of actions) apply(st, a);
+  return st;
+}
+
+return {
+  CLAN_ORDER, CLANS, TERRS, TERR_ORDER, TERR_PROVS, P, PIDS, EDGES, SEA_DIR, TOKEN_INFO, CARDS, TERR_CARDS, OBJECTIVES,
+  INITIATIVE_NEUTRAL, SETUP_CONTROLS,
+  newGame, apply, replay, pending, score, finish, clone, rand, shuffle,
+  kindLegalAt, placementSpots, spotAllowed, raidTriggers, blessTargets, targetable, baseEntry, entryOf, entryStrength,
+  posKey, posTarget, posTouches, describePos, ctrl, spk, blocked, isCoastal, provincesOf, controlsOnBoard, provHonor,
+  objectiveMet, controlledTerritories, upkeepCardsOf, shadowCardsOf, holdsCard, cardTargetsValid, tokName, pname, allPositions,
+  isDone, _resolve: resolve, _sacrifice: sacrifice,
+};
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+'use strict';
+/* =====================================================================
+   Боты: лёгкий / средний / сложный
+   ===================================================================== */
+const Bots = (() => {
+const E = (typeof Engine !== 'undefined') ? Engine : require('./engine.js');
+const { P, PIDS, CLANS, TERRS, TERR_ORDER, TERR_PROVS, CARDS, OBJECTIVES } = E;
+
+const LV = {
+  easy:   { noise: 2.4, random: 0.4, cards: 0.45, info: 0.3, future: 0.5, mc: 0,  leader: 0.3, bluff: 0.25, exact: false, objW: 0.5 },
+  medium: { noise: 0.55, random: 0.04, cards: 0.9, info: 0.75, future: 1, mc: 0,  leader: 0.5, bluff: 0.45, exact: false, objW: 1 },
+  hard:   { noise: 0.12, random: 0,   cards: 1,   info: 1,    future: 1, mc: 20, leader: 0.6, bluff: 0.6, exact: false, objW: 1.2 },
+};
+const LEVEL_NAMES = { easy: 'лёгкий', medium: 'средний', hard: 'сложный' };
+
+function mkRng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const tk = (st, id) => st.tokens[id];
+const ctrl = (st, q) => st.prov[q].owner;
+const clanOf = (st, p) => st.players[p].clan;
+function phi(x) { // нормальное распределение
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989423 * Math.exp(-x * x / 2);
+  const pr = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return x > 0 ? 1 - pr : pr;
+}
+
+/* ---------- что бот знает о жетонах ---------- */
+function knows(st, p, id) {
+  const t = tk(st, id);
+  if (t.owner === p || st.known[p][id]) return true;
+  const e = E.entryOf(st, id);
+  return !!(e && (e.up || e.bl.includes(id)));
+}
+function roleOf(st, e) {
+  if (e.pos.t === 'b') return 'atkB';
+  if (e.pos.t === 's') return 'atkS';
+  return ctrl(st, e.pos.q) === tk(st, e.tok).owner ? 'def' : 'atkC';
+}
+function effStr(kind, str, role, clan) {
+  if (role === 'atkB') return kind === 'army' ? str : 0;
+  if (role === 'atkS') return kind === 'navy' ? str : 0;
+  if (role === 'def') return (kind === 'army' || kind === 'navy' || kind === 'shinobi') ? str : (kind === 'bluff' && clan === 'lion' ? 2 : 0);
+  return kind === 'shinobi' ? str : 0;
+}
+const ROLE_W = {
+  atkB: { army: 1, bluff: 0.7 },
+  atkS: { navy: 1, bluff: 0.7 },
+  def:  { army: 1, navy: 0.9, shinobi: 0.5, diplomacy: 0.6, bluff: 0.7 },
+  atkC: { shinobi: 1, raid: 0.8, bluff: 0.6 },
+};
+const PRIOR = { atkB: [2.0, 2.4], atkS: [1.2, 1.4], def: [1.5, 2], atkC: [1.1, 1.6] };
+function unseenOf(st, p, o) {
+  const pl = st.players[o], out = [];
+  for (const id of pl.pool) out.push(id);
+  for (const id of pl.hand) if (!st.known[p][id]) out.push(id);
+  for (const e of st.board) if (tk(st, e.tok).owner === o && !e.up && !st.known[p][e.tok]) out.push(e.tok);
+  return out;
+}
+// распределение силы закрытого чужого жетона
+function tokenDist(ctx, e) {
+  const { st, p, lv } = ctx, t = tk(st, e.tok), role = roleOf(st, e), clan = clanOf(st, t.owner);
+  let bless = 0; for (const b of e.bl) bless += tk(st, b).str;
+  if (knows(st, p, e.tok)) {
+    const s = effStr(t.kind, t.str, role, clan);
+    const legalStack = e.bl.length === 0 || ['army', 'navy', 'shinobi'].includes(t.kind);
+    return { mean: legalStack ? s + (s > 0 || t.kind !== 'bluff' ? bless : 0) : 0, v: 0, pDip: t.kind === 'diplomacy' && role === 'def' ? 1 : 0, pRaid: t.kind === 'raid' && role === 'atkC' ? 1 : 0, known: true, kind: t.kind };
+  }
+  if (!lv.exact) {
+    const [m, v] = PRIOR[role];
+    const dip = role === 'def' ? 0.12 : 0, raid = role === 'atkC' ? 0.2 : 0;
+    return { mean: m + bless, v, pDip: dip, pRaid: raid, known: false };
+  }
+  const key = t.owner + ':' + role;
+  let d = ctx.distCache[key];
+  if (!d) {
+    const W = ROLE_W[role]; let ws = 0, m = 0, m2 = 0, dip = 0, raid = 0;
+    for (const id of ctx.unseen[t.owner] || []) {
+      const u = tk(st, id); if (u.kind === 'blessing') continue;
+      const w = W[u.kind] !== undefined ? W[u.kind] : 0.06;
+      const s = effStr(u.kind, u.str, role, clan);
+      ws += w; m += w * s; m2 += w * s * s;
+      if (u.kind === 'diplomacy' && role === 'def') dip += w;
+      if (u.kind === 'raid' && role === 'atkC') raid += w;
+    }
+    if (ws <= 0) d = { mean: 0.5, v: 1, pDip: 0, pRaid: 0 };
+    else { m /= ws; d = { mean: m, v: Math.max(0.3, m2 / ws - m * m), pDip: dip / ws, pRaid: raid / ws }; }
+    ctx.distCache[key] = d;
+  }
+  return { mean: d.mean + bless, v: d.v, pDip: d.pDip, pRaid: d.pRaid, known: false };
+}
+
+/* ---------- модель исхода раунда ---------- */
+function makeCtx(st, p, level) {
+  const lv = LV[level] || LV.medium;
+  const ctx = { st, p, lv, level, distCache: {}, unseen: {} };
+  for (let o = 0; o < st.n; o++) if (o !== p) ctx.unseen[o] = unseenOf(st, p, o);
+  ctx.remaining = st.players.map((pl, o) => st.phase === 'place' ? Math.max(0, pl.hand.length - 1) : 5);
+  ctx.leaderScores = st.players.map((_, o) => E.score(st, o).total);
+  return ctx;
+}
+// Строим «виртуальную доску»: элементы с оценкой силы
+function virtualBoard(ctx, extra, removed, swap) {
+  const { st, p } = ctx, list = [];
+  for (const e of st.board) {
+    if (removed && removed.has(e.tok)) continue;
+    let pos = e.pos;
+    if (swap) { if (e.tok === swap[0]) pos = swap[2]; else if (e.tok === swap[1]) pos = swap[3]; }
+    const t = tk(st, e.tok);
+    const ee = pos === e.pos ? e : Object.assign({}, e, { pos });
+    const d = tokenDist(ctx, ee);
+    let blessAdd = 0;
+    if (extra && extra.onto === e.tok) blessAdd = extra.str;
+    const legal = ctx.legalCache ? true : true;
+    list.push({ owner: t.owner, pos, mean: d.mean + (d.mean > 0 || t.kind !== 'bluff' ? blessAdd : 0), v: d.v, pDip: d.pDip, pRaid: d.pRaid, kind: d.known ? t.kind : null, role: roleOf(st, ee), tok: e.tok, legal });
+  }
+  if (extra && !extra.onto) {
+    const role = extra.pos.t === 'b' ? 'atkB' : extra.pos.t === 's' ? 'atkS' : (ctrl(st, extra.pos.q) === p ? 'def' : 'atkC');
+    const s = effStr(extra.kind, extra.str, role, clanOf(st, p));
+    const legal = E.kindLegalAt(st, p, extra.kind === 'bluff' ? 'shinobi' : extra.kind, extra.pos, st.players[p].ronin) || extra.kind === 'bluff';
+    list.push({ owner: p, pos: extra.pos, mean: legal ? s : 0, v: 0, pDip: extra.kind === 'diplomacy' && role === 'def' && legal ? 1 : 0,
+      pRaid: extra.kind === 'raid' && role === 'atkC' && legal && E.raidTriggers(st, p, extra.pos.q) ? 1 : 0, kind: extra.kind, role, tok: 'X', fake: extra.kind === 'bluff' });
+  }
+  return list;
+}
+// вероятности исходов по провинциям
+function analyze(ctx, vb) {
+  const { st, p, lv } = ctx, res = {};
+  // гарантированные рейды/перемирия убирают жетоны вокруг
+  const sureRaid = new Set(), sureDip = new Set();
+  for (const x of vb) { if (x.pRaid >= 1 && x.role === 'atkC') sureRaid.add(x.pos.q); if (x.pDip >= 1 && x.role === 'def') sureDip.add(x.pos.q); }
+  const touched = x => { for (const q of sureRaid) if (E.posTouches(x.pos, q)) return true; for (const q of sureDip) if (E.posTouches(x.pos, q) && !(x.role === 'def' && x.pDip >= 1)) return true; return false; };
+  const byQ = {};
+  for (const q of PIDS) byQ[q] = { def: 0, dv: 0, realDef: 0, atk: {}, pDip: 0, pRaid: 0 };
+  for (const x of vb) {
+    if (touched(x) && !(sureRaid.has(x.pos.q) && x.role === 'atkC' && x.pRaid >= 1)) continue;
+    const q = E.posTarget(x.pos), B = byQ[q];
+    if (x.role === 'def') { B.def += x.mean; B.dv += x.v; if (x.mean > 0 && x.kind !== 'bluff') B.realDef = Math.max(B.realDef, x.v > 0 ? 0.7 : 1); B.pDip = 1 - (1 - B.pDip) * (1 - x.pDip); }
+    else {
+      const a = B.atk[x.owner] || (B.atk[x.owner] = { m: 0, v: 0, n: 0 });
+      a.m += x.mean; a.v += x.v; a.n++;
+      if (x.role === 'atkC' && x.pRaid > 0) {
+        const trig = st.board.some(e => e.pos.t === 'c' && e.pos.q === q && tk(st, e.tok).owner === x.owner && tk(st, e.tok).kind === 'shinobi') || P[q].adj.some(r => ctrl(st, r) === x.owner && E.spk(st, r) !== 'peace');
+        if (trig) B.pRaid = 1 - (1 - B.pRaid) * (1 - x.pRaid);
+      }
+    }
+  }
+  // будущие ходы соперников (ожидание)
+  const fut = {};
+  if (lv.future > 0 && st.phase === 'place') {
+    for (let o = 0; o < st.n; o++) {
+      if (o === p) continue;
+      const r = ctx.remaining[o]; if (r <= 0) continue;
+      const targets = [];
+      for (const q of PIDS) {
+        if (ctrl(st, q) === o || E.blocked(st, q)) continue;
+        const adj = P[q].adj.some(a => ctrl(st, a) === o && !E.blocked(st, a));
+        if (!adj && !E.isCoastal(st, q)) continue;
+        const own = ctrl(st, q);
+        const dfn = byQ[q].def + (own !== null ? st.prov[q].up : 0) + P[q].printedDef;
+        targets.push({ q, w: (E.provHonor(st, q) + 1 + (own === p ? 0.5 : 0)) / (1.5 + dfn) * (adj ? 1 : 0.4) });
+      }
+      targets.sort((a, b) => b.w - a.w);
+      const tops = targets.slice(0, 3), totw = tops.reduce((s, x) => s + x.w, 0) || 1;
+      for (const t of tops) { const f = fut[t.q] || (fut[t.q] = { atk: {}, def: 0 }); f.atk[o] = (f.atk[o] || 0) + lv.future * r * 0.42 * 2.0 * t.w / totw; }
+      // ответная защита
+      for (const q of PIDS) {
+        if (ctrl(st, q) !== o) continue;
+        const vis = Object.keys(byQ[q].atk).filter(x => +x !== o).length;
+        const f = fut[q] || (fut[q] = { atk: {}, def: 0 });
+        f.def += lv.future * Math.min(r, 2) * 0.55 * 1.7 * (vis ? 1 : 0.12);
+      }
+    }
+  }
+  for (const q of PIDS) {
+    const B = byQ[q], s = st.prov[q], owner = s.owner;
+    const out = { owner, own: {}, scorch: 0, peace: 0, upGain: 0 };
+    if (E.blocked(st, q)) { if (owner !== null) out.own[owner] = 1; res[q] = out; continue; }
+    if (sureRaid.has(q)) { out.scorch = 1; res[q] = out; continue; }
+    if (sureDip.has(q)) { out.peace = 1; if (owner !== null) out.own[owner] = 1; res[q] = out; continue; }
+    const f = fut[q] || { atk: {}, def: 0 };
+    const atk = {};
+    for (const o in B.atk) atk[o] = { m: B.atk[o].m, v: B.atk[o].v };
+    for (const o in f.atk) { const a = atk[o] || (atk[o] = { m: 0, v: 0 }); a.m += f.atk[o]; a.v += f.atk[o] * 2; }
+    const bonus = (s.sp && s.sp.k === 'def' ? s.sp.v : 0) + (owner !== null ? s.up * (clanOf(st, owner) === 'crab' ? 2 : 1) : 0);
+    const futDef = owner !== null && owner !== p ? f.def : 0;
+    const Dm = B.def + bonus + P[q].printedDef + futDef, Dv = B.dv + futDef * 2 + 0.05;
+    const pR = B.pRaid, pD = B.pDip * (1 - pR);
+    const pBattle = (1 - pR) * (1 - B.pDip);
+    out.scorch = pR; out.peace = pD;
+    let taken = 0;
+    const atkers = Object.keys(atk).map(Number).filter(o => o !== owner);
+    for (const i of atkers) {
+      const A = atk[i];
+      const crane = clanOf(st, i) === 'crane';
+      const Dmi = clanOf(st, i) === 'phoenix' && P[q].capital ? Dm - P[q].printedDef : Dm;
+      let pw = phi((A.m - Dmi - (crane ? -0.5 : 0.5)) / Math.sqrt(A.v + Dv + 0.25));
+      for (const j of atkers) if (j !== i) pw *= phi((A.m - atk[j].m - 0.5) / Math.sqrt(A.v + atk[j].v + 0.25));
+      pw *= pBattle;
+      out.own[i] = (out.own[i] || 0) + pw; taken += pw;
+    }
+    taken = Math.min(taken, 1 - pR);
+    const hold = Math.max(0, 1 - pR - taken);
+    if (owner !== null) {
+      out.own[owner] = (out.own[owner] || 0) + hold;
+      const attacked = atkers.length > 0;
+      out.upGain = attacked ? hold * (1 - B.pDip) : hold * B.realDef * (1 - B.pDip);
+    }
+    res[q] = out;
+  }
+  return res;
+}
+// ожидаемая честь игрока x по анализу
+function expectedScore(ctx, res, x, withObjective) {
+  const { st } = ctx;
+  let s = 0;
+  for (const q of PIDS) {
+    const o = res[q], pr = o.own[x] || 0;
+    if (pr <= 0) continue;
+    const keepUp = st.prov[q].owner === x && !P[q].shadow ? st.prov[q].up : 0;
+    // если провинцию удерживают — открытые жетоны остаются
+    const holdP = st.prov[q].owner === x ? pr : 0;
+    s += pr * E.provHonor(st, q) + holdP * keepUp + (st.prov[q].owner === x && !P[q].shadow ? o.upGain : 0) + pr * (P[q].capital ? 0.4 : 0.1);
+  }
+  for (const t of TERR_ORDER) {
+    if (TERRS[t].shadow) continue;
+    const qs = TERR_PROVS[t].filter(q => res[q].scorch < 1 && E.spk(st, q) !== 'scorched');
+    if (!qs.length) continue;
+    let pr = 1; for (const q of qs) pr *= (res[q].own[x] || 0);
+    const card = st.terr[t];
+    s += pr * (5 + (!card.used && card.holder !== x ? 1.6 : 0));
+  }
+  if (withObjective) s += objectiveExpect(ctx, res, x) * ctx.lv.objW * (0.5 + 0.1 * st.round);
+  return s;
+}
+function objectiveExpect(ctx, res, x) {
+  const { st } = ctx, obj = st.players[x].objective;
+  if (!obj) return 0;
+  const pts = OBJECTIVES[obj].pts, pr = q => res[q].own[x] || 0;
+  const sig = z => 1 / (1 + Math.exp(-z));
+  if (CLANS[obj]) {
+    const qs = TERR_PROVS[obj];
+    // P(≥2) через ДП
+    let dp = [1, 0, 0];
+    for (const q of qs) { const a = pr(q); dp = [dp[0] * (1 - a), dp[1] * (1 - a) + dp[0] * a, dp[2] + dp[1] * a]; }
+    const cap = pr(CLANS[obj].capital);
+    return pts * (1 - (1 - cap) * (1 - dp[2]));
+  }
+  switch (obj) {
+    case 'sail': { let e = 0; for (const q of PIDS) if (E.isCoastal(st, q)) e += pr(q); return pts * sig((e - 5.6) * 1.6); }
+    case 'influence': { let e = 0; for (const t of TERR_ORDER) { let none = 1; for (const q of TERR_PROVS[t]) none *= 1 - pr(q); e += 1 - none; } return pts * sig((e - 6.6) * 1.6); }
+    case 'lost': return pts * pr(11) * pr(17);
+    case 'humility': {
+      const mine = PIDS.reduce((s, q) => s + pr(q), 0);
+      let mn = 99; for (let o = 0; o < st.n; o++) if (o !== x) mn = Math.min(mn, PIDS.reduce((s, q) => s + (res[q].own[o] || 0), 0));
+      return pts * sig((mn - mine + 0.4) * 2);
+    }
+    case 'empire': {
+      // крупнейшая связная компонента вероятных провинций
+      const likely = new Set(PIDS.filter(q => pr(q) > 0.5)); let best = 0, bestT = 0;
+      const seen = new Set();
+      for (const q of likely) {
+        if (seen.has(q)) continue;
+        const comp = [], stack = [q]; seen.add(q);
+        while (stack.length) { const c = stack.pop(); comp.push(c); for (const r of P[c].adj) if (likely.has(r) && !seen.has(r)) { seen.add(r); stack.push(r); } }
+        const terrs = new Set(comp.map(c => P[c].terr)).size;
+        if (comp.length > best) { best = comp.length; bestT = terrs; }
+      }
+      return pts * sig((best - 5.5) * 1.5) * (bestT >= 3 ? 1 : 0.4);
+    }
+  }
+  return 0;
+}
+function utility(ctx, res) {
+  const { st, p, lv } = ctx;
+  const me = expectedScore(ctx, res, p, true);
+  const others = [];
+  for (let o = 0; o < st.n; o++) if (o !== p) others.push(expectedScore(ctx, res, o, false) + 0.25 * ctx.leaderScores[o]);
+  if (!others.length) return me;
+  const mx = Math.max(...others), mean = others.reduce((s, x) => s + x, 0) / others.length;
+  const w = st.n === 2 ? 1 : 0.7;
+  return me - w * (lv.leader * mx + (1 - lv.leader) * mean);
+}
+function evalBoard(ctx, extra, removed, swap) { return utility(ctx, analyze(ctx, virtualBoard(ctx, extra, removed, swap))); }
+
+/* ---------- Монте-Карло (сложный бот) ---------- */
+function simClone(st) {
+  const c = Object.assign({}, st);
+  c.events = []; c.res = null;
+  c.players = st.players.map(pl => Object.assign({}, pl, { hand: pl.hand.slice(), pool: pl.pool.slice(), discard: pl.discard.slice() }));
+  c.tokens = {}; for (const id in st.tokens) c.tokens[id] = Object.assign({}, st.tokens[id]);
+  c.prov = {}; for (const q in st.prov) c.prov[q] = Object.assign({}, st.prov[q], { sp: st.prov[q].sp ? Object.assign({}, st.prov[q].sp) : null });
+  c.board = st.board.map(e => ({ tok: e.tok, pos: e.pos, bl: e.bl.slice(), up: e.up }));
+  c.terr = {}; for (const t in st.terr) c.terr[t] = Object.assign({}, st.terr[t]);
+  c.known = st.known; c.init = st.init.slice(); c.setupLeft = (st.setupLeft || []).slice();
+  return c;
+}
+function mcValue(ctx, action, rng, samples) {
+  const { st, p } = ctx;
+  let total = 0;
+  for (let s = 0; s < samples; s++) {
+    const c = simClone(st);
+    // назначаем неизвестным чужим жетонам случайные личности из «невиданного» набора
+    for (let o = 0; o < st.n; o++) {
+      if (o === p) continue;
+      const pool = ctx.unseen[o].map(id => ({ kind: tk(st, id).kind, str: tk(st, id).str }));
+      const facedown = c.board.filter(e => tk(c, e.tok).owner === o && !e.up && !st.known[p][e.tok]);
+      for (const e of facedown) {
+        const role = roleOf(c, e), W = ROLE_W[role];
+        let ws = 0; for (const u of pool) ws += u.kind === 'blessing' ? 0 : (W[u.kind] !== undefined ? W[u.kind] : 0.06);
+        let r = rng() * ws, pick = -1;
+        for (let i = 0; i < pool.length; i++) { const u = pool[i]; const w = u.kind === 'blessing' ? 0 : (W[u.kind] !== undefined ? W[u.kind] : 0.06); r -= w; if (r <= 0) { pick = i; break; } }
+        if (pick < 0) continue;
+        const u = pool.splice(pick, 1)[0];
+        c.tokens[e.tok] = Object.assign({}, c.tokens[e.tok], { kind: u.kind, str: u.str });
+      }
+    }
+    if (action) {
+      const pl = c.players[p];
+      const i = pl.hand.indexOf(action.tok); if (i >= 0) pl.hand.splice(i, 1);
+      if (action.onto) { const e = c.board.find(x => x.tok === action.onto); if (e) e.bl.push(action.tok); }
+      else c.board.push({ tok: action.tok, pos: action.pos, bl: [], up: false });
+    }
+    E._resolve(c);
+    const sc = c.players.map((_, o) => E.score(c, o).total);
+    const others = sc.filter((_, o) => o !== p);
+    total += sc[p] - (others.length ? (0.6 * Math.max(...others) + 0.4 * others.reduce((a, b) => a + b, 0) / others.length) : 0);
+  }
+  return total / samples;
+}
+/* ---------- Решения ---------- */
+function decide(st, p, level) {
+  const pend = E.pending(st);
+  if (!pend.players.includes(p)) return null;
+  const lv = LV[level] || LV.medium;
+  const rng = mkRng((st.rng ^ (st.step * 7919) ^ (p * 104729)) >>> 0);
+  let a = null;
+  switch (pend.kind) {
+    case 'objective': a = { type: 'objective', pick: chooseObjective(st, p, lv, rng) }; break;
+    case 'setup': a = { type: 'setup', q: chooseSetup(st, p, lv, rng) }; break;
+    case 'dragon': a = { type: 'dragon', tok: chooseDragonReturn(st, p) }; break;
+    case 'cards': a = chooseUpkeepCard(st, p, level, lv, rng) || { type: 'pass' }; break;
+    case 'place': a = choosePlacement(st, p, level, lv, rng); break;
+    case 'peek': a = { type: 'peek', tok: choosePeek(st, p, level, lv, rng) }; break;
+    case 'unicorn': a = chooseSwap(st, p, level, lv, rng); break;
+  }
+  if (!a) return null;
+  a.p = p; a.step = st.step;
+  return a;
+}
+
+function chooseObjective(st, p, lv, rng) {
+  const ch = st.players[p].objChoices, clan = clanOf(st, p);
+  const inGame = c => st.players.some(pl => pl.clan === c);
+  const myCap = CLANS[clan].capital;
+  const val = id => {
+    const pts = OBJECTIVES[id].pts;
+    if (CLANS[id]) {
+      if (id === clan) return pts * 0.95;
+      const cap = CLANS[id].capital;
+      const near = P[myCap].adj.some(q => P[q].terr === id) ? 0.15 : 0;
+      return pts * ((inGame(id) ? 0.3 : 0.6) + near);
+    }
+    const k = { sail: 0.35, empire: 0.4, humility: st.n >= 4 ? 0.18 : 0.12, influence: st.n <= 3 ? 0.55 : 0.33, lost: 0.6 }[id] || 0.3;
+    return pts * k;
+  };
+  const vs = ch.map(id => val(id) + (rng() - 0.5) * lv.noise * 2);
+  return vs[0] >= vs[1] ? ch[0] : ch[1];
+}
+
+function chooseSetup(st, p, lv, rng) {
+  const obj = st.players[p].objective;
+  const free = PIDS.filter(q => st.prov[q].owner === null);
+  const scoreQ = q => {
+    let v = E.provHonor(st, q) + (P[q].capital ? 1.2 : 0) + (P[q].shadow ? 0.3 : 0);
+    const myAdj = P[q].adj.filter(a => ctrl(st, a) === p).length;
+    const oppAdj = P[q].adj.filter(a => ctrl(st, a) !== null && ctrl(st, a) !== p).length;
+    v += 1.1 * Math.min(myAdj, 2) - 0.7 * oppAdj;
+    const t = P[q].terr, qs = TERR_PROVS[t];
+    if (!TERRS[t].shadow) {
+      const mine = qs.filter(x => ctrl(st, x) === p).length, theirs = qs.filter(x => ctrl(st, x) !== null && ctrl(st, x) !== p).length;
+      if (theirs === 0) { v += 1.2 * mine; if (mine === qs.length - 1) v += 4; }
+      else v -= 0.6;
+    }
+    if (P[q].terr === 'islands') v += 0.6;
+    if (obj) {
+      if (CLANS[obj]) { if (P[q].terr === obj) v += 2.2; if (q === CLANS[obj].capital) v += 4; }
+      if (obj === 'sail' && P[q].coastal) v += 1.8;
+      if (obj === 'influence' && !E.provincesOf(st, p).some(x => P[x].terr === P[q].terr)) v += 2.5;
+      if (obj === 'lost' && P[q].shadow) v += 3;
+      if (obj === 'empire') v += 0.8 * myAdj;
+    }
+    return v + (rng() - 0.5) * lv.noise * 2;
+  };
+  if (rng() < lv.random) return free[Math.floor(rng() * free.length)];
+  let best = free[0], bv = -1e9;
+  for (const q of free) { const v = scoreQ(q); if (v > bv) { bv = v; best = q; } }
+  return best;
+}
+
+function tokenUse(st, p, id) {
+  const t = tk(st, id);
+  switch (t.kind) {
+    case 'army': return t.str + 0.3;
+    case 'navy': return t.str * 0.75 + 0.2;
+    case 'shinobi': return t.str + 0.9;
+    case 'blessing': return t.str * 0.85;
+    case 'diplomacy': return 1.6;
+    case 'raid': return 1.4;
+    default: return 5;
+  }
+}
+function chooseDragonReturn(st, p) {
+  const h = st.players[p].hand.filter(id => tk(st, id).kind !== 'bluff');
+  let best = h[0], bv = 1e9;
+  for (const id of h) { const v = tokenUse(st, p, id); if (v < bv) { bv = v; best = id; } }
+  return best;
+}
+
+/* ---- размещение ---- */
+function candidates(st, p) {
+  const pl = st.players[p], out = [];
+  const spots = E.placementSpots(st, p);
+  const seen = new Set();
+  for (const id of pl.hand) {
+    const t = tk(st, id);
+    if (t.lock === st.round) continue;
+    const sig = t.kind + t.str;
+    if (seen.has(sig)) continue; seen.add(sig);
+    if (t.kind === 'blessing') {
+      for (const onto of E.blessTargets(st, p)) {
+        const b = tk(st, onto);
+        if (['army', 'navy', 'shinobi'].includes(b.kind)) out.push({ tok: id, kind: t.kind, str: t.str, onto });
+      }
+      continue;
+    }
+    for (const pos of spots) {
+      if (t.kind === 'bluff') { out.push({ tok: id, kind: t.kind, str: 0, pos }); continue; }
+      if (!E.kindLegalAt(st, p, t.kind, pos, pl.ronin)) continue;
+      if (t.kind === 'raid' && !E.raidTriggers(st, p, pos.q)) continue;
+      out.push({ tok: id, kind: t.kind, str: t.str, pos });
+    }
+  }
+  return out;
+}
+function keepValue(st, p, id) { const t = tk(st, id); return t.kind === 'bluff' ? 0 : 0.32 * tokenUse(st, p, id) * (st.round < 5 ? 1 : 0); }
+function scoreCandidate(ctx, base, c) {
+  const { st, p, lv } = ctx;
+  let v;
+  if (c.onto) v = evalBoard(ctx, { kind: c.kind, str: c.str, onto: c.onto });
+  else v = evalBoard(ctx, { kind: c.kind, str: c.str, pos: c.pos });
+  v -= base;
+  const q = c.pos ? E.posTarget(c.pos) : null;
+  if (c.kind === 'bluff') {
+    // ложная угроза + сохранение сильного жетона на следующий раунд
+    const owner = q != null ? ctrl(st, q) : null;
+    v += lv.bluff * (owner !== null && owner !== p ? 0.35 + 0.12 * E.provHonor(st, q) : 0.1);
+    if (clanOf(st, p) === 'lion' && c.pos.t === 'c' && owner === p) v += 0.2;
+  }
+  if (c.kind === 'diplomacy' && q != null) {
+    const roundsLeft = 5 - st.round;
+    v += 0.1 * roundsLeft * (E.provHonor(st, q) + st.prov[q].up + (P[q].capital ? 1 : 0)) - 0.4;
+  }
+  if (c.kind === 'raid' && q != null) {
+    const own = ctrl(st, q);
+    v += own !== null ? 0.15 * (5 - st.round) * E.provHonor(st, q) : -1.5;
+  }
+  // что останется в руке
+  const hand = st.players[p].hand;
+  if (hand.length === 2) { const other = hand.find(id => id !== c.tok); v += keepValue(st, p, other); }
+  return v;
+}
+function choosePlacement(st, p, level, lv, rng) {
+  const pl = st.players[p];
+  const ctx = makeCtx(st, p, level);
+  const base = evalBoard(ctx);
+  // действия начала хода
+  if (!st.placedThisTurn) {
+    const pre = chooseStartOfTurn(st, p, ctx, base, lv, rng);
+    if (pre) return pre;
+  }
+  const cands = candidates(st, p);
+  if (!cands.length) {
+    const usable = pl.hand.filter(x => tk(st, x).lock !== st.round);
+    const nb = usable.find(x => tk(st, x).kind !== 'blessing');
+    const spots = E.placementSpots(st, p);
+    if (nb && spots.length) return { type: 'place', tok: nb, pos: spots[Math.floor(rng() * spots.length)] };
+    const bl = usable.find(x => tk(st, x).kind === 'blessing'), tg = E.blessTargets(st, p);
+    if (bl && tg.length) return { type: 'place', tok: bl, onto: tg[0] };
+    return null;
+  }
+  if (rng() < lv.random) {
+    const c = cands[Math.floor(rng() * cands.length)];
+    return c.onto ? { type: 'place', tok: c.tok, onto: c.onto } : { type: 'place', tok: c.tok, pos: c.pos };
+  }
+  const scored = cands.map(c => ({ c, v: scoreCandidate(ctx, base, c) + (rng() - 0.5) * lv.noise }));
+  scored.sort((a, b) => b.v - a.v);
+  let pick = scored[0].c;
+  if (lv.mc > 0 && scored.length > 1) {
+    const top = scored.slice(0, 5);
+    const lateness = 1 - Math.min(1, ctx.remaining.reduce((s, x) => s + x, 0) / (st.n * 5));
+    let best = -1e9;
+    for (const s of top) {
+      const act = s.c.onto ? { type: 'place', p, tok: s.c.tok, onto: s.c.onto } : { type: 'place', p, tok: s.c.tok, pos: s.c.pos };
+      const mc = mcValue(ctx, act, rng, lv.mc);
+      const comb = s.v + lateness * 0.6 * (mc - 0);
+      s.mc = mc; s.comb = comb;
+    }
+    const mcBase = Math.min(...top.map(s => s.mc));
+    for (const s of top) { const comb = s.v + lateness * 0.6 * (s.mc - mcBase); if (comb > best) { best = comb; pick = s.c; } }
+  }
+  return pick.onto ? { type: 'place', tok: pick.tok, onto: pick.onto } : { type: 'place', tok: pick.tok, pos: pick.pos };
+}
+// угрозы: чужие закрытые жетоны, влияющие на мои провинции или мои атаки
+function threatEntries(ctx) {
+  const { st, p } = ctx, out = [];
+  for (const e of st.board) {
+    const t = tk(st, e.tok);
+    if (t.owner === p || e.up || e.bl.length) continue;
+    const q = E.posTarget(e.pos), role = roleOf(st, e);
+    let w = 0;
+    const myAttack = st.board.some(x => tk(st, x.tok).owner === p && E.posTarget(x.pos) === q && roleOf(st, x) !== 'def');
+    if (ctrl(st, q) === p && role !== 'def') w = E.provHonor(st, q) + st.prov[q].up + (P[q].capital ? 1.5 : 0) + 1;
+    else if (role === 'def' && myAttack) w = E.provHonor(st, q) + 1;
+    else if (role !== 'def' && myAttack) w = 0.6 * (E.provHonor(st, q) + 1);
+    if (w <= 0) continue;
+    const d = tokenDist(ctx, e);
+    out.push({ e, w, d, known: !!st.known[p][e.tok] });
+  }
+  return out;
+}
+function chooseStartOfTurn(st, p, ctx, base, lv, rng) {
+  const pl = st.players[p];
+  if (rng() > lv.info + 0.05) return null;
+  const threats = threatEntries(ctx);
+  const removalGain = (tok) => evalBoard(ctx, null, new Set([tok])) - base;
+  // карта первого игрока: убрать опасный жетон обратно в запас
+  if (st.first === p && !st.firstCard.used && threats.length) {
+    let best = null, bv = 0.6;
+    for (const th of threats) { const g = removalGain(th.e.tok) + (th.known ? 0 : 0.2); if (g > bv) { bv = g; best = th; } }
+    if (best) return { type: 'firstcard', tok: best.e.tok };
+  }
+  // сюгэндзя: известный сильный жетон или очень вероятная угроза
+  if (pl.shugenja > 0 && threats.length && (st.round >= 2 || rng() < 0.3)) {
+    let best = null, bv = st.round >= 4 ? 0.9 : 1.6;
+    for (const th of threats) { const g = removalGain(th.e.tok) * (th.known ? 1.1 : 0.85); if (g > bv) { bv = g; best = th; } }
+    if (best) return { type: 'shugenja', tok: best.e.tok };
+  }
+  // разведчик: самая ценная неизвестная угроза
+  if (pl.scouts > 0 && threats.length) {
+    let best = null, bv = 1.4 - 0.2 * st.round;
+    for (const th of threats) { if (th.known) continue; const voi = th.w * Math.sqrt(th.d.v) * 0.5; if (voi > bv) { bv = voi; best = th; } }
+    if (best) return { type: 'scout', tok: best.e.tok };
+  }
+  // карты Земель Тени
+  for (const card of E.shadowCardsOf(st, p)) {
+    const opt = shadowCardOption(st, p, card, ctx, base, threats, lv);
+    if (opt && opt.v > 1.2) return Object.assign({ type: 'card', card }, opt.a);
+  }
+  return null;
+}
+function bestSacrifice(st, p) {
+  const mine = E.provincesOf(st, p).filter(q => !P[q].shadow);
+  if (!mine.length) return null;
+  let best = null, bv = 1e9;
+  for (const q of mine) {
+    const s = st.prov[q];
+    const cost = (s.down > 0 && s.up > 0) ? 0.2 : (s.down === 0 && s.up >= 2) ? 1 : (E.provHonor(st, q) + s.up + 2 + (P[q].capital ? 2 : 0));
+    if (cost < bv) { bv = cost; best = q; }
+  }
+  return { q: best, cost: bv };
+}
+function shadowCardOption(st, p, card, ctx, base, threats, lv) {
+  const sac = bestSacrifice(st, p);
+  const ranked = threats.map(th => ({ th, g: evalBoard(ctx, null, new Set([th.e.tok])) - base })).sort((a, b) => b.g - a.g);
+  switch (card) {
+    case 'dark': {
+      if (!sac || !ranked.length) return null;
+      const looks = ranked.slice(0, 4).map(x => x.th.e.tok);
+      return { v: ranked[0].g - sac.cost, a: { sac: sac.q, looks, kill: looks[0] } };
+    }
+    case 'purge': {
+      if (ranked.length < 1) return null;
+      const hand = st.players[p].hand;
+      const bluff = hand.find(id => tk(st, id).kind === 'bluff' && tk(st, id).lock !== st.round);
+      let worst = bluff;
+      if (!worst) { let bv = 1e9; for (const id of hand) { const u = tokenUse(st, p, id); if (u < bv) { bv = u; worst = id; } } }
+      const kills = ranked.slice(0, 2).map(x => x.th.e.tok);
+      const g = ranked.slice(0, 2).reduce((s, x) => s + x.g, 0) - (bluff ? 0.5 : tokenUse(st, p, worst) * 0.6);
+      return { v: g, a: { handTok: worst, kills } };
+    }
+    case 'animate': {
+      if (!sac) return null;
+      const disc = st.players[p].discard.filter(id => ['army', 'shinobi', 'navy'].includes(tk(st, id).kind));
+      if (!disc.length) return null;
+      disc.sort((a, b) => tk(st, b).str - tk(st, a).str);
+      const id = disc[0], t = tk(st, id);
+      const tmp = simClone(st); E._sacrifice(tmp, p, sac.q);
+      let best = null, bv = -1e9;
+      for (const pos of E.placementSpots(tmp, p)) {
+        if (!E.kindLegalAt(tmp, p, t.kind, pos, st.players[p].ronin)) continue;
+        const v = evalBoard(ctx, { kind: t.kind, str: t.str, pos }) - base;
+        if (v > bv) { bv = v; best = pos; }
+      }
+      if (!best) return null;
+      return { v: bv - sac.cost, a: { sac: sac.q, tok: id, pos: best } };
+    }
+    case 'fear': {
+      if (!sac) return null;
+      const qs = PIDS.filter(q => st.prov[q].sp && (
+        (st.prov[q].sp.k === 'peace' && ctrl(st, q) !== null && ctrl(st, q) !== p) ||
+        (st.prov[q].sp.k === 'def' && ctrl(st, q) !== null && ctrl(st, q) !== p) ||
+        (st.prov[q].sp.k === 'shrine' && ctrl(st, q) !== p) ||
+        (st.prov[q].sp.k === 'honor' && ctrl(st, q) !== null && ctrl(st, q) !== p)));
+      if (!qs.length) return null;
+      qs.sort((a, b) => E.provHonor(st, b) - E.provHonor(st, a));
+      const pick = qs.slice(0, 2);
+      return { v: pick.reduce((s, q) => s + 0.6 + 0.3 * E.provHonor(st, q), 0) - sac.cost, a: { sac: sac.q, qs: pick } };
+    }
+  }
+  return null;
+}
+function choosePeek(st, p, level, lv, rng) {
+  const ctx = makeCtx(st, p, level);
+  const threats = threatEntries(ctx).filter(th => !th.known);
+  let best = null, bv = -1;
+  for (const th of threats) { const v = th.w * Math.sqrt(th.d.v); if (v > bv) { bv = v; best = th.e.tok; } }
+  if (best == null) {
+    const any = st.board.find(e => tk(st, e.tok).owner !== p && !e.up && e.bl.length === 0 && !st.known[p][e.tok]);
+    best = any ? any.tok : null;
+  }
+  return best;
+}
+function chooseSwap(st, p, level, lv, rng) {
+  if (lv.info < 0.5 || rng() > lv.info) return { type: 'swap', a: null, b: null };
+  const ctx = makeCtx(st, p, level);
+  const base = evalBoard(ctx);
+  const mine = st.board.filter(e => tk(st, e.tok).owner === p && e.bl.length === 0);
+  let best = null, bv = 0.4;
+  for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+    const A = mine[i], B = mine[j], ta = tk(st, A.tok), tb = tk(st, B.tok);
+    if (ta.kind === tb.kind && ta.str === tb.str) continue;
+    const okA = ta.kind === 'bluff' || E.kindLegalAt(st, p, ta.kind, B.pos, st.players[p].ronin);
+    const okB = tb.kind === 'bluff' || E.kindLegalAt(st, p, tb.kind, A.pos, st.players[p].ronin);
+    if (!okA || !okB) continue;
+    const v = evalBoard(ctx, null, null, [A.tok, B.tok, B.pos, A.pos]) - base;
+    if (v > bv) { bv = v; best = [A.tok, B.tok]; }
+  }
+  return best ? { type: 'swap', a: best[0], b: best[1] } : { type: 'swap', a: null, b: null };
+}
+
+/* ---- карты территорий в фазе перегруппировки ---- */
+function chooseUpkeepCard(st, p, level, lv, rng) {
+  if (rng() > lv.cards) return null;
+  const cards = E.upkeepCardsOf(st, p);
+  let best = null, bv = 0.9 + (lv === LV.easy ? 0.5 : 0);
+  for (const c of cards) {
+    const opt = upkeepCardOption(st, p, c, lv);
+    if (!opt) continue;
+    // в последних раундах карты нужно тратить
+    const urgency = st.round >= 5 ? 1.5 : st.round >= 4 ? 0.5 : 0;
+    const v = opt.v + urgency + (rng() - 0.5) * lv.noise * 0.5;
+    if (v > bv && E.cardTargetsValid(st, p, Object.assign({ card: c }, opt.a))) { bv = v; best = Object.assign({ type: 'card', card: c }, opt.a); }
+  }
+  return best;
+}
+function safety(st, p, q) {
+  // насколько провинция в безопасности (выше — лучше)
+  const enemies = P[q].adj.filter(a => ctrl(st, a) !== null && ctrl(st, a) !== p).length;
+  return 2 + st.prov[q].up + P[q].printedDef - 1.2 * enemies - (E.isCoastal(st, q) ? 0.6 : 0) + (E.spk(st, q) === 'peace' ? 3 : 0) + (E.spk(st, q) === 'shrine' ? 3 : 0);
+}
+function upkeepCardOption(st, p, card, lv) {
+  const mine = E.provincesOf(st, p);
+  const free = q => !E.blocked(st, q);
+  const nonSh = q => !P[q].shadow;
+  const byScore = (arr, f) => arr.map(q => ({ q, v: f(q) })).sort((a, b) => b.v - a.v);
+  const scoresAll = st.players.map((_, o) => E.score(st, o).total);
+  const leader = (() => { let b = -1, bv = -1e9; for (let o = 0; o < st.n; o++) if (o !== p && scoresAll[o] > bv) { bv = scoresAll[o]; b = o; } return b; })();
+  const hand = st.players[p].hand, disc = st.players[p].discard;
+  const weakestHand = (exclude) => { let w = null, wv = 1e9; for (const id of hand) { if (exclude && exclude.includes(id)) continue; if (tk(st, id).kind === 'bluff') continue; const u = tokenUse(st, p, id); if (u < wv) { wv = u; w = id; } } return w; };
+  switch (card) {
+    case 'harbor': {
+      const opts = byScore(PIDS.filter(q => free(q) && !P[q].coastal && E.spk(st, q) !== 'harbor' && ctrl(st, q) !== null && ctrl(st, q) !== p), q => E.provHonor(st, q) + st.prov[q].up * 0.5 + (ctrl(st, q) === leader ? 1 : 0));
+      return opts.length ? { v: 0.3 + opts[0].v * 0.25, a: { q: opts[0].q } } : null;
+    }
+    case 'promotion': {
+      const c = disc.filter(id => ['army', 'navy', 'shinobi'].includes(tk(st, id).kind)).sort((a, b) => tokenUse(st, p, b) - tokenUse(st, p, a));
+      if (!c.length) return null;
+      const w = weakestHand(); if (!w) return null;
+      const g = tokenUse(st, p, c[0]) - tokenUse(st, p, w);
+      return { v: g * 0.6, a: { take: c[0], ret: w, dest: 'pool' } };
+    }
+    case 'honor': {
+      const opts = byScore(mine.filter(q => free(q) && nonSh(q) && !(st.prov[q].sp)), q => safety(st, p, q));
+      if (opts.length < 2) return null;
+      return { v: 1.2 + 0.15 * (opts[0].v + opts[1].v), a: { qs: [opts[0].q, opts[1].q] } };
+    }
+    case 'peace': {
+      const targets = byScore(PIDS.filter(q => free(q) && ctrl(st, q) !== null && ctrl(st, q) !== p), q => P[q].adj.filter(a => ctrl(st, a) === p).length * 0.8 + (ctrl(st, q) === leader ? 0.5 : 0));
+      const bonus = byScore(mine.filter(free), q => E.provHonor(st, q) + safety(st, p, q) * 0.3);
+      if (!targets.length || !bonus.length) return null;
+      return { v: 2.3 + 0.2 * targets[0].v, a: { q: targets[0].q, bonus: bonus[0].q } };
+    }
+    case 'shrine': {
+      const opts = byScore(mine.filter(q => free(q) && !P[q].shadow), q => (E.provHonor(st, q) + st.prov[q].up + (P[q].capital ? 2 : 0)) * (1 - Math.min(0.8, safety(st, p, q) / 6)));
+      return opts.length ? { v: 0.4 + 0.3 * opts[0].v, a: { q: opts[0].q } } : null;
+    }
+    case 'purpose': {
+      const opts = byScore(mine.filter(q => !P[q].shadow), q => safety(st, p, q));
+      if (opts.length < 2) return null;
+      return { v: 1.6 + 0.1 * (opts[0].v + opts[1].v), a: { qs: [opts[0].q, opts[1].q] } };
+    }
+    case 'bushido': {
+      const opts = byScore(mine.filter(q => free(q) && nonSh(q)), q => (4 - P[q].honor) + 0.3 * safety(st, p, q) - (st.prov[q].sp ? 1 : 0));
+      return opts.length ? { v: 0.5 + opts[0].v * 0.5, a: { q: opts[0].q } } : null;
+    }
+    case 'battlefield': {
+      const opts = byScore(mine.filter(q => free(q) && !st.prov[q].sp), q => E.provHonor(st, q) + (P[q].capital ? 1 : 0));
+      return opts.length ? { v: 0.3 + 0.1 * opts[0].v, a: { q: opts[0].q } } : null;
+    }
+    case 'kami': {
+      const opts = byScore(mine.filter(q => free(q) && nonSh(q) && !(st.prov[q].sp && st.prov[q].sp.k === 'honor')), q => E.provHonor(st, q) - 0.4 * safety(st, p, q));
+      return opts.length ? { v: 1.4 + 0.15 * opts[0].v, a: { q: opts[0].q } } : null;
+    }
+    case 'bless': {
+      const opts = byScore(PIDS.filter(q => E.spk(st, q) === 'scorched'), q => E.provHonor(st, q) + P[q].adj.filter(a => ctrl(st, a) === p).length * 0.5);
+      return opts.length ? { v: 1 + opts[0].v * 0.6, a: { q: opts[0].q } } : null;
+    }
+    case 'rebellion': {
+      const own = mine.filter(q => E.spk(st, q) === 'peace');
+      if (own.length) return { v: 2.2, a: { q: own[0] } };
+      const other = byScore(PIDS.filter(q => E.spk(st, q) === 'peace' && ctrl(st, q) !== null && ctrl(st, q) !== p), q => E.provHonor(st, q) + P[q].adj.filter(a => ctrl(st, a) === p).length);
+      return other.length ? { v: 0.3 + 0.2 * other[0].v, a: { q: other[0].q } } : null;
+    }
+    case 'spy': return leader >= 0 ? { v: 0.6 * lv.info, a: { target: leader } } : null;
+    case 'exchange': {
+      const myW = byScore(mine.filter(q => !P[q].capital || mine.length > 1), q => -(E.provHonor(st, q) + st.prov[q].up * 1.2 + (P[q].capital ? 3 : 0)));
+      const theirs = byScore(PIDS.filter(q => ctrl(st, q) !== null && ctrl(st, q) !== p), q => E.provHonor(st, q) + st.prov[q].up * 1.2 + (ctrl(st, q) === leader ? 1 : 0) + P[q].adj.filter(a => ctrl(st, a) === p).length * 0.4);
+      if (!myW.length || !theirs.length) return null;
+      const g = theirs[0].v + myW[0].v;
+      return { v: g * 0.8, a: { mine: myW[0].q, theirs: theirs[0].q } };
+    }
+    case 'reinforce': {
+      const arm = disc.filter(id => tk(st, id).kind === 'army').sort((a, b) => tk(st, b).str - tk(st, a).str).slice(0, 2);
+      if (!arm.length) return null;
+      const pool = hand.concat(arm).filter(id => tk(st, id).kind !== 'bluff').sort((a, b) => tokenUse(st, p, a) - tokenUse(st, p, b));
+      const ret = pool.slice(0, arm.length);
+      const g = arm.reduce((s, id) => s + tokenUse(st, p, id), 0) - ret.reduce((s, id) => s + tokenUse(st, p, id), 0);
+      return g > 0 ? { v: g * 0.55, a: { take: arm, ret, dest: 'pool' } } : null;
+    }
+    case 'port': {
+      const opts = byScore(mine.filter(q => free(q) && nonSh(q) && !st.prov[q].sp), q => safety(st, p, q));
+      return opts.length ? { v: 1.3 + 0.1 * opts[0].v, a: { q: opts[0].q } } : null;
+    }
+    case 'pirates': {
+      const opts = byScore(PIDS.filter(q => free(q) && nonSh(q) && E.isCoastal(st, q) && ctrl(st, q) !== null && ctrl(st, q) !== p), q => E.provHonor(st, q) + st.prov[q].up + (ctrl(st, q) === leader ? 1.5 : 0));
+      return opts.length ? { v: 0.6 + 0.35 * opts[0].v, a: { q: opts[0].q } } : null;
+    }
+    case 'levies': {
+      const opts = byScore(mine.filter(q => free(q) && nonSh(q) && !st.prov[q].sp), q => E.provHonor(st, q) - 0.3 * safety(st, p, q));
+      if (opts.length < 3) {
+        const extra = byScore(PIDS.filter(q => free(q) && nonSh(q) && !st.prov[q].sp && !mine.includes(q)), q => -P[q].adj.filter(a => ctrl(st, a) === p).length);
+        while (opts.length < 3 && extra.length) opts.push(extra.shift());
+      }
+      if (opts.length < 3) return null;
+      return { v: 2 + 0.1 * opts[0].v, a: { qs: opts.slice(0, 3).map(o => o.q) } };
+    }
+    case 'harvest': {
+      const opts = byScore(mine.filter(q => !P[q].shadow), q => E.provHonor(st, q) * 0.3 - 0.3 * safety(st, p, q) + 1);
+      return opts.length ? { v: 1.8, a: { q: opts[0].q } } : null;
+    }
+  }
+  return null;
+}
+
+return { decide, LV, LEVEL_NAMES };
+})();
+if (typeof module !== 'undefined') module.exports = Bots;
+
+'use strict';
+/* =====================================================================
+   Интерфейс: экраны, карта, панель хода, онлайн-комната
+   ===================================================================== */
+(() => {
+const E = Engine, B = Bots;
+const { P, PIDS, CLANS, CLAN_ORDER, TERRS, TOKEN_INFO, CARDS, OBJECTIVES } = E;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+const rid = n => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = new Uint32Array(n); (window.crypto || window.msCrypto).getRandomValues(r); for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
+let CID = LS.get('rk_cid', null); if (!CID) { CID = rid(12); LS.set('rk_cid', CID); }
+const BOT_NAMES = { easy: 'Бот (лёгкий)', medium: 'Бот (средний)', hard: 'Бот (сложный)' };
+
+/* ---------------- Геометрия карты ---------------- */
+const MW = 880, MH = 640;
+const LP = {}; for (const q of PIDS) LP[q] = [P[q].x * 0.5 - 60, (P[q].y - 60) * 0.5 + 10];
+function voronoi() {
+  const cells = {};
+  const R = 92, box = [[-40, -40], [MW + 40, -40], [MW + 40, MH + 40], [-40, MH + 40]];
+  const clip = (poly, nx, ny, c) => { // оставить точки, где nx*x+ny*y <= c
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const A = poly[i], Bp = poly[(i + 1) % poly.length];
+      const da = nx * A[0] + ny * A[1] - c, db = nx * Bp[0] + ny * Bp[1] - c;
+      if (da <= 0) out.push(A);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); out.push([A[0] + t * (Bp[0] - A[0]), A[1] + t * (Bp[1] - A[1])]); }
+    }
+    return out;
+  };
+  for (const q of PIDS) {
+    const [x, y] = LP[q]; let poly = box.slice();
+    for (const r of PIDS) {
+      if (r === q) continue;
+      const [x2, y2] = LP[r]; const nx = x2 - x, ny = y2 - y;
+      // острова и материк не сливаются: дополнительный «пролив»
+      const island = (P[q].terr === 'islands') !== (P[r].terr === 'islands');
+      const mx = (x + x2) / 2, my = (y + y2) / 2;
+      let c = nx * mx + ny * my;
+      if (island) c -= 0.18 * (nx * nx + ny * ny) ** 0.5 * 40;
+      poly = clip(poly, nx, ny, c);
+    }
+    const N = 28;
+    for (let i = 0; i < N; i++) {
+      const a = 2 * Math.PI * i / N, nx = Math.cos(a), ny = Math.sin(a);
+      const rr = R * (P[q].coastal ? 0.86 : 1) * (P[q].terr === 'islands' ? 0.95 : 1);
+      poly = clip(poly, nx, ny, nx * x + ny * y + rr);
+    }
+    cells[q] = poly;
+  }
+  return cells;
+}
+const CELLS = voronoi();
+
+/* ---------------- Состояние приложения ---------------- */
+const App = {
+  mode: null, cfg: null, log: [], st: null, base: null, pend: [], me: 0,
+  orient: LS.get('rk_orient', 'auto'), view: null, ui: { sel: null, wiz: null, target: null, dir: 0, setupQ: null },
+  lastRes: 0, net: null, lobby: null, botTimer: null, busy: false,
+};
+function orient() {
+  if (App.orient !== 'auto') return App.orient;
+  const w = $('#mapwrap'); if (!w) return 'port';
+  return w.clientWidth > w.clientHeight * 1.05 ? 'land' : 'port';
+}
+function pt(x, y) { return orient() === 'land' ? [x, y] : [y, MW - x]; }
+function dims() { return orient() === 'land' ? [MW, MH] : [MH, MW]; }
+function C(q) { return pt(LP[q][0], LP[q][1]); }
+function seaPt(q) {
+  const d = E.SEA_DIR[q] || [0, -1], L = Math.hypot(d[0], d[1]);
+  const [x, y] = LP[q];
+  return pt(x + d[0] / L * 44, y + d[1] / L * 44);
+}
+function harborPt(q) { const [x, y] = LP[q]; return pt(x, y - 42); }
+function mid(a, b) { const A = C(a), Bp = C(b); return [(A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2]; }
+
+/* ---------------- Видимость ---------------- */
+function visibleToMe(st, id) {
+  const t = st.tokens[id];
+  if (App.mode === 'local' && false) return true;
+  if (t.owner === App.me || st.known[App.me][id]) return true;
+  const e = E.entryOf(st, id);
+  return !!(e && (e.up || e.bl.includes(id)));
+}
+const clanColor = (st, p) => CLANS[st.players[p].clan].color;
+
+/* ---------------- Экраны ---------------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id !== 'game') stopBots();
+}
+function toast(msg, ms) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 2600);
+}
+function modal(html, opts) {
+  const m = $('#modal'); $('#modalbox').innerHTML = html; m.classList.add('on');
+  m.onclick = (ev) => { if (ev.target === m && !(opts && opts.sticky)) closeModal(); };
+}
+function closeModal() { $('#modal').classList.remove('on'); }
+
+function renderHome() {
+  const saved = LS.get('rk_local', null);
+  const room = LS.get('rk_room', null);
+  $('#home').innerHTML = `
+    <div class="hero"><div class="kan">戦</div><h1>Битва за Рокуган</h1><p>Цифровая версия для своих: против ботов или онлайн с друзьями</p></div>
+    <div class="menu">
+      ${saved && saved.cfg ? `<button class="primary" data-a="resume">Продолжить партию с ботами</button>` : ''}
+      ${room && room.room ? `<button class="primary" data-a="rejoin">Вернуться в комнату ${esc(room.room)}</button>` : ''}
+      <button data-a="local">Играть с ботами</button>
+      <button data-a="create">Создать онлайн-комнату</button>
+      <button data-a="join">Войти по коду комнаты</button>
+      <button class="ghost" data-a="rules">Правила и справка</button>
+      <button class="ghost" data-a="server">Настройка сервера (онлайн)</button>
+    </div>
+    <p class="small" style="text-align:center;margin-top:22px">Неофициальная фанатская реализация для частной игры. Правила — по настольной игре «Битва за Рокуган».</p>`;
+  $('#home').onclick = (ev) => {
+    const a = ev.target.closest('[data-a]'); if (!a) return;
+    const k = a.dataset.a;
+    if (k === 'resume') resumeLocal();
+    else if (k === 'rejoin') { const r = LS.get('rk_room'); joinRoom(r.db, r.room); }
+    else if (k === 'local') renderLocalSetup();
+    else if (k === 'create') renderCreate();
+    else if (k === 'join') renderJoin();
+    else if (k === 'rules') renderRules();
+    else if (k === 'server') renderServer();
+  };
+  show('home');
+}
+
+function clanPicker(name, sel, taken) {
+  return `<div class="clanpick" data-pick="${name}">
+    <button data-clan="random" class="${sel === 'random' ? 'on' : ''}"><span class="k">?</span>Случайно</button>
+    ${CLAN_ORDER.map(c => `<button data-clan="${c}" class="${sel === c ? 'on' : ''} ${taken && taken.includes(c) ? 'taken' : ''}" style="background:${CLANS[c].light}"><span class="k" style="color:${CLANS[c].color}">${CLANS[c].kanji}</span>${CLANS[c].name}</button>`).join('')}
+  </div>`;
+}
+function renderLocalSetup() {
+  const s = LS.get('rk_localcfg', { n: 3, clan: 'random', name: LS.get('rk_name', ''), bots: ['medium', 'medium', 'medium', 'medium'] });
+  const draw = () => {
+    $('#setup').innerHTML = `
+      <h2>Игра с ботами</h2>
+      <div class="card">
+        <div class="lbl">Ваше имя</div><input id="lname" value="${esc(s.name)}" placeholder="Имя" maxlength="16">
+        <div class="lbl">Игроков всего</div>
+        <div class="seg" id="lcount">${[2, 3, 4, 5].map(n => `<button data-n="${n}" class="${s.n === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <div class="lbl">Ваш клан</div>${clanPicker('me', s.clan)}
+        <div class="lbl">Сложность ботов</div>
+        ${Array.from({ length: s.n - 1 }, (_, i) => `<div class="row" style="margin:4px 0"><span style="flex:0 0 70px">Бот ${i + 1}</span>
+          <div class="seg" data-bot="${i}">${['easy', 'medium', 'hard'].map(l => `<button data-l="${l}" class="${s.bots[i] === l ? 'on' : ''}">${B.LEVEL_NAMES[l]}</button>`).join('')}</div></div>`).join('')}
+        <p class="small">Кланы ботов выбираются случайно.</p>
+      </div>
+      <div class="menu"><button class="primary" id="lstart">Начать</button><button class="ghost" id="lback">Назад</button></div>`;
+  };
+  draw(); show('setup');
+  $('#setup').onclick = (ev) => {
+    const t = ev.target.closest('button'); if (!t) return;
+    s.name = $('#lname').value.trim();
+    if (t.dataset.n) { s.n = +t.dataset.n; draw(); return; }
+    if (t.dataset.clan && t.closest('[data-pick]')) { s.clan = t.dataset.clan; draw(); return; }
+    if (t.dataset.l) { s.bots[+t.closest('[data-bot]').dataset.bot] = t.dataset.l; draw(); return; }
+    if (t.id === 'lback') { renderHome(); return; }
+    if (t.id === 'lstart') {
+      LS.set('rk_localcfg', s); if (s.name) LS.set('rk_name', s.name);
+      const players = [{ name: s.name || 'Вы', clan: s.clan, bot: null }];
+      for (let i = 0; i < s.n - 1; i++) players.push({ name: BOT_NAMES[s.bots[i]] + ' ' + (i + 1), clan: 'random', bot: s.bots[i] });
+      startLocal({ seed: (Math.random() * 4e9) >>> 0, players });
+    }
+  };
+}
+
+/* ---------------- Локальная игра ---------------- */
+function startLocal(cfg) {
+  App.mode = 'local'; App.cfg = cfg; App.log = []; App.pend = []; App.me = 0; App.lastRes = 0;
+  App.base = E.newGame(cfg); App.st = App.base; App.view = null;
+  saveLocal(); enterGame();
+}
+function resumeLocal() {
+  const s = LS.get('rk_local', null); if (!s) return renderHome();
+  App.mode = 'local'; App.cfg = s.cfg; App.log = s.log || []; App.pend = []; App.me = 0; App.lastRes = s.lastRes || 0;
+  App.base = E.replay(App.cfg, App.log); App.st = App.base; App.view = null;
+  enterGame();
+}
+function saveLocal() { if (App.mode === 'local') LS.set('rk_local', { cfg: App.cfg, log: App.log, lastRes: App.lastRes }); }
+
+/* ---------------- Отправка действий ---------------- */
+function act(a) {
+  if (App.busy) return;
+  a.p = a.p == null ? App.me : a.p;
+  if (App.mode === 'local') {
+    const ok = E.apply(App.base, a);
+    if (!ok) { toast('Так нельзя: действие не по правилам'); return; }
+    App.log.push(a); saveLocal(); App.st = App.base;
+  } else {
+    a.aid = rid(8); a.cid = CID;
+    App.pend.push(a);
+    recompute();
+    Net.post(a).catch(err => { App.pend = App.pend.filter(x => x.aid !== a.aid); recompute(); toast('Нет связи с сервером: ход не отправлен'); });
+  }
+  clearSel();
+  afterUpdate();
+}
+function clearSel() { App.ui.sel = null; App.ui.wiz = null; App.ui.target = null; App.ui.setupQ = null; App.ui.swap = null; App.ui.pick = null; }
+
+/* ---------------- Боты ---------------- */
+function stopBots() { clearTimeout(App.botTimer); App.botTimer = null; }
+function scheduleBots() {
+  stopBots();
+  const st = App.st; if (!st || st.phase === 'over') return;
+  const pend = E.pending(st);
+  const botP = pend.players.find(p => st.players[p].bot);
+  if (botP === undefined) return;
+  let delay = 650 + Math.random() * 350;
+  if (App.mode === 'online') {
+    const humans = st.players.map((pl, i) => pl.bot ? -1 : i).filter(i => i >= 0);
+    const rank = Math.max(0, humans.indexOf(App.me));
+    delay = 900 + rank * 2600;
+  }
+  if (pend.kind === 'objective' || pend.kind === 'setup') delay *= 0.6;
+  const step = st.step;
+  App.botTimer = setTimeout(() => {
+    if (!App.st || App.st.step !== step) return;
+    const a = B.decide(App.st, botP, App.st.players[botP].bot);
+    if (!a) return;
+    if (App.mode === 'local') {
+      if (!E.apply(App.base, a)) { console.warn('bot action rejected', a); return; }
+      App.log.push(a); saveLocal(); App.st = App.base; afterUpdate();
+    } else {
+      a.bot = true; a.aid = rid(8); a.cid = CID;
+      Net.post(a).catch(() => {});
+    }
+  }, delay);
+}
+
+/* ---------------- Онлайн (Firebase Realtime Database, REST + SSE) ---------------- */
+const Net = {
+  db: '', room: '', es: null, entries: {}, status: 'off', pollT: null, failures: 0,
+  base() { return this.db.replace(/\/+$/, ''); },
+  url(path) { return this.base() + '/rooms/' + this.room + path + '.json'; },
+  async post(obj) {
+    const r = await fetch(this.url('/log'), { method: 'POST', body: JSON.stringify(obj) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json()).name;
+  },
+  connect(onUpdate) {
+    this.close(); this.entries = {}; this.onUpdate = onUpdate; this.failures = 0;
+    try {
+      const es = new EventSource(this.url('/log'));
+      this.es = es;
+      const handle = (ev, patch) => {
+        let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (!msg) return;
+        const { path, data } = msg;
+        if (path === '/') {
+          if (!patch) this.entries = {};
+          if (data) for (const k in data) this.entries[k] = data[k];
+        } else {
+          const k = path.split('/')[1];
+          if (data === null) delete this.entries[k]; else this.entries[k] = data;
+        }
+        this.setStatus('ok'); this.onUpdate();
+      };
+      es.addEventListener('put', ev => handle(ev, false));
+      es.addEventListener('patch', ev => handle(ev, true));
+      es.addEventListener('keep-alive', () => this.setStatus('ok'));
+      let opened = false;
+      es.onopen = () => { opened = true; this.setStatus('ok'); };
+      es.onerror = () => { this.setStatus('bad'); this.failures++; if (es.readyState === 2 || (!opened && this.failures >= 2) || this.failures > 6) { es.close(); this.es = null; this.startPolling(); } };
+    } catch (e) { this.startPolling(); }
+  },
+  startPolling() {
+    clearInterval(this.pollT);
+    const tick = async () => {
+      try {
+        const r = await fetch(this.url('/log')); if (!r.ok) throw new Error();
+        const data = await r.json(); this.entries = data || {}; this.setStatus('ok'); this.onUpdate();
+      } catch (e) { this.setStatus('bad'); }
+    };
+    tick(); this.pollT = setInterval(tick, 2000);
+  },
+  close() { if (this.es) this.es.close(); this.es = null; clearInterval(this.pollT); },
+  setStatus(s) { if (this.status !== s) { this.status = s; const n = $('#netst'); if (n) { n.textContent = s === 'ok' ? 'онлайн' : 'нет связи'; n.classList.toggle('bad', s !== 'ok'); } } },
+  sortedLog() { return Object.keys(this.entries).sort().map(k => this.entries[k]); },
+};
+function lobbyReduce(log) {
+  const L = { host: null, seats: [], started: false, cfg: null, game: [] };
+  for (const a of log) {
+    if (!a || typeof a !== 'object') continue;
+    if (!L.host) {
+      if (a.type === 'create' && a.n >= 2 && a.n <= 5) {
+        L.host = a.cid; L.seats = Array.from({ length: a.n }, () => ({ cid: null, name: null, bot: null, clan: 'random' }));
+        L.seats[0] = { cid: a.cid, name: String(a.name || 'Хозяин').slice(0, 16), bot: null, clan: 'random' };
+      }
+      continue;
+    }
+    if (!L.started) {
+      if (a.type === 'join') {
+        const mine = L.seats.find(s => s.cid === a.cid);
+        if (mine) { mine.name = String(a.name || mine.name).slice(0, 16); continue; }
+        const free = L.seats.find(s => !s.cid && !s.bot);
+        if (free) { free.cid = a.cid; free.name = String(a.name || 'Игрок').slice(0, 16); }
+      } else if (a.type === 'setbot' && a.cid === L.host) {
+        const s = L.seats[a.seat];
+        if (s && !s.cid) s.bot = ['easy', 'medium', 'hard'].includes(a.bot) ? a.bot : null;
+      } else if (a.type === 'clan') {
+        const s = L.seats[a.seat];
+        if (!s || !(s.cid === a.cid || (a.cid === L.host && s.bot))) continue;
+        if (a.clan !== 'random' && (!CLANS[a.clan] || L.seats.some((x, i) => i !== a.seat && x.clan === a.clan))) continue;
+        s.clan = a.clan;
+      } else if (a.type === 'kick' && a.cid === L.host) {
+        const s = L.seats[a.seat]; if (s && a.seat !== 0) { s.cid = null; s.name = null; }
+      } else if (a.type === 'start' && a.cid === L.host && L.seats.every(s => s.cid || s.bot)) {
+        L.started = true;
+        L.cfg = { seed: a.seed >>> 0, players: L.seats.map((s, i) => ({ name: s.bot ? BOT_NAMES[s.bot] : s.name, clan: s.clan, bot: s.bot, cid: s.cid })) };
+      }
+      continue;
+    }
+    if (typeof a.p !== 'number' || !L.cfg.players[a.p]) continue;
+    const seat = L.cfg.players[a.p];
+    if (a.bot ? !seat.bot : seat.cid !== a.cid) continue;
+    L.game.push(a);
+  }
+  return L;
+}
+function recompute() {
+  if (App.mode !== 'online') return;
+  const log = Net.sortedLog();
+  const L = lobbyReduce(log);
+  App.lobby = L;
+  if (!L.started) { App.st = null; renderLobby(); return; }
+  if (!App.cfg || App.cfg.seed !== L.cfg.seed) { App.cfg = L.cfg; App.base = null; App.applied = 0; App.view = null; }
+  App.me = L.cfg.players.findIndex(p => p.cid === CID);
+  if (App.me < 0) App.me = 0, App.spectator = true; else App.spectator = false;
+  // инкрементально применяем подтверждённые действия
+  if (!App.base || App.appliedSig !== sigOf(L.game, App.applied)) { App.base = E.newGame(App.cfg); App.applied = 0; }
+  for (let i = App.applied; i < L.game.length; i++) E.apply(App.base, L.game[i]);
+  App.applied = L.game.length; App.appliedSig = sigOf(L.game, App.applied);
+  const confirmed = new Set(L.game.map(a => a.aid));
+  App.pend = App.pend.filter(a => !confirmed.has(a.aid));
+  if (App.pend.length) { App.st = E.clone(App.base); for (const a of App.pend) E.apply(App.st, a); }
+  else App.st = App.base;
+}
+function sigOf(arr, n) { return n ? (arr[n - 1] && arr[n - 1].aid) + ':' + n : '0'; }
+
+function renderServer(back) {
+  const db = LS.get('rk_db', '');
+  $('#setup').innerHTML = `
+    <h2>Сервер для онлайн-игры</h2>
+    <div class="card">
+      <p class="small">Онлайн-комнаты работают через вашу бесплатную базу Firebase Realtime Database. Её нужно создать один раз (инструкция — в сообщении от Claude). Друзьям ничего настраивать не нужно: адрес базы передаётся в ссылке-приглашении.</p>
+      <div class="lbl">Адрес базы (Realtime Database URL)</div>
+      <input id="dburl" value="${esc(db)}" placeholder="https://имя-default-rtdb.europe-west1.firebasedatabase.app" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div id="dbmsg" class="small" style="margin-top:8px"></div>
+    </div>
+    <div class="menu"><button class="primary" id="dbsave">Проверить и сохранить</button><button class="ghost" id="dbback">Назад</button></div>`;
+  show('setup');
+  $('#dbback').onclick = () => back ? back() : renderHome();
+  $('#dbsave').onclick = async () => {
+    let u = $('#dburl').value.trim().replace(/\/+$/, '');
+    if (u && !/^https?:\/\//.test(u)) u = 'https://' + u;
+    $('#dbmsg').innerHTML = '<span class="spinner"></span> Проверяю…';
+    try {
+      const r = await fetch(u + '/ping.json', { method: 'PUT', body: JSON.stringify({ t: Date.now() }) });
+      if (!r.ok) throw new Error('Ответ ' + r.status + (r.status === 401 ? ' — доступ закрыт правилами базы' : ''));
+      LS.set('rk_db', u);
+      $('#dbmsg').innerHTML = '✅ Работает! Адрес сохранён.';
+      setTimeout(() => back ? back() : renderHome(), 700);
+    } catch (e) { $('#dbmsg').innerHTML = '<span class="err">Не получилось: ' + esc(e.message || 'нет связи') + '. Проверьте адрес и правила базы.</span>'; }
+  };
+}
+function needName(cb) {
+  const nm = LS.get('rk_name', '');
+  $('#setup').innerHTML = `<h2>Как вас зовут?</h2><div class="card"><input id="nm" value="${esc(nm)}" maxlength="16" placeholder="Имя"></div>
+    <div class="menu"><button class="primary" id="nmok">Дальше</button><button class="ghost" id="nmback">Назад</button></div>`;
+  show('setup');
+  $('#nmback').onclick = renderHome;
+  $('#nmok').onclick = () => { const v = $('#nm').value.trim() || 'Игрок'; LS.set('rk_name', v); cb(v); };
+}
+function renderCreate() {
+  const db = LS.get('rk_db', '');
+  if (!db) { renderServer(renderCreate); return; }
+  let n = 3;
+  const draw = () => {
+    $('#setup').innerHTML = `<h2>Новая комната</h2><div class="card">
+      <div class="lbl">Ваше имя</div><input id="cname" value="${esc(LS.get('rk_name', ''))}" maxlength="16">
+      <div class="lbl">Мест за столом (люди + боты)</div>
+      <div class="seg">${[2, 3, 4, 5].map(k => `<button data-n="${k}" class="${k === n ? 'on' : ''}">${k}</button>`).join('')}</div>
+      <p class="small">Свободные места можно отдать ботам в лобби.</p></div>
+      <div class="menu"><button class="primary" id="cgo">Создать</button><button class="ghost" id="cback">Назад</button></div>`;
+  };
+  draw(); show('setup');
+  $('#setup').onclick = async (ev) => {
+    const t = ev.target.closest('button'); if (!t) return;
+    if (t.dataset.n) { LS.set('rk_name', $('#cname').value.trim()); n = +t.dataset.n; draw(); return; }
+    if (t.id === 'cback') return renderHome();
+    if (t.id === 'cgo') {
+      const name = $('#cname').value.trim() || 'Хозяин'; LS.set('rk_name', name);
+      const room = rid(5);
+      Net.db = db; Net.room = room;
+      t.disabled = true; t.innerHTML = '<span class="spinner"></span>';
+      try { await Net.post({ type: 'create', cid: CID, name, n, v: 1 }); }
+      catch (e) { t.disabled = false; t.textContent = 'Создать'; notify('Не удалось создать комнату: ' + esc(e.message) + '. Проверьте адрес сервера.'); return; }
+      joinRoom(db, room);
+    }
+  };
+}
+function renderJoin() {
+  $('#setup').innerHTML = `<h2>Войти в комнату</h2><div class="card">
+    <div class="lbl">Код комнаты</div><input id="jcode" maxlength="8" style="text-transform:uppercase;letter-spacing:4px;font-size:20px" autocapitalize="characters">
+    <p class="small">Проще всего открыть ссылку-приглашение от друга — тогда код вводить не нужно.</p></div>
+    <div class="menu"><button class="primary" id="jgo">Войти</button><button class="ghost" id="jback">Назад</button></div>`;
+  show('setup');
+  $('#jback').onclick = renderHome;
+  $('#jgo').onclick = () => {
+    const code = $('#jcode').value.trim().toUpperCase(); const db = LS.get('rk_db', '');
+    if (!code) return;
+    if (!db) { renderServer(renderJoin); return; }
+    joinRoom(db, code);
+  };
+}
+function inviteLink(db, room) {
+  const u = location.href.split('#')[0];
+  return u + '#r=' + room + '&d=' + btoa(db).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+function joinRoom(db, room) {
+  const name = LS.get('rk_name', '');
+  if (!name) { needName(() => joinRoom(db, room)); return; }
+  App.mode = 'online'; App.cfg = null; App.base = null; App.pend = []; App.lastRes = LS.get('rk_res_' + room, 0); App.view = null;
+  Net.db = db; Net.room = room;
+  LS.set('rk_room', { db, room });
+  let joined = false;
+  $('#lobby').innerHTML = '<p style="text-align:center;margin-top:40px"><span class="spinner"></span> Подключаюсь к комнате…</p>';
+  show('lobby');
+  Net.connect(() => {
+    if (!joined) {
+      const L = lobbyReduce(Net.sortedLog());
+      if (!L.host) { $('#lobby').innerHTML = '<div class="card"><p>Комната не найдена. Проверьте код.</p><button id="lb">На главную</button></div>'; $('#lb').onclick = leaveRoom; return; }
+      joined = true;
+      if (!L.started && !L.seats.some(s => s.cid === CID)) Net.post({ type: 'join', cid: CID, name }).catch(() => {});
+      else if (!L.started) { const s = L.seats.find(s => s.cid === CID); if (s && s.name !== name) Net.post({ type: 'join', cid: CID, name }).catch(() => {}); }
+    }
+    recompute();
+    if (App.lobby && App.lobby.started) { if (!$('#game').classList.contains('on')) enterGame(); else afterUpdate(); }
+  });
+}
+function leaveRoom() { Net.close(); LS.del('rk_room'); App.mode = null; renderHome(); }
+function renderLobby() {
+  const L = App.lobby; if (!L) return;
+  if (!$('#lobby').classList.contains('on')) show('lobby');
+  const isHost = L.host === CID;
+  const link = inviteLink(Net.db, Net.room);
+  const takenClans = L.seats.map(s => s.clan).filter(c => c !== 'random');
+  const mySeat = L.seats.findIndex(s => s.cid === CID);
+  const ready = L.seats.every(s => s.cid || s.bot);
+  $('#lobby').innerHTML = `
+    <h2>Комната</h2>
+    <div class="card"><div class="codebox">${esc(Net.room)}</div>
+      <div class="row" style="margin-top:10px"><button id="share" class="primary">Пригласить друзей</button><button id="copy">Скопировать ссылку</button></div>
+      <p class="small" style="word-break:break-all;margin-top:8px">${esc(link)}</p></div>
+    <div class="card">
+      ${L.seats.map((s, i) => {
+        const c = s.clan !== 'random' ? CLANS[s.clan] : null;
+        return `<div class="seat"><div class="k" style="background:${c ? c.color : '#999'}">${c ? c.kanji : '?'}</div>
+          <div class="nm">${s.cid ? esc(s.name) + (s.cid === CID ? ' <span class="pill">вы</span>' : '') + (i === 0 ? ' <span class="pill">хозяин</span>' : '') : s.bot ? BOT_NAMES[s.bot] : '<span class="small">свободно — ждём игрока</span>'}
+          <div class="small">${c ? 'Клан ' + c.gen : 'клан случайный'}</div></div>
+          ${isHost && !s.cid ? `<select data-bot="${i}"><option value="">— человек —</option>${['easy', 'medium', 'hard'].map(l => `<option value="${l}" ${s.bot === l ? 'selected' : ''}>бот: ${B.LEVEL_NAMES[l]}</option>`).join('')}</select>` : ''}
+          ${isHost && s.cid && i !== 0 ? `<button class="ghost" data-kick="${i}" style="padding:4px 8px">✕</button>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    ${mySeat >= 0 ? `<div class="card"><div class="lbl">Ваш клан</div>${clanPicker('lob', L.seats[mySeat].clan, takenClans.filter(c => c !== L.seats[mySeat].clan))}</div>` : '<div class="card small">Все места заняты — вы наблюдаете.</div>'}
+    ${isHost ? L.seats.map((s, i) => s.bot ? `<div class="card"><div class="lbl">Клан бота (место ${i + 1})</div>${clanPicker('bot' + i, s.clan, takenClans.filter(c => c !== s.clan))}</div>` : '').join('') : ''}
+    <div class="menu">${isHost ? `<button class="primary" id="lstart" ${ready ? '' : 'disabled'}>Начать игру</button>${ready ? '' : '<p class="small" style="text-align:center">Займите или отдайте ботам все места</p>'}` : '<p class="small" style="text-align:center">Хозяин комнаты начнёт игру, когда все соберутся.</p>'}
+      <button class="ghost" id="lleave">Выйти</button></div>`;
+  $('#lobby').onclick = (ev) => {
+    const t = ev.target.closest('button'); if (!t) return;
+    if (t.id === 'share') { if (navigator.share) navigator.share({ title: 'Битва за Рокуган', text: 'Заходи в комнату ' + Net.room, url: link }).catch(() => {}); else copy(link); }
+    else if (t.id === 'copy') copy(link);
+    else if (t.id === 'lleave') leaveRoom();
+    else if (t.id === 'lstart') Net.post({ type: 'start', cid: CID, seed: (Math.random() * 4e9) >>> 0 }).catch(e => notify('Нет связи с сервером.'));
+    else if (t.dataset.kick) Net.post({ type: 'kick', cid: CID, seat: +t.dataset.kick }).catch(() => {});
+    else if (t.dataset.clan) {
+      const pick = t.closest('[data-pick]').dataset.pick;
+      const seat = pick === 'lob' ? mySeat : +pick.slice(3);
+      Net.post({ type: 'clan', cid: CID, seat, clan: t.dataset.clan }).catch(() => {});
+    }
+  };
+  $('#lobby').onchange = (ev) => { const s = ev.target.closest('[data-bot]'); if (s) Net.post({ type: 'setbot', cid: CID, seat: +s.dataset.bot, bot: s.value || null }).catch(() => {}); };
+}
+function notify(html) {
+  modal(`<p>${html}</p><button class="primary" data-close style="width:100%">Понятно</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function copy(text) {
+  const manual = () => { notify('Скопируйте ссылку вручную:<br><input readonly value="' + esc(text) + '" onclick="this.select()" style="margin-top:8px">'); };
+  try { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => notify('Ссылка скопирована — отправьте её друзьям.'), manual); else manual(); } catch (e) { manual(); }
+}
+
+/* ---------------- Правила ---------------- */
+function renderRules() {
+  const tokRow = (k) => `<li><b>${TOKEN_INFO[k].kanji} ${TOKEN_INFO[k].name}</b> — `;
+  $('#rules').innerHTML = `<div class="rules" style="max-width:640px;margin:0 auto">
+    <h2>Правила кратко</h2>
+    <p>Игра идёт 5 раундов. Вы — даймё клана и захватываете провинции, чтобы набрать больше всех <b>чести</b>.</p>
+    <h3>Подготовка</h3>
+    <p>Каждый получает 2 разведчика, 1 сюгэндзя и выбирает одну из двух секретных целей. Свою столицу клан занимает сразу, затем игроки по очереди занимают свободные провинции (при 2 игроках — по 11 жетонов, при 3 — по 7, при 4 — по 5, при 5 — по 4). Под каждой территорией лежит случайная карта территории.</p>
+    <h3>Раунд</h3>
+    <ol><li><b>Перегруппировка.</b> Карта инициативы определяет первого игрока (кроме 1-го раунда). Блеф возвращается в руку, все добирают жетоны до 6. Затем по кругу можно играть карты территорий или пасовать.</li>
+    <li><b>Размещение.</b> По кругу каждый выкладывает по одному жетону рубашкой вверх, пока у всех не останется по одному жетону — он переходит в следующий раунд. В начале своего хода можно сыграть разведчика, сюгэндзя, карту первого игрока или карту Земель Тени.</li>
+    <li><b>Исполнение.</b> Всё открывается. Блефы и незаконные жетоны убираются, затем срабатывают рейды, потом дипломатия, затем одновременно проходят бои. Кто полностью контролирует территорию — получает её карту.</li></ol>
+    <h3>Боевые жетоны</h3><ul>
+    ${tokRow('army')}атака через сухопутную границу из своей провинции; защита в центре своей провинции.</li>
+    ${tokRow('navy')}атака через побережье любой прибрежной провинции; защита своей прибрежной провинции.</li>
+    ${tokRow('shinobi')}в центр любой провинции: в своей защищает, в чужой атакует.</li>
+    ${tokRow('blessing')}кладётся открытым поверх своей армии, флота или синоби и добавляет силу. Такую стопку нельзя трогать картами и способностями.</li>
+    ${tokRow('diplomacy')}в свою провинцию: убирает все жетоны вокруг неё и ставит перемирие — провинцию больше нельзя атаковать, и из неё нельзя атаковать.</li>
+    ${tokRow('raid')}в чужую провинцию рядом со своей (или вместе со своим синоби): всё вокруг сбрасывается, провинция становится выжженной землёй навсегда.</li>
+    ${tokRow('bluff')}выкладывается как любой жетон и при раскрытии возвращается в руку. Любой другой жетон тоже можно выложить «не по правилам» — тогда он просто сбрасывается.</li></ul>
+    <h3>Бой</h3>
+    <p>Сила атакующих сравнивается с защитой: жетоны защиты + защита столицы (+2) или Земель Тени (+1) + бонусы + по +1 за каждый открытый жетон контроля. Побеждает наибольшая сила, ничья — у защитника. Победивший атакующий ставит свой закрытый жетон контроля. Успешная защита (или выставленный защитник без атаки) добавляет открытый жетон контроля: +1 к защите и +1 честь в конце.</p>
+    <h3>Подсчёт</h3>
+    <p>Честь = звёзды контролируемых провинций (и жетонов чести) + 1 за каждый открытый жетон контроля (кроме Земель Тени) + 5 за каждую полностью контролируемую территорию (кроме Земель Тени) + секретная цель. При ничьей выигрывает тот, у кого больше территорий, затем провинций.</p>
+    <p>Если у игрока в начале раунда нет жетонов контроля на поле, он становится <b>ронином</b>: его армии могут атаковать через любые сухопутные границы, но рейд и дипломатия недоступны.</p>
+    <h3>Кланы</h3><ul>${CLAN_ORDER.map(c => `<li><b style="color:${CLANS[c].color}">${CLANS[c].kanji} ${CLANS[c].name}</b> — ${CLANS[c].ability} Особый жетон: ${TOKEN_INFO[CLANS[c].unique[0]].name}${CLANS[c].unique[1] ? ' ' + CLANS[c].unique[1] : ''}.</li>`).join('')}</ul>
+    <h3>Карты</h3><ul>
+      <li><b>Разведчик</b> (×2): тайно посмотреть чужой жетон на поле.</li>
+      <li><b>Сюгэндзя</b> (×1): открыть и сбросить чужой жетон на поле.</li>
+      <li><b>Карта первого игрока</b> (раз в раунд, не при 2 игроках): посмотреть любой жетон на поле и вернуть его в запас владельца.</li></ul>
+    <h3>Карты территорий</h3><ul>${Object.entries(CARDS).map(([id, c]) => `<li><b>${c.name}</b> <span class="small">(${TERRS[c.terr].name}${c.shadow ? ', в начале своего хода размещения' : ''})</span> — ${c.text}${c.approx ? ' <i class="small">(текст карты восстановлен приблизительно)</i>' : ''}</li>`).join('')}</ul>
+    <h3>Секретные цели</h3><ul>${Object.values(OBJECTIVES).map(o => `<li><b>${o.name}</b> (${o.pts}) — ${o.text}</li>`).join('')}</ul>
+    <h3>Управление</h3>
+    <p>Выберите жетон в руке — на карте подсветятся места: <span style="color:var(--ok)">зелёные</span> — по правилам, <span style="color:var(--warn)">оранжевые</span> — можно только как блеф (жетон сбросят). Нажмите на кружок на границе, у побережья (волна) или на саму провинцию. Карту можно двигать пальцем и масштабировать двумя пальцами.</p>
+    <div class="menu" style="margin-top:16px"><button class="primary" id="rback">Назад</button></div></div>`;
+  show('rules');
+  $('#rback').onclick = () => (App.st && App.mode ? (show('game'), afterUpdate()) : renderHome());
+}
+
+/* ---------------- Игровой экран ---------------- */
+function enterGame() {
+  show('game');
+  $('#game').innerHTML = `
+    <div id="hdr"><span class="rd" id="hround"></span><span class="ph" id="hphase"></span>${App.mode === 'online' ? '<span class="net" id="netst">онлайн</span>' : ''}<button id="hlog" title="Журнал">☰</button></div>
+    <div id="players"></div>
+    <div id="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="zoom"><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">⤢</button><button data-z="rot">⟲</button></div>
+      <div id="toast"></div></div>
+    <div id="panel"><div id="prompt"></div><div id="hand"></div><div id="acts"></div></div>`;
+  Net.setStatus && App.mode === 'online' && Net.setStatus(Net.status === 'ok' ? 'ok' : 'bad');
+  bindMap();
+  $('#zoom').onclick = (ev) => {
+    const z = ev.target.closest('[data-z]'); if (!z) return;
+    if (z.dataset.z === 'in') zoomBy(0.7); else if (z.dataset.z === 'out') zoomBy(1.4);
+    else if (z.dataset.z === 'fit') { App.view = null; drawMap(); }
+    else { App.orient = orient() === 'land' ? 'port' : 'land'; LS.set('rk_orient', App.orient); App.view = null; drawMap(); }
+  };
+  $('#hlog').onclick = openMenu;
+  $('#players').onclick = (ev) => { const c = ev.target.closest('[data-p]'); if (c) playerInfo(+c.dataset.p); };
+  $('#hand').onclick = onHandClick;
+  $('#acts').onclick = onActClick;
+  window.onresize = () => { App.view = null; drawMap(); };
+  afterUpdate();
+}
+function afterUpdate() {
+  if (!App.st || !$('#game').classList.contains('on')) return;
+  const st = App.st;
+  renderHeader(); renderPlayers(); drawMap(); renderPanel();
+  // итоги раунда
+  if (st.res && st.res.round > App.lastRes && !App.ui.wiz) { App.lastRes = st.res.round; LS.set(App.mode === 'online' ? 'rk_res_' + Net.room : 'rk_res_local', App.lastRes); saveLocal(); showResolution(st.res); }
+  else if (st.phase === 'over' && !App.finalShown) { App.finalShown = true; showFinal(); }
+  // авто-открытие выбора цели
+  if (st.phase === 'objectives' && !st.players[App.me].objective && !App.spectator && !$('#modal').classList.contains('on')) objectiveModal();
+  scheduleBots();
+}
+const PHASE_NAMES = { objectives: 'Выбор целей', setup: 'Подготовка: занимаем провинции', dragon: 'Перегруппировка', cards: 'Перегруппировка: карты территорий', place: 'Размещение', unicorn: 'Перед раскрытием', over: 'Игра окончена' };
+function renderHeader() {
+  const st = App.st;
+  $('#hround').textContent = st.round ? 'Раунд ' + Math.min(st.round, 5) + '/5' : '⚑';
+  const pend = E.pending(st);
+  let who = '';
+  if (pend.players.length === 1 && st.phase !== 'over') who = ' · ход: ' + (pend.players[0] === App.me ? 'ваш' : st.players[pend.players[0]].name);
+  $('#hphase').textContent = (PHASE_NAMES[st.phase] || '') + who;
+}
+function renderPlayers() {
+  const st = App.st, pend = E.pending(st);
+  $('#players').innerHTML = st.players.map((pl, p) => {
+    const c = CLANS[pl.clan], sc = E.score(st, p);
+    return `<div class="pchip ${pend.players.includes(p) && pend.players.length === 1 ? 'turn' : ''}" data-p="${p}">
+      <span class="k" style="background:${c.color}">${c.kanji}</span>
+      <span>${esc(pl.name.replace(/^Бот \((\S+)\)/, '🤖 $1').slice(0, 15))}${p === App.me && !App.spectator ? ' <span class="me">вы</span>' : ''}${st.first === p ? ' ①' : ''}${pl.ronin ? ' 浪' : ''}<br><b>${sc.total}</b> чести · ✋${pl.hand.length}</span></div>`;
+  }).join('');
+}
+
+/* ---------------- Карта ---------------- */
+function fitView() { const [w, h] = dims(); return { x: -8, y: -8, w: w + 52, h: h + 16 }; }
+function applyView() { const v = App.view; $('#map').setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function zoomBy(f, cx, cy) {
+  const v = App.view; if (!v) return;
+  const [W, H] = dims();
+  const nw = Math.max(W * 0.22, Math.min(W * 1.6, v.w * f)), k = nw / v.w, nh = v.h * k;
+  cx = cx == null ? v.x + v.w / 2 : cx; cy = cy == null ? v.y + v.h / 2 : cy;
+  v.x = cx - (cx - v.x) * k; v.y = cy - (cy - v.y) * k; v.w = nw; v.h = nh;
+  applyView();
+}
+function cellPath(q) { return 'M' + CELLS[q].map(([x, y]) => pt(x, y).map(n => n.toFixed(1)).join(',')).join('L') + 'Z'; }
+function tokenLabel(st, id) {
+  const t = st.tokens[id];
+  if (!visibleToMe(st, id)) return '?';
+  if (t.kind === 'army' || t.kind === 'navy' || t.kind === 'shinobi') return (t.kind === 'army' ? '' : TOKEN_INFO[t.kind].kanji) + t.str;
+  if (t.kind === 'blessing') return '+' + t.str;
+  return TOKEN_INFO[t.kind].kanji;
+}
+function chip(st, e, x, y, r, extra) {
+  const t = st.tokens[e.tok], col = clanColor(st, t.owner), vis = visibleToMe(st, e.tok);
+  const known = st.known[App.me][e.tok] && t.owner !== App.me && !e.up;
+  const mineHidden = t.owner === App.me && !e.up;
+  let s = `<g data-tok="${e.tok}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${e.up ? '#fff' : mineHidden ? '#fff' : '#1d1915'}" stroke-width="${e.up ? 2.4 : 1.4}" ${mineHidden ? 'stroke-dasharray="3 2"' : ''}/>`;
+  const lab = tokenLabel(st, e.tok);
+  s += `<text x="${x}" y="${y + r * 0.36}" text-anchor="middle" font-size="${r * (lab.length > 2 ? 0.8 : 1.0)}" font-weight="700" fill="#fff">${esc(lab)}</text>`;
+  if (known) s += `<text x="${x + r * 0.8}" y="${y - r * 0.7}" font-size="${r * 0.8}">👁</text>`;
+  e.bl.forEach((b, i) => { s += `<circle cx="${x + r * 0.95}" cy="${y + r * 0.75 - i * 7}" r="${r * 0.55}" fill="#e9c35a" stroke="#6b4f12" stroke-width="1"/><text x="${x + r * 0.95}" y="${y + r * 0.95 - i * 7}" text-anchor="middle" font-size="${r * 0.62}" font-weight="700" fill="#3b2a05">+${st.tokens[b].str}</text>`; });
+  if (extra) s += extra;
+  return s + '</g>';
+}
+function drawMap() {
+  const st = App.st; if (!st) return;
+  const svg = $('#map'); if (!svg) return;
+  const [W, H] = dims();
+  if (!App.view) App.view = fitView();
+  const hl = highlights();
+  let s = `<defs><pattern id="waves" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 12 q9 -8 18 0 t18 0" fill="none" stroke="#c9d7e0" stroke-width="1.3" opacity=".55"/></pattern>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-opacity=".35"/></filter></defs>`;
+  s += `<rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#9fb5c4"/><rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="url(#waves)"/>`;
+  // суша: «берег» + клетки провинций
+  s += '<g>' + PIDS.map(q => `<path d="${cellPath(q)}" fill="#e2d3b0" stroke="#e2d3b0" stroke-width="14" stroke-linejoin="round"/>`).join('') + '</g>';
+  s += '<g>' + PIDS.map(q => {
+    const sp = E.spk(st, q);
+    const fill = sp === 'scorched' ? '#5b4a40' : TERRS[P[q].terr].fill;
+    return `<path d="${cellPath(q)}" fill="${fill}" stroke="#f6eedb" stroke-width="1.6" stroke-linejoin="round" data-q="${q}"/>`;
+  }).join('') + '</g>';
+  // владение: лёгкая заливка цветом клана
+  s += '<g>' + PIDS.filter(q => st.prov[q].owner !== null).map(q => `<path d="${cellPath(q)}" fill="${clanColor(st, st.prov[q].owner)}" opacity=".22" style="pointer-events:none"/>`).join('') + '</g>';
+  // границы-связи
+  s += '<g stroke="#3a3027" stroke-width="1.1" stroke-dasharray="3 4" opacity=".45">' + E.EDGES.map(([a, b]) => { const A = C(a), Bp = C(b); return `<line x1="${A[0]}" y1="${A[1]}" x2="${Bp[0]}" y2="${Bp[1]}"/>`; }).join('') + '</g>';
+  const occ = {};
+  for (const e of st.board) occ[E.posKey(e.pos)] = e;
+  // морские слоты
+  s += '<g>';
+  for (const q of PIDS) {
+    if (!E.isCoastal(st, q)) continue;
+    const [x, y] = P[q].coastal ? seaPt(q) : harborPt(q);
+    const A = C(q);
+    s += `<line x1="${A[0]}" y1="${A[1]}" x2="${x}" y2="${y}" stroke="#2f5d7c" stroke-width="1.2" stroke-dasharray="2 3" opacity=".7"/>`;
+    const e = occ['s' + q];
+    if (e) s += chip(st, e, x, y, 12, arrowTo(x, y, A[0], A[1], clanColor(st, st.tokens[e.tok].owner)));
+    else s += `<g data-sea="${q}"><circle cx="${x}" cy="${y}" r="9" fill="#dbe7ef" stroke="#2f5d7c" stroke-width="1.2"/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" fill="#2f5d7c">〜</text></g>`;
+  }
+  s += '</g>';
+  // слоты сухопутных границ
+  s += '<g>';
+  for (const [a, b] of E.EDGES) {
+    const [x, y] = mid(a, b), key = 'b' + Math.min(a, b) + '-' + Math.max(a, b);
+    const e = occ[key];
+    if (e) { const tq = e.pos.b, T = C(tq); s += chip(st, e, x, y, 12, arrowTo(x, y, T[0], T[1], clanColor(st, st.tokens[e.tok].owner))); }
+    else s += `<g data-slot="${a}-${b}"><circle cx="${x}" cy="${y}" r="6.5" fill="#fbf6ea" stroke="#3a3027" stroke-width="1.1"/></g>`;
+  }
+  s += '</g>';
+  // провинции
+  s += '<g>';
+  for (const q of PIDS) {
+    const [x, y] = C(q), pr = st.prov[q], sp = pr.sp;
+    const own = pr.owner, col = own !== null ? clanColor(st, own) : '#8c8170';
+    s += `<g data-q="${q}" filter="url(#sh)"><circle cx="${x}" cy="${y}" r="22" fill="#fffaf0" stroke="${col}" stroke-width="${own !== null ? 5 : 1.6}"/>`;
+    if (own !== null) s += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="15" fill="${col}" font-family="serif">${CLANS[st.players[own].clan].kanji}</text>`;
+    const h = E.provHonor(st, q);
+    if (h > 0 && sp?.k !== 'scorched') s += `<text x="${x}" y="${y + 15}" text-anchor="middle" font-size="8.5" fill="#a8740b">${'★'.repeat(Math.min(h, 5))}</text>`;
+    if (P[q].printedDef) s += `<g><rect x="${x - 30}" y="${y - 27}" width="19" height="13" rx="3" fill="${P[q].shadow ? '#5a2a2a' : '#b3322a'}"/><text x="${x - 20.5}" y="${y - 17.5}" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">${P[q].shadow ? '影' : '城'}${P[q].printedDef}</text></g>`;
+    if (pr.up > 0) s += `<g><circle cx="${x + 18}" cy="${y + 15}" r="8" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${x + 18}" y="${y + 18.5}" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">+${pr.up}</text></g>`;
+    if (sp) {
+      const map = { peace: ['和', '#3d8b4f'], scorched: ['焦', '#8a2c22'], shrine: ['社', '#7a4a1e'], battlefield: ['戦', '#6b5a3a'], harbor: ['港', '#2f5d7c'], honor: ['誉' + (sp.set ? '=' : '+') + sp.v, '#a8740b'], def: ['守+' + sp.v, '#4b5d6b'] };
+      const [lab, c] = map[sp.k] || ['?', '#555'];
+      s += `<g><rect x="${x + 9}" y="${y - 28}" width="${lab.length > 1 ? 26 : 15}" height="14" rx="4" fill="${c}"/><text x="${x + 9 + (lab.length > 1 ? 13 : 7.5)}" y="${y - 18}" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">${lab}</text></g>`;
+    }
+    s += `<text x="${x}" y="${y + 33}" text-anchor="middle" font-size="8.5" fill="#2a241d" opacity=".8">${esc(P[q].name.replace(' · столица', ''))}</text></g>`;
+    // жетоны в центре
+    const cen = st.board.filter(e => e.pos.t === 'c' && e.pos.q === q);
+    cen.forEach((e, i) => {
+      const ang = -Math.PI / 2 + Math.PI * 0.95 + i * 0.75, R = 31;
+      s += chip(st, e, x + Math.cos(ang) * R, y + Math.sin(ang) * R, 10);
+    });
+  }
+  s += '</g>';
+  // подсветки
+  s += '<g style="pointer-events:none">' + hl.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${h.r}" fill="none" stroke="${h.c}" stroke-width="3.2" class="hl-ok"/>`).join('') + '</g>';
+  svg.innerHTML = s;
+  applyView();
+}
+function arrowTo(x, y, tx, ty, col) {
+  const dx = tx - x, dy = ty - y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const bx = x + ux * 13, by = y + uy * 13, px = -uy, py = ux;
+  return `<path d="M${bx + ux * 7},${by + uy * 7} L${bx + px * 5},${by + py * 5} L${bx - px * 5},${by - py * 5}Z" fill="${col}" stroke="#1d1915" stroke-width=".8"/>`;
+}
+
+/* ---------------- Подсветки и цели нажатий ---------------- */
+function placementInfo(st, tokId) {
+  const t = st.tokens[tokId], ronin = st.players[App.me].ronin;
+  if (t.kind === 'blessing') return { bless: E.blessTargets(st, App.me) };
+  const spots = E.placementSpots(st, App.me);
+  return {
+    spots: spots.map(pos => {
+      let legal = t.kind === 'bluff' ? null : E.kindLegalAt(st, App.me, t.kind, pos, ronin);
+      if (legal && t.kind === 'raid' && !E.raidTriggers(st, App.me, pos.q)) legal = 'cond';
+      return { pos, legal };
+    }),
+  };
+}
+function posXY(pos) {
+  if (pos.t === 'c') return C(pos.q);
+  if (pos.t === 's') return P[pos.q].coastal ? seaPt(pos.q) : harborPt(pos.q);
+  return mid(pos.a, pos.b);
+}
+function highlights() {
+  const st = App.st, out = [], ui = App.ui;
+  const tokXY = (id) => {
+    const e = E.baseEntry(st, id); if (!e) return null;
+    if (e.pos.t !== 'c') return posXY(e.pos);
+    const cen = st.board.filter(x => x.pos.t === 'c' && x.pos.q === e.pos.q), i = cen.indexOf(e);
+    const [x, y] = C(e.pos.q), ang = -Math.PI / 2 + Math.PI * 0.95 + i * 0.75;
+    return [x + Math.cos(ang) * 31, y + Math.sin(ang) * 31];
+  };
+  App._tokXY = tokXY;
+  const pushTok = (id, c) => { const p = tokXY(id); if (p) out.push({ x: p[0], y: p[1], r: 14, c }); };
+  const pushQ = (q, c) => { const [x, y] = C(q); out.push({ x, y, r: 27, c }); };
+  if (ui.target) { const [x, y] = posXY(ui.target.pos || ui.target); out.push({ x, y, r: ui.target.pos && ui.target.pos.t === 'c' ? 29 : 16, c: '#1d1915' }); }
+  if (ui.sel && !ui.target) {
+    const info = placementInfo(st, ui.sel);
+    if (info.bless) info.bless.forEach(id => pushTok(id, '#2e8b57'));
+    else {
+      const seen = new Set();
+      for (const s of info.spots) {
+        const k = E.posKey(s.pos) + (s.pos.t === 'c' ? '' : ''); if (seen.has(k) && s.pos.t === 'b') { continue; }
+        seen.add(k);
+        const [x, y] = posXY(s.pos);
+        const c = s.legal === null ? '#3b7fc0' : s.legal === true ? '#2e8b57' : '#d68a1a';
+        out.push({ x, y, r: s.pos.t === 'c' ? 27 : 12, c });
+      }
+    }
+  }
+  if (ui.wiz) {
+    const step = ui.wiz.cur;
+    if (step) {
+      if (step.k === 'prov') wizProvs(step).forEach(q => pushQ(q, ui.wiz.data[step.key]?.includes?.(q) || ui.wiz.data[step.key] === q ? '#1d1915' : '#2e8b57'));
+      if (step.k === 'board') wizBoard(step).forEach(id => pushTok(id, (ui.wiz.data[step.key] || []).includes(id) ? '#1d1915' : '#b3322a'));
+      if (step.k === 'pos') { const info = wizPosInfo(step); info.forEach(s => { const [x, y] = posXY(s.pos); out.push({ x, y, r: s.pos.t === 'c' ? 27 : 12, c: s.legal ? '#2e8b57' : '#d68a1a' }); }); }
+    }
+  }
+  if (st.phase === 'setup' && st.turn === App.me && !App.spectator) PIDS.filter(q => st.prov[q].owner === null).forEach(q => pushQ(q, ui.setupQ === q ? '#1d1915' : '#2e8b57'));
+  return out;
+}
+
+/* ---------------- Жесты на карте ---------------- */
+function bindMap() {
+  const wrap = $('#mapwrap'), svg = $('#map');
+  const pts = new Map(); let start = null, moved = false, pinch = null;
+  const toSvg = (cx, cy) => { const r = svg.getBoundingClientRect(), v = App.view; const s = Math.max(v.w / r.width, v.h / r.height); const ox = (r.width * s - v.w) / 2, oy = (r.height * s - v.h) / 2; return [v.x - ox + (cx - r.left) * s, v.y - oy + (cy - r.top) * s]; };
+  const scale = () => { const r = svg.getBoundingClientRect(), v = App.view; return Math.max(v.w / r.width, v.h / r.height); };
+  wrap.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('#zoom')) return;
+    wrap.setPointerCapture(ev.pointerId);
+    pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pts.size === 1) { start = { x: ev.clientX, y: ev.clientY, t: Date.now(), vx: App.view.x, vy: App.view.y }; moved = false; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: App.view.w, c: toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; moved = true; }
+  });
+  wrap.addEventListener('pointermove', ev => {
+    if (!pts.has(ev.pointerId)) return;
+    pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const target = pinch.w * pinch.d / Math.max(20, d);
+      zoomBy(target / App.view.w, pinch.c[0], pinch.c[1]);
+    } else if (pts.size === 1 && start) {
+      const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (moved) { const s = scale(); App.view.x = start.vx - dx * s; App.view.y = start.vy - dy * s; applyView(); }
+    }
+  });
+  const end = ev => {
+    if (!pts.has(ev.pointerId)) return;
+    pts.delete(ev.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) {
+      if (!moved && start) onMapTap(ev.clientX, ev.clientY);
+      start = null;
+    } else if (pts.size === 1) { const [p] = [...pts.values()]; start = { x: p[0], y: p[1], t: Date.now(), vx: App.view.x, vy: App.view.y }; }
+  };
+  wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
+  wrap.addEventListener('wheel', ev => { ev.preventDefault(); const c = toSvg(ev.clientX, ev.clientY); zoomBy(ev.deltaY > 0 ? 1.15 : 0.87, c[0], c[1]); }, { passive: false });
+  App._toSvg = toSvg;
+}
+function onMapTap(cx, cy) {
+  const st = App.st; if (!st) return;
+  const [sx, sy] = App._toSvg(cx, cy);
+  // ближайшая цель
+  let best = null, bd = 1e9;
+  const consider = (obj, x, y, r) => { const d = Math.hypot(sx - x, sy - y); if (d < r && d < bd) { bd = d; best = obj; } };
+  for (const e of st.board) {
+    const p = App._tokXY ? App._tokXY(e.tok) : null; if (p) consider({ tok: e.tok }, p[0], p[1], 16);
+  }
+  for (const [a, b] of E.EDGES) { const [x, y] = mid(a, b); consider({ slot: [a, b] }, x, y, 15); }
+  for (const q of PIDS) if (E.isCoastal(st, q)) { const [x, y] = P[q].coastal ? seaPt(q) : harborPt(q); consider({ sea: q }, x, y, 15); }
+  for (const q of PIDS) { const [x, y] = C(q); consider({ q }, x, y + 2, 30); }
+  if (!best) return;
+  handleTarget(best);
+}
+
+/* ---------------- Обработка выбора ---------------- */
+function myPend() { const st = App.st, pend = E.pending(st); return { pend, mine: !App.spectator && pend.players.includes(App.me) }; }
+function handleTarget(tg) {
+  const st = App.st, ui = App.ui, { pend, mine } = myPend();
+  // мастер карт/способностей
+  if (ui.wiz && ui.wiz.cur) { if (wizTap(tg)) return; }
+  if (pend.kind === 'setup' && mine && tg.q != null) {
+    if (st.prov[tg.q].owner === null) { ui.setupQ = tg.q; drawMap(); renderPanel(); } else provInfo(tg.q);
+    return;
+  }
+  if (ui.sel && mine && pend.kind === 'place') {
+    const t = st.tokens[ui.sel];
+    if (t.kind === 'blessing') {
+      if (tg.tok && E.blessTargets(st, App.me).includes(tg.tok)) { ui.target = { onto: tg.tok, pos: E.baseEntry(st, tg.tok).pos }; drawMap(); renderPanel(); }
+      return;
+    }
+    const info = placementInfo(st, ui.sel);
+    let cands = [];
+    if (tg.slot) cands = info.spots.filter(s => s.pos.t === 'b' && ((s.pos.a === tg.slot[0] && s.pos.b === tg.slot[1]) || (s.pos.a === tg.slot[1] && s.pos.b === tg.slot[0])));
+    else if (tg.sea != null) cands = info.spots.filter(s => s.pos.t === 's' && s.pos.q === tg.sea);
+    else if (tg.q != null) cands = info.spots.filter(s => s.pos.t === 'c' && s.pos.q === tg.q);
+    else if (tg.tok) { const e = E.baseEntry(st, tg.tok); if (e && e.pos.t === 'c') cands = info.spots.filter(s => s.pos.t === 'c' && s.pos.q === e.pos.q); }
+    if (!cands.length) { if (tg.q != null) provInfo(tg.q); else toast('Сюда этот жетон положить нельзя'); return; }
+    cands.sort((a, b) => (b.legal === true) - (a.legal === true));
+    ui.target = cands[0]; ui.targetAlts = cands; drawMap(); renderPanel();
+    return;
+  }
+  if (tg.tok) { tokenInfo(tg.tok); return; }
+  if (tg.q != null) provInfo(tg.q);
+}
+function onHandClick(ev) {
+  const t = ev.target.closest('[data-hand]'); if (!t) return;
+  const id = t.dataset.hand, st = App.st, { pend, mine } = myPend(), ui = App.ui;
+  if (ui.wiz && ui.wiz.cur) { if (ui.wiz.cur.k === 'hand' || ui.wiz.cur.k === 'discard') wizPickList(id); return; }
+  if (pend.kind === 'dragon' && mine) { if (st.tokens[id].kind === 'bluff') { toast('Блеф вернуть нельзя'); return; } ui.pick = id; renderPanel(); return; }
+  if (pend.kind !== 'place' || !mine || st.peekPending || st.placedThisTurn) { toast(TOKEN_INFO[st.tokens[id].kind].name + (st.tokens[id].str ? ' ' + st.tokens[id].str : '')); return; }
+  if (st.tokens[id].lock === st.round) { toast('Этот блеф в этом раунде использовать нельзя'); return; }
+  ui.sel = ui.sel === id ? null : id; ui.target = null; ui.wiz = null;
+  drawMap(); renderPanel();
+}
+function onActClick(ev) {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const k = b.dataset.act, st = App.st, ui = App.ui;
+  switch (k) {
+    case 'confirm-place': {
+      const tg = ui.target; if (!tg) return;
+      if (tg.onto) act({ type: 'place', tok: ui.sel, onto: tg.onto });
+      else act({ type: 'place', tok: ui.sel, pos: tg.pos });
+      return;
+    }
+    case 'flip': { const alts = ui.targetAlts || []; if (alts.length > 1) { const i = alts.indexOf(ui.target); ui.target = alts[(i + 1) % alts.length]; drawMap(); renderPanel(); } return; }
+    case 'cancel': clearSel(); drawMap(); renderPanel(); return;
+    case 'setup': if (ui.setupQ != null) act({ type: 'setup', q: ui.setupQ }); return;
+    case 'pass': act({ type: 'pass' }); return;
+    case 'dragon': if (ui.pick) act({ type: 'dragon', tok: ui.pick }); return;
+    case 'obj': objectiveModal(); return;
+    case 'discard': discardModal(App.me); return;
+    case 'nopeek': act({ type: 'peek', tok: null }); return;
+    case 'noswap': act({ type: 'swap', a: null, b: null }); return;
+    case 'wiz-next': wizNext(); return;
+    case 'wiz-choice': ui.wiz.data[ui.wiz.cur.key] = b.dataset.v; wizNext(); return;
+    case 'wiz-player': ui.wiz.data[ui.wiz.cur.key] = +b.dataset.v; wizNext(); return;
+    case 'final': showFinal(); return;
+    case 'home': if (App.mode === 'online') Net.close(); App.mode = null; renderHome(); return;
+    case 'newlocal': LS.del('rk_local'); App.mode = null; renderLocalSetup(); return;
+  }
+  if (k.startsWith('use:')) startWizard(k.slice(4));
+  if (k.startsWith('card:')) cardInfo(k.slice(5));
+}
+
+/* ---------------- Мастер (карты, разведчики, способности) ---------------- */
+const WIZ = {
+  scout: { title: 'Разведчик', steps: [{ k: 'board', key: 'tok', n: 1, f: (st, e) => st.tokens[e.tok].owner !== App.me && !e.up, prompt: 'Выберите чужой закрытый жетон — вы тайно увидите его.' }], build: d => ({ type: 'scout', tok: d.tok[0] }), after: d => revealToast(d.tok[0]) },
+  shugenja: { title: 'Сюгэндзя', steps: [{ k: 'board', key: 'tok', n: 1, f: (st, e) => st.tokens[e.tok].owner !== App.me, prompt: 'Выберите чужой жетон — он будет открыт и сброшен.' }], build: d => ({ type: 'shugenja', tok: d.tok[0] }) },
+  firstcard: { title: 'Карта первого игрока', steps: [{ k: 'board', key: 'tok', n: 1, f: () => true, prompt: 'Выберите любой жетон на поле: вы посмотрите его и вернёте в запас владельца.' }], build: d => ({ type: 'firstcard', tok: d.tok[0] }), after: d => revealToast(d.tok[0]) },
+  peek: { title: 'Способность Скорпиона', steps: [{ k: 'board', key: 'tok', n: 1, f: (st, e) => st.tokens[e.tok].owner !== App.me && !e.up, prompt: 'Выберите жетон, чтобы тайно посмотреть его.' }], build: d => ({ type: 'peek', tok: d.tok[0] }), after: d => revealToast(d.tok[0]) },
+  swap: { title: 'Способность Единорога', steps: [{ k: 'board', key: 'toks', n: 2, f: (st, e) => st.tokens[e.tok].owner === App.me, prompt: 'Выберите два своих жетона на поле, чтобы поменять их местами.' }], build: d => ({ type: 'swap', a: d.toks[0], b: d.toks[1] }) },
+  // карты территорий
+  harbor: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q) && !P[q].coastal && E.spk(st, q) !== 'harbor', prompt: 'Выберите внутреннюю провинцию для порта.' }], build: d => ({ q: d.q[0] }) },
+  promotion: { steps: [
+    { k: 'discard', key: 'take', n: 1, f: (st, id) => ['army', 'navy', 'shinobi'].includes(st.tokens[id].kind), prompt: 'Выберите армию, флот или синоби в своём сбросе.' },
+    { k: 'hand', key: 'ret', n: 1, f: () => true, withTaken: 'take', prompt: 'Выберите жетон в руке, который уберёте.' },
+    { k: 'choice', key: 'dest', options: [['pool', 'В запас'], ['discard', 'В сброс']], prompt: 'Куда убрать жетон?' }],
+    build: d => ({ take: d.take[0], ret: d.ret[0], dest: d.dest }) },
+  honor: { steps: [{ k: 'prov', key: 'qs', n: 2, f: (st, q) => !E.blocked(st, q) && !P[q].shadow, prompt: 'Выберите две разные провинции для жетонов +1 чести.' }], build: d => ({ qs: d.qs }) },
+  peace: { steps: [
+    { k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q), prompt: 'Выберите провинцию для перемирия.' },
+    { k: 'prov', key: 'bonus', n: 1, when: (st, d) => { const o = st.prov[d.q[0]].owner; return o !== null && o !== App.me; }, f: (st, q, d) => st.prov[q].owner === App.me && q !== d.q[0], prompt: 'Провинция соперника — выберите свою провинцию для 2 открытых жетонов контроля.' }],
+    build: d => ({ q: d.q[0], bonus: d.bonus ? d.bonus[0] : undefined }) },
+  shrine: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q), prompt: 'Выберите провинцию для святыни.' }], build: d => ({ q: d.q[0] }) },
+  battlefield: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q), prompt: 'Выберите провинцию для поля боя.' }], build: d => ({ q: d.q[0] }) },
+  purpose: { steps: [{ k: 'prov', key: 'qs', n: 2, f: (st, q) => st.prov[q].owner === App.me, prompt: 'Выберите две свои провинции.' }], build: d => ({ qs: d.qs }) },
+  bushido: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q) && !P[q].shadow, prompt: 'Выберите провинцию: она будет приносить 4 чести.' }], build: d => ({ q: d.q[0] }) },
+  kami: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q) && !P[q].shadow, prompt: 'Выберите провинцию для жетона +2 защиты.' }], build: d => ({ q: d.q[0] }) },
+  port: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q) && !P[q].shadow, prompt: 'Выберите провинцию для жетона +2 чести.' }], build: d => ({ q: d.q[0] }) },
+  bless: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => E.spk(st, q) === 'scorched', prompt: 'Выберите выжженную провинцию.' }], build: d => ({ q: d.q[0] }) },
+  rebellion: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => E.spk(st, q) === 'peace', prompt: 'Выберите провинцию с перемирием.' }], build: d => ({ q: d.q[0] }) },
+  spy: { steps: [{ k: 'player', key: 'target', prompt: 'Чью руку посмотреть?' }], build: d => ({ target: d.target }), after: d => handModal(d.target) },
+  exchange: { steps: [
+    { k: 'prov', key: 'mine', n: 1, f: (st, q) => st.prov[q].owner === App.me, prompt: 'Выберите свою провинцию.' },
+    { k: 'prov', key: 'theirs', n: 1, f: (st, q) => st.prov[q].owner !== null && st.prov[q].owner !== App.me, prompt: 'Выберите провинцию соперника.' }],
+    build: d => ({ mine: d.mine[0], theirs: d.theirs[0] }) },
+  reinforce: { steps: [
+    { k: 'discard', key: 'take', n: 2, min: 1, f: (st, id) => st.tokens[id].kind === 'army', prompt: 'Выберите до двух армий в своём сбросе.' },
+    { k: 'hand', key: 'ret', n: d => d.take.length, withTaken: 'take', f: () => true, prompt: 'Выберите столько же жетонов в руке, чтобы убрать.' },
+    { k: 'choice', key: 'dest', options: [['pool', 'В запас'], ['discard', 'В сброс']], prompt: 'Куда убрать жетоны?' }],
+    build: d => ({ take: d.take, ret: d.ret, dest: d.dest }) },
+  pirates: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => !E.blocked(st, q) && !P[q].shadow && E.isCoastal(st, q), prompt: 'Выберите прибрежную провинцию — она станет выжженной землёй.' }], build: d => ({ q: d.q[0] }) },
+  levies: { steps: [{ k: 'prov', key: 'qs', n: 3, f: (st, q) => !E.blocked(st, q) && !P[q].shadow, prompt: 'Выберите три разные провинции для жетонов +1 защиты.' }], build: d => ({ qs: d.qs }) },
+  harvest: { steps: [{ k: 'prov', key: 'q', n: 1, f: (st, q) => st.prov[q].owner === App.me, prompt: 'Выберите свою провинцию для 2 открытых жетонов контроля.' }], build: d => ({ q: d.q[0] }) },
+  dark: { steps: [
+    { k: 'prov', key: 'sac', n: 1, f: (st, q) => st.prov[q].owner === App.me && !P[q].shadow, prompt: 'Жертва: выберите свою провинцию (не Земли Тени), откуда уберёте жетон контроля.' },
+    { k: 'board', key: 'looks', n: 4, min: 1, f: (st, e) => !e.up, prompt: 'Выберите до 4 жетонов на поле, чтобы посмотреть их.' },
+    { k: 'look', key: 'kill', from: 'looks', prompt: 'Выберите жетон, который откроете и сбросите.' }],
+    build: d => ({ sac: d.sac[0], looks: d.looks, kill: d.kill }) },
+  purge: { steps: [
+    { k: 'hand', key: 'handTok', n: 1, f: () => true, prompt: 'Выберите жетон в руке для сброса (в этот ход вы не выкладываете жетон).' },
+    { k: 'board', key: 'kills', n: 2, min: 1, f: () => true, prompt: 'Выберите 2 жетона на поле — они будут открыты и сброшены.' }],
+    build: d => ({ handTok: d.handTok[0], kills: d.kills }) },
+  animate: { steps: [
+    { k: 'prov', key: 'sac', n: 1, f: (st, q) => st.prov[q].owner === App.me && !P[q].shadow, prompt: 'Жертва: выберите свою провинцию (не Земли Тени), откуда уберёте жетон контроля.' },
+    { k: 'discard', key: 'tok', n: 1, f: () => true, prompt: 'Выберите жетон из своего сброса.' },
+    { k: 'pos', key: 'pos', prompt: 'Выберите место для открытого жетона.' }],
+    build: d => (d.pos.onto ? { sac: d.sac[0], tok: d.tok[0], onto: d.pos.onto } : { sac: d.sac[0], tok: d.tok[0], pos: d.pos }) },
+  fear: { steps: [
+    { k: 'prov', key: 'sac', n: 1, f: (st, q) => st.prov[q].owner === App.me && !P[q].shadow, prompt: 'Жертва: выберите свою провинцию (не Земли Тени), откуда уберёте жетон контроля.' },
+    { k: 'prov', key: 'qs', n: 2, min: 1, f: (st, q) => !!st.prov[q].sp, prompt: 'Выберите до 2 провинций с особыми жетонами — жетоны будут убраны.' }],
+    build: d => ({ sac: d.sac[0], qs: d.qs }) },
+};
+function startWizard(kind) {
+  const def = WIZ[kind]; if (!def) return;
+  App.ui.sel = null; App.ui.target = null;
+  App.ui.wiz = { kind, def, i: -1, data: {}, cur: null };
+  wizNext();
+}
+function wizResolveN(step, d) { return typeof step.n === 'function' ? step.n(d) : step.n; }
+function wizNext() {
+  const w = App.ui.wiz, st = App.st;
+  if (w.cur) {
+    const s = w.cur, v = w.data[s.key];
+    if (['prov', 'board', 'hand', 'discard'].includes(s.k)) {
+      const n = wizResolveN(s, w.data), min = s.min != null ? s.min : n;
+      if (!v || v.length < min) { toast('Выберите ещё'); return; }
+    }
+    if (s.k === 'look' && w.data[s.key] == null) { toast('Выберите жетон'); return; }
+  }
+  for (w.i++; w.i < w.def.steps.length; w.i++) {
+    const s = w.def.steps[w.i];
+    if (s.when && !s.when(st, w.data)) continue;
+    w.cur = s; if (['prov', 'board', 'hand', 'discard'].includes(s.k)) w.data[s.key] = [];
+    drawMap(); renderPanel(); return;
+  }
+  // готово
+  w.cur = null;
+  const body = w.def.build(w.data);
+  const isCard = !!CARDS[w.kind];
+  const a = isCard ? Object.assign({ type: 'card', card: w.kind }, body) : body;
+  const after = w.def.after, data = w.data;
+  act(a);
+  if (after) setTimeout(() => after(data), 50);
+}
+function wizProvs(step) { const st = App.st, d = App.ui.wiz.data; return PIDS.filter(q => step.f(st, q, d)); }
+function wizBoard(step) { const st = App.st; return st.board.filter(e => E.targetable(st, e) && step.f(st, e)).map(e => e.tok); }
+function wizPosInfo(step) {
+  const st = App.st, d = App.ui.wiz.data;
+  const tmp = E.clone(st); E._sacrifice(tmp, App.me, d.sac[0]);
+  const t = tmp.tokens[d.tok[0]];
+  if (t.kind === 'blessing') return E.blessTargets(tmp, App.me).map(id => ({ pos: E.baseEntry(tmp, id).pos, onto: id, legal: true }));
+  return E.placementSpots(tmp, App.me).map(pos => ({ pos, legal: t.kind === 'bluff' ? true : E.kindLegalAt(tmp, App.me, t.kind, pos, tmp.players[App.me].ronin) }));
+}
+function wizTap(tg) {
+  const w = App.ui.wiz, s = w.cur, st = App.st;
+  if (s.k === 'prov' && tg.q != null) {
+    if (!wizProvs(s).includes(tg.q)) { toast('Эта провинция не подходит'); return true; }
+    const arr = w.data[s.key], n = wizResolveN(s, w.data);
+    const i = arr.indexOf(tg.q); if (i >= 0) arr.splice(i, 1); else if (arr.length < n) arr.push(tg.q);
+    if (arr.length === n && n === 1) { wizNext(); return true; }
+    drawMap(); renderPanel(); return true;
+  }
+  if (s.k === 'board' && tg.tok) {
+    if (!wizBoard(s).includes(tg.tok)) { toast('Этот жетон выбрать нельзя'); return true; }
+    const arr = w.data[s.key], n = wizResolveN(s, w.data);
+    const i = arr.indexOf(tg.tok); if (i >= 0) arr.splice(i, 1); else if (arr.length < n) arr.push(tg.tok);
+    if (arr.length === n && (n === 1 || w.kind === 'swap')) { if (w.kind !== 'swap' || n === arr.length) { wizNext(); return true; } }
+    drawMap(); renderPanel(); return true;
+  }
+  if (s.k === 'pos') {
+    const info = wizPosInfo(s);
+    let c = null;
+    if (tg.tok) c = info.find(x => x.onto === tg.tok);
+    if (!c && tg.slot) c = info.find(x => x.pos.t === 'b' && ((x.pos.a === tg.slot[0] && x.pos.b === tg.slot[1]) || (x.pos.a === tg.slot[1] && x.pos.b === tg.slot[0])));
+    if (!c && tg.sea != null) c = info.find(x => x.pos.t === 's' && x.pos.q === tg.sea);
+    if (!c && tg.q != null) c = info.find(x => x.pos.t === 'c' && x.pos.q === tg.q);
+    if (!c) { toast('Сюда нельзя'); return true; }
+    w.data[s.key] = c.onto ? { onto: c.onto } : c.pos; wizNext(); return true;
+  }
+  return false;
+}
+function wizPickList(id) {
+  const w = App.ui.wiz, s = w.cur, arr = w.data[s.key], n = wizResolveN(s, w.data);
+  const i = arr.indexOf(id); if (i >= 0) arr.splice(i, 1); else if (arr.length < n) arr.push(id);
+  if (arr.length === n && n === 1 && s.k === 'discard') { wizNext(); return; }
+  renderPanel();
+}
+function revealToast(id) {
+  const st = App.st, t = st.tokens[id];
+  if (t && (st.known[App.me][id])) toast('👁 Это ' + E.tokName(t) + ' (' + st.players[t.owner].name + ')', 4200);
+}
+
+/* ---------------- Панель хода ---------------- */
+const SHORT = { army: 'Армия', navy: 'Флот', shinobi: 'Синоби', blessing: 'Благосл.', diplomacy: 'Диплом.', raid: 'Рейд', bluff: 'Блеф' };
+function tokHtml(st, id, opts) {
+  const t = st.tokens[id], col = clanColor(st, t.owner), inf = TOKEN_INFO[t.kind];
+  const cls = ['tok']; if (opts && opts.sel) cls.push('sel'); if (t.lock === st.round) cls.push('locked'); if (opts && opts.mini) cls.push('mini');
+  return `<div class="${cls.join(' ')}" data-${opts && opts.attr || 'hand'}="${id}" style="background:${col}"><span class="kj">${inf.kanji}</span>${t.str ? `<span class="st">${t.str}</span>` : ''}<span class="nm">${SHORT[t.kind]}</span></div>`;
+}
+function renderPanel() {
+  const st = App.st, ui = App.ui, me = App.me, pl = st.players[me], { pend, mine } = myPend();
+  let prompt = '', acts = [], hand = pl.hand.slice();
+  const handSel = id => ui.sel === id || ui.pick === id;
+  const W = ui.wiz && ui.wiz.cur;
+  if (App.spectator) prompt = 'Вы наблюдаете за партией.';
+  if (W) {
+    const s = W, d = ui.wiz.data;
+    prompt = `<b>${esc(ui.wiz.def.title || (CARDS[ui.wiz.kind] && CARDS[ui.wiz.kind].name) || '')}:</b> ${s.prompt}`;
+    if (s.k === 'discard') {
+      const list = pl.discard.filter(id => s.f(st, id));
+      prompt += list.length ? '' : ' <span class="warn">(в сбросе нет подходящих жетонов)</span>';
+      $('#hand').innerHTML = list.map(id => tokHtml(st, id, { sel: d[s.key].includes(id) })).join('');
+    } else if (s.k === 'hand') {
+      const list = pl.hand.concat(s.withTaken ? d[s.withTaken] || [] : []).filter(id => !s.f || s.f(st, id));
+      $('#hand').innerHTML = list.map(id => tokHtml(st, id, { sel: d[s.key].includes(id) })).join('');
+    } else if (s.k === 'look') {
+      const list = d[s.from];
+      prompt += '<br>' + list.map(id => esc(E.tokName(st.tokens[id])) + ' (' + esc(st.players[st.tokens[id].owner].name) + ')').join(', ');
+      $('#hand').innerHTML = list.map(id => `<div data-look="${id}" style="display:inline-block">${tokHtml(st, id, { sel: d[s.key] === id, attr: 'lk' })}</div>`).join('');
+      $('#hand').onclick = (ev) => { const x = ev.target.closest('[data-lk]'); if (x) { d[s.key] = x.dataset.lk; renderPanel(); } };
+    } else $('#hand').innerHTML = hand.map(id => tokHtml(st, id, {})).join('');
+    if (s.k !== 'look') $('#hand').onclick = onHandClick;
+    if (s.k === 'choice') acts = s.options.map(([v, l]) => `<button data-act="wiz-choice" data-v="${v}">${l}</button>`);
+    else if (s.k === 'player') acts = st.players.map((x, i) => i === me ? '' : `<button data-act="wiz-player" data-v="${i}">${esc(x.name)}</button>`);
+    else if (s.k !== 'pos') {
+      const n = wizResolveN(s, d), sel = Array.isArray(d[s.key]) ? d[s.key].length : (d[s.key] != null ? 1 : 0);
+      acts.push(`<button class="primary" data-act="wiz-next">Готово${n > 1 ? ` (${sel}/${n})` : ''}</button>`);
+    }
+    if (ui.wiz.kind !== 'dark' || s.k !== 'look') acts.push('<button data-act="cancel">Отмена</button>');
+    $('#prompt').innerHTML = prompt; $('#acts').innerHTML = acts.join(''); return;
+  }
+  $('#hand').onclick = onHandClick;
+  if (!App.spectator) switch (pend.kind) {
+    case 'objective':
+      prompt = pl.objective ? 'Ждём, пока остальные выберут цели…' : 'Выберите секретную цель.';
+      if (!pl.objective) acts.push('<button class="primary" data-act="obj">Выбрать цель</button>');
+      break;
+    case 'setup':
+      if (mine) {
+        prompt = `Займите свободную провинцию — осталось жетонов: <b>${st.setupLeft[me]}</b>.` + (ui.setupQ != null ? `<br>Выбрано: <b>${esc(P[ui.setupQ].name)}</b>` : '');
+        if (ui.setupQ != null) acts.push('<button class="primary" data-act="setup">Занять</button>');
+      } else prompt = waitText(pend);
+      break;
+    case 'dragon':
+      if (mine) { prompt = 'Способность Дракона: выберите жетон, который вернёте в запас.'; if (ui.pick) acts.push('<button class="primary" data-act="dragon">Вернуть</button>'); }
+      else prompt = waitText(pend);
+      break;
+    case 'cards':
+      if (mine) {
+        prompt = 'Перегруппировка: сыграйте карту территории или спасуйте.';
+        for (const c of E.upkeepCardsOf(st, me)) acts.push(`<button class="tcard" data-act="use:${c}">▶ ${esc(CARDS[c].name)}</button>`);
+        acts.push('<button class="primary" data-act="pass">Пас</button>');
+      } else prompt = waitText(pend);
+      break;
+    case 'peek':
+      if (mine) { prompt = 'Способность Скорпиона: можете тайно посмотреть любой жетон на поле.'; acts.push('<button class="primary" data-act="use:peek">Посмотреть</button>', '<button data-act="nopeek">Пропустить</button>'); }
+      else prompt = waitText(pend);
+      break;
+    case 'unicorn':
+      if (mine) { prompt = 'Способность Единорога: перед раскрытием можно поменять местами два своих жетона.'; acts.push('<button class="primary" data-act="use:swap">Поменять</button>', '<button data-act="noswap">Не менять</button>'); }
+      else prompt = waitText(pend);
+      break;
+    case 'place':
+      if (mine) {
+        if (ui.sel && ui.target) {
+          const t = st.tokens[ui.sel];
+          const tg = ui.target;
+          let where = tg.onto ? 'на ' + (visibleToMe(st, tg.onto) ? E.tokName(st.tokens[tg.onto]) : 'жетон') + ' (' + E.describePos(tg.pos) + ')' : E.describePos(tg.pos);
+          prompt = `Выложить <b>${esc(E.tokName(t))}</b>: ${esc(where)}`;
+          if (tg.legal === false) prompt += '<br><span class="warn">Здесь этот жетон незаконен — при раскрытии его сбросят (это блеф).</span>';
+          if (tg.legal === 'cond') prompt += '<br><span class="warn">Рейд сработает, только если к раскрытию рядом будет ваша провинция или здесь будет ваш синоби.</span>';
+          if (t.kind === 'bluff') prompt += '<br><span class="small">Блеф вернётся вам в руку при раскрытии.</span>';
+          acts.push('<button class="primary" data-act="confirm-place">Выложить</button>');
+          if ((ui.targetAlts || []).length > 1) acts.push('<button data-act="flip">⇄ Направление</button>');
+          acts.push('<button data-act="cancel">Отмена</button>');
+        } else if (ui.sel) {
+          const t = st.tokens[ui.sel];
+          prompt = `<b>${esc(E.tokName(t))}</b>: нажмите место на карте. ` + (t.kind === 'blessing' ? 'Благословение кладётся на ваш жетон.' : '<span style="color:var(--ok)">Зелёные</span> — по правилам, <span style="color:var(--warn)">оранжевые</span> — только как блеф.');
+          acts.push('<button data-act="cancel">Отмена</button>');
+        } else {
+          prompt = 'Ваш ход: выберите жетон в руке.' + (pl.ronin ? ' <span class="warn">Вы ронин.</span>' : '');
+          if (!st.placedThisTurn) {
+            if (pl.scouts > 0 && st.board.some(e => st.tokens[e.tok].owner !== me && !e.up && E.targetable(st, e))) acts.push(`<button data-act="use:scout">👁 Разведчик ×${pl.scouts}</button>`);
+            if (pl.shugenja > 0 && st.board.some(e => st.tokens[e.tok].owner !== me && E.targetable(st, e))) acts.push('<button data-act="use:shugenja">🔥 Сюгэндзя</button>');
+            if (st.first === me && !st.firstCard.used && st.board.some(e => E.targetable(st, e))) acts.push('<button data-act="use:firstcard">① Карта первого игрока</button>');
+            for (const c of E.shadowCardsOf(st, me)) acts.push(`<button class="tcard" data-act="use:${c}">▶ ${esc(CARDS[c].name)}</button>`);
+          }
+        }
+      } else prompt = waitText(pend);
+      break;
+    case 'none':
+      if (st.phase === 'over') { prompt = 'Игра окончена.'; acts.push('<button class="primary" data-act="final">Итоги</button>'); if (App.mode === 'local') acts.push('<button data-act="newlocal">Новая игра</button>'); }
+      break;
+  }
+  $('#prompt').innerHTML = prompt;
+  $('#hand').innerHTML = hand.map(id => tokHtml(st, id, { sel: handSel(id) })).join('') || '<span class="small">Рука пуста</span>';
+  // постоянные кнопки
+  if (pl.objective) acts.push('<button data-act="obj">🎯 Цель</button>');
+  const held = E.TERR_ORDER.filter(t => st.terr[t].holder === me && !st.terr[t].used).map(t => st.terr[t].card);
+  for (const c of held) if (!acts.some(a => a.includes('use:' + c))) acts.push(`<button class="tcard" data-act="card:${c}">🀄 ${esc(CARDS[c].name)}</button>`);
+  acts.push(`<button data-act="discard">Сброс ${pl.discard.length} · запас ${pl.pool.length}</button>`);
+  $('#acts').innerHTML = acts.join('');
+}
+function waitText(pend) {
+  const st = App.st;
+  const names = pend.players.map(p => st.players[p].name).join(', ');
+  const bot = pend.players.some(p => st.players[p].bot);
+  return (bot ? '<span class="spinner"></span> ' : '⏳ ') + 'Ходит: <b>' + esc(names) + '</b>';
+}
+
+/* ---------------- Модальные окна ---------------- */
+function objectiveModal() {
+  const st = App.st, pl = st.players[App.me];
+  if (!pl.objective && st.phase === 'objectives') {
+    modal(`<h2>Секретная цель</h2><p class="small">Выберите одну — вторая уйдёт в коробку. Цель видна только вам.</p>
+      ${pl.objChoices.map(id => `<div class="objcard"><span class="pts">${OBJECTIVES[id].pts}</span><b>${OBJECTIVES[id].name}</b><p>${OBJECTIVES[id].text}</p><button class="primary" data-obj="${id}">Выбрать</button></div>`).join('')}`, { sticky: true });
+    $('#modalbox').onclick = (ev) => { const b = ev.target.closest('[data-obj]'); if (b) { closeModal(); act({ type: 'objective', pick: b.dataset.obj }); } };
+    return;
+  }
+  const id = pl.objective, met = id && E.objectiveMet(st, App.me, id);
+  modal(`<h2>Ваша цель</h2><div class="objcard"><span class="pts">${OBJECTIVES[id].pts}</span><b>${OBJECTIVES[id].name}</b><p>${OBJECTIVES[id].text}</p><p>${met ? '✅ Сейчас выполняется' : '⬜ Сейчас не выполняется'}</p></div><button data-close>Закрыть</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function provInfo(q) {
+  const st = App.st, pr = st.prov[q], p = P[q];
+  const own = pr.owner !== null ? st.players[pr.owner] : null;
+  const def = p.printedDef + (pr.sp && pr.sp.k === 'def' ? pr.sp.v : 0) + (own ? pr.up * (own.clan === 'crab' ? 2 : 1) : 0);
+  const spNames = { peace: 'Перемирие: нельзя атаковать и нельзя атаковать отсюда', scorched: 'Выжженная земля: нельзя контролировать', shrine: 'Святыня: нельзя атаковать', battlefield: 'Поле боя: нельзя дипломатию и рейд', harbor: 'Порт: провинция прибрежная', honor: 'Жетон чести', def: 'Жетон защиты (+1 честь)' };
+  modal(`<h2>${esc(p.name)}</h2><p class="small">${TERRS[p.terr].name}${p.capital ? ' · столица клана ' + CLANS[p.capital].gen : ''}${p.coastal ? ' · прибрежная' : ' · внутренняя'}</p>
+    <p>★ Честь: <b>${E.provHonor(st, q)}</b> · 🛡 Защита сейчас: <b>${def}</b></p>
+    <p>Владелец: <b>${own ? esc(own.name) + ' (' + CLANS[own.clan].name + ')' : 'никто'}</b>${own ? ` · жетонов контроля: закрытых ${pr.down}, открытых ${pr.up}` : ''}</p>
+    ${pr.sp ? `<p>Особый жетон: ${spNames[pr.sp.k] || pr.sp.k}${pr.sp.v ? ' (' + (pr.sp.set ? '=' : '+') + pr.sp.v + ')' : ''}</p>` : ''}
+    <p class="small">Соседи: ${p.adj.map(a => esc(P[a].name)).join(', ')}</p><button data-close>Закрыть</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function tokenInfo(id) {
+  const st = App.st, t = st.tokens[id], e = E.entryOf(st, id);
+  const vis = visibleToMe(st, id);
+  toast((vis ? E.tokName(t) : 'Закрытый жетон') + ' · ' + st.players[t.owner].name + (e ? ' · ' + E.describePos(e.pos) : ''), 3000);
+}
+function playerInfo(p) {
+  const st = App.st, pl = st.players[p], c = CLANS[pl.clan], sc = E.score(st, p);
+  const cards = E.TERR_ORDER.filter(t => st.terr[t].holder === p && !st.terr[t].used).map(t => CARDS[st.terr[t].card].name);
+  modal(`<h2 style="color:${c.color}">${c.kanji} ${esc(pl.name)}</h2><p><b>Клан ${c.gen}.</b> ${c.ability}</p>
+    <p>Честь сейчас: <b>${sc.total}</b> = провинции ${sc.prov} + открытые жетоны ${sc.faceup} + территории ${sc.terr}${p === App.me ? ' + цель ' + sc.obj : ' (+ секретная цель)'}</p>
+    <p>Провинций: ${sc.provinces} · в руке: ${pl.hand.length} · запас: ${pl.pool.length} · разведчиков: ${pl.scouts} · сюгэндзя: ${pl.shugenja}${pl.ronin ? ' · <b>ронин</b>' : ''}</p>
+    <p>Карты территорий: ${cards.length ? cards.map(esc).join(', ') : 'нет'}</p>
+    <div class="lbl">Сброс (открыт для всех)</div><div style="display:flex;flex-wrap:wrap;gap:5px">${pl.discard.map(id => tokHtml(st, id, { mini: true, attr: 'x' })).join('') || '<span class="small">пусто</span>'}</div>
+    <p></p><button data-close>Закрыть</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function discardModal(p) { playerInfo(p); }
+function handModal(p) {
+  const st = App.st, pl = st.players[p];
+  modal(`<h2>Рука игрока ${esc(pl.name)}</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${pl.hand.map(id => tokHtml(st, id, { attr: 'x' })).join('')}</div><p></p><button data-close>Закрыть</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function cardInfo(c) {
+  modal(`<h2>${esc(CARDS[c].name)}</h2><p class="small">${TERRS[CARDS[c].terr].name}</p><p>${CARDS[c].text}</p>
+    <p class="small">${CARDS[c].shadow ? 'Играется в начале вашего хода в фазе размещения.' : 'Играется в фазе перегруппировки (со 2-го раунда).'}</p><button data-close>Закрыть</button>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); };
+}
+function showResolution(r) {
+  const st = App.st, nm = p => esc(st.players[p].name);
+  const lines = [];
+  for (const x of r.raids) lines.push(`🔥 <b>${esc(P[x.q].name)}</b> — рейд (${x.by.map(nm).join(', ')}): выжженная земля`);
+  for (const x of r.peace) lines.push(`🕊 <b>${esc(P[x.q].name)}</b> — перемирие (${nm(x.by)})`);
+  for (const b of r.battles) {
+    if (b.kind === 'hold') { lines.push(`🛡 <b>${esc(P[b.q].name)}</b> — ${nm(b.owner)} укрепляется (+1 открытый жетон)`); continue; }
+    const at = b.attackers.map(a => nm(a.p) + ' — ' + a.total).join(', ');
+    if (b.kind === 'taken') lines.push(`⚔ <b>${esc(P[b.q].name)}</b>: ${at} против защиты ${b.def} — <b>захватывает ${nm(b.winner)}</b>`);
+    else if (b.kind === 'defended') lines.push(`🛡 <b>${esc(P[b.q].name)}</b>: ${at} против защиты ${b.def} — ${nm(b.owner)} удерживает`);
+    else lines.push(`✖ <b>${esc(P[b.q].name)}</b>: ${at} против защиты ${b.def} — атака не удалась`);
+  }
+  const bl = r.illegal.filter(x => x.why === 'bluff').length, il = r.illegal.length - bl;
+  if (bl || il) lines.push(`🎭 Блефов раскрыто: ${bl}${il ? ', незаконных жетонов сброшено: ' + il : ''}`);
+  for (const c of r.claims) lines.push(`🀄 ${nm(c.p)} получает карту «${esc(CARDS[c.card].name)}» (${TERRS[c.terr].name})`);
+  if (!lines.length) lines.push('Тихий раунд: боёв не было.');
+  modal(`<h2>Итоги раунда ${r.round}</h2>${lines.map(l => `<div class="res-line">${l}</div>`).join('')}
+    <p class="small" style="margin-top:10px">Честь: ${st.players.map((pl, p) => nm(p) + ' — <b>' + E.score(st, p).total + '</b>').join(' · ')}</p>
+    <button class="primary" data-close style="width:100%">${st.phase === 'over' ? 'К итогам игры' : 'Дальше'}</button>`, { sticky: true });
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) { closeModal(); if (App.st.phase === 'over' && !App.finalShown) { App.finalShown = true; showFinal(); } } };
+}
+function showFinal() {
+  const st = App.st, f = st.final; if (!f) return;
+  const order = st.players.map((_, p) => p).sort((a, b) => f.scores[b].total - f.scores[a].total);
+  modal(`<h2>🏆 ${f.winners.length > 1 ? 'Общая победа' : 'Победа'}: ${f.winners.map(p => esc(st.players[p].name)).join(', ')}</h2>
+    <table class="score-table"><tr><th>Игрок</th><th>Пров.</th><th>Откр.</th><th>Терр.</th><th>Цель</th><th>Итого</th></tr>
+    ${order.map(p => { const s = f.scores[p], o = st.players[p].objective; return `<tr><td><span style="color:${clanColor(st, p)}">${CLANS[st.players[p].clan].kanji}</span> ${esc(st.players[p].name)}<div class="small">${o ? OBJECTIVES[o].name + (s.objMet ? ' ✅' : ' ✖') : ''}</div></td><td>${s.prov}</td><td>${s.faceup}</td><td>${s.terr}</td><td>${s.obj}</td><td><b>${s.total}</b></td></tr>`; }).join('')}
+    </table><p></p><div class="row">${App.mode === 'local' ? '<button class="primary" data-new>Новая игра</button>' : ''}<button data-close>Закрыть</button></div>`);
+  $('#modalbox').onclick = (ev) => { if (ev.target.closest('[data-close]')) closeModal(); if (ev.target.closest('[data-new]')) { closeModal(); LS.del('rk_local'); App.mode = null; renderLocalSetup(); } };
+}
+function openMenu() {
+  const st = App.st;
+  const ev = st.events.slice(-120).reverse();
+  modal(`<div class="row" style="margin-bottom:10px"><button data-m="rules">Правила</button><button data-m="home">Главное меню</button></div>
+    ${App.mode === 'online' ? `<p class="small">Комната <b>${esc(Net.room)}</b> · <a href="#" data-m="link">ссылка-приглашение</a></p>` : ''}
+    <h3>Журнал</h3><div class="loglist">${ev.map(e => `<div><span class="r">Р${e.r}</span>${esc(e.txt)}</div>`).join('')}</div>
+    <p></p><button data-close style="width:100%">Закрыть</button>`);
+  $('#modalbox').onclick = (e) => {
+    const m = e.target.closest('[data-m]');
+    if (e.target.closest('[data-close]')) closeModal();
+    if (!m) return;
+    e.preventDefault(); closeModal();
+    if (m.dataset.m === 'rules') renderRules();
+    if (m.dataset.m === 'home') { if (App.mode === 'online') Net.close(); App.mode = null; renderHome(); }
+    if (m.dataset.m === 'link') copy(inviteLink(Net.db, Net.room));
+  };
+}
+
+/* ---------------- Старт ---------------- */
+function boot() {
+  document.body.innerHTML = `
+    <section class="screen" id="home"></section><section class="screen" id="setup"></section>
+    <section class="screen" id="lobby"></section><section class="screen" id="rules"></section><section class="screen" id="game"></section>
+    <div class="modal" id="modal"><div class="box" id="modalbox"></div></div>`;
+  if (!fromHash()) renderHome();
+  window.addEventListener('hashchange', fromHash);
+}
+function fromHash() {
+  const h = location.hash.slice(1), prm = new URLSearchParams(h);
+  if (!prm.get('r')) return false;
+  let db = '';
+  try { db = atob((prm.get('d') || '').replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {}
+  if (!db) db = LS.get('rk_db', '');
+  if (!db) return false;
+  LS.set('rk_db', db); history.replaceState(null, '', location.pathname + location.search);
+  joinRoom(db, prm.get('r').toUpperCase());
+  return true;
+}
+window.RK = { App, E, B, act, afterUpdate };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body></html>
