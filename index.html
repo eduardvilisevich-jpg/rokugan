@@ -571,6 +571,35 @@ button.pq{min-height:40px;padding:3px 13px 3px 7px;border-radius:20px;border-lef
 @media (max-height:500px) and (min-aspect-ratio:1/1){.cv{--cw:min(66vw,500px);flex:0 1 auto;padding-top:8px;padding-bottom:8px} .cv-s{height:100%;align-items:center} .bcard{min-height:0;flex-direction:row;padding:8px 0 8px 8px;overflow:hidden} .bcard .c-art{flex:0 0 36%;min-height:0;border-width:1.5px 0 1.5px 1.5px;border-radius:8px 0 0 8px} .bcard .cnt{right:7px;top:auto;bottom:7px} .bc-body{border-top:0;border-left:7px solid var(--band);margin:-8px 0;padding:10px 16px;flex:1 1 0;min-width:0;overflow:auto} .bcard h2{font-size:20px} .bcard .txt{font-size:15px;line-height:1.35;margin-bottom:8px} .bcard .when{font-size:12.5px}}
 
 .bcard .when.note{font-style:normal;color:#1d1a17;font-size:14px;line-height:1.4}
+/* вкладка «Регионы» в углу карты */
+#regbtn{position:absolute;right:7px;top:8px;width:66px;min-height:48px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:9px;background:rgba(251,245,230,.95);border:1px solid #b9a988;border-bottom:3px solid var(--red);color:#1d1a17;font-size:12px;line-height:1.1;font-weight:600;box-shadow:0 2px 5px rgba(20,22,26,.3);white-space:nowrap}
+#regbtn .ra{display:flex;align-items:center;gap:5px;height:20px} #regbtn .ra i{width:13px;height:13px;border-radius:3px;box-shadow:0 0 0 1px rgba(29,26,23,.55)} #regbtn .ra b{font:700 16px/1 var(--serif)}
+#regbtn.done{border-bottom-color:var(--ok)}
+#mapwrap.rv-on #regbtn{display:none}
+#ticker{right:82px}
+@media (hover:none) and (pointer:coarse){#mapwrap.aim #regbtn{display:none}}
+/* список регионов с картами */
+.modal:has(.tnav) .m-head{z-index:3}
+.tnav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:8px 0 8px 16px;background:var(--paper);box-shadow:0 5px 8px -6px rgba(29,26,23,.45)}
+.tnav::-webkit-scrollbar{display:none}
+.tnav::after{content:"";position:sticky;right:0;z-index:1;flex:0 0 72px;margin:-8px 0;background:linear-gradient(90deg,rgba(243,233,210,0),#f3e9d2 38%);pointer-events:none}
+.tnav button{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;font-size:13.5px;border-radius:20px;box-shadow:none;background:var(--light);border:1px solid var(--line);white-space:nowrap}
+.tnav i{width:12px;height:12px;border-radius:3px;box-shadow:0 0 0 1px rgba(29,26,23,.5)} .tnav b{font:700 13.5px var(--serif);color:var(--ink2)} .tnav .mine b{color:var(--ok)}
+.tnav .cur{background:var(--indigo);border-color:var(--indigo);color:#fff8ec} .tnav .cur b{color:#f0cd6c}
+.tnav .aim{border:2px solid var(--gold)}
+.tl{display:grid;gap:4px;margin:2px 0 9px}
+.tl .or{display:block;padding:0;text-align:center;font-size:13px;color:var(--ink2)}
+.tcard{display:grid;grid-template-columns:84px minmax(0,1fr);gap:11px;align-items:start;width:100%;padding:7px 9px 9px 7px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:none;font-weight:400}
+.tcard img,.tcard svg{width:84px;height:66px;border-radius:5px;box-shadow:0 0 0 1px var(--ink);object-fit:cover;display:block}
+.tcard>span>b{display:block;font:700 16px/1.2 var(--serif);margin:1px 0 4px} .tcard>span>span{display:block;font-size:14px;line-height:1.38}
+.tcard>span>i{display:block;margin-top:5px;font-size:13px;line-height:1.36;color:var(--ink2)}
+.tcard.spent{filter:grayscale(1);opacity:.6}
+.trow>.tw{margin:0 0 9px;font-size:13.5px} .tw .ui{color:var(--gold);vertical-align:-1px;margin-left:2px}
+.ta{display:flex;gap:8px} .ta button{flex:1;min-height:44px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ta [data-aim]{background:var(--red);border-color:var(--red);color:#fff8ec;font-weight:700} .ta [data-aim].on{background:var(--gold2);border-color:var(--gold);color:var(--ink)}
+.trow.aim{box-shadow:0 0 0 2.5px var(--gold)}
+@media (min-width:860px){.tnav{flex-wrap:wrap;margin:0 -26px 14px;padding:8px 62px 8px 26px} .tnav::after{display:none}}
+.rwd{font-size:14px;line-height:1.5;margin:9px 0 0} .m-body .rwd .link{display:inline;min-height:32px;padding:4px 0;font-size:14px}
 
 /* --- разбор раунда --- */
 #prompt.review{padding:0;border:1.5px solid #1d1a17;box-shadow:none;background:#fbf5e6;overflow:hidden;margin-bottom:7px}
@@ -3861,6 +3890,7 @@ function scheduleBots() {
     delay = 900 + rank * 2600;
   }
   if (pend.kind === 'objective') delay -= 500; else if (pend.kind === 'setup') delay *= 0.6;
+  { const left = visitLeft(); if (App.mode === 'online') delay += Math.max(0, left - 900); else delay = Math.max(delay, left); }
   if (window.RK_FAST) delay = App.mode === 'online' && !NT.race ? 40 + netBotRank() * 500 : 40;
   const step = st.step;
   App.botTimer = setTimeout(() => {
@@ -3901,7 +3931,7 @@ function renderHome() {
       ${btn('local', 'Играть с ботами', 'Выбрать клан, число и силу соперников')}
       <div class="h2">${btn('create', 'Создать комнату', 'для друзей онлайн')}${btn('join', 'Войти по коду', 'из приглашения')}</div>
       <div class="h2 ln tri"><button data-a="rules">Правила</button><button data-a="acct" class="${Acct.me ? 'in' : ''}"><span>${Acct.me ? esc(Acct.me.login) : 'Вход'}</span></button><button data-a="server">Сервер</button></div>
-      <p class="hver">Версия: 26 декабря, 17:05</p>
+      <p class="hver">Версия: 28 декабря, 13:46</p>
     </nav></div>`;
   H.onclick = (ev) => {
     const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -5306,10 +5336,10 @@ function enterGame() {
     const z = ev.target.closest('[data-z]'); if (!z) return;
     const k = z.dataset.z;
     if (k === 'in') zoomBy(0.7); else if (k === 'out') zoomBy(1.4);
-    else if (k === 'fit') animateView(fitView());
+    else if (k === 'fit') { keepHome(null); animateView(fitView()); }
     else if (k === 'legend') legendModal();
-    else if (k === 'follow') { App.follow = !App.follow; LS.set('rk_follow', App.follow); toast(App.follow ? 'Камера следит за ходами соперников' : 'Камера больше не следит за ходами'); renderZoom(); }
-    else if (k === 'rot') { App.orient = orient() === 'land' ? 'port' : 'land'; LS.set('rk_orient', App.orient); App.view = null; drawMap(); }
+    else if (k === 'follow') { App.follow = !App.follow; LS.set('rk_follow', App.follow); toast(App.follow ? 'Камера показывает ходы соперников и возвращается к вашему масштабу' : 'Камера больше не следит за ходами'); renderZoom(); if (!App.follow && App.guest) goHome(); }
+    else if (k === 'rot') { App.orient = orient() === 'land' ? 'port' : 'land'; LS.set('rk_orient', App.orient); keepHome(null); App.view = null; drawMap(); }
   };
   $('#hlog').onclick = openMenu;
   $('#ticker').onclick = openMenu;
@@ -5317,7 +5347,7 @@ function enterGame() {
   $('#hand').onclick = onHandClick;
   $('#acts').onclick = onActClick;
   $('#cards').onclick = onCardsClick;
-  $('#mine').onclick = (ev) => { const m = ev.target.closest('[data-mt]'); if (!m) return; const p = tokXY(m.dataset.mt); if (p) { focusOn([p], 0.45); pulseAt([p]); } };
+  $('#mine').onclick = (ev) => { const m = ev.target.closest('[data-mt]'); if (!m) return; const p = tokXY(m.dataset.mt); if (p) { focusOn([p], 0.45); pulseAt([p]); homeIn(2600); } };
   window.onresize = onWrapResize; // холст карты следит за своим размером сам (ResizeObserver)
   App.seenActs = null; App.wasMine = false;
   renderZoom(); bindPanel();
@@ -5356,10 +5386,13 @@ function afterUpdate() {
   const byHand = Date.now() - (App.handAt || 0) < 2500 && !Cam.fit; // игрок сам рассматривает карту
   if (focusAct && App.follow && !App.ui.review && !App.ui.sel) {
     const pts = focusTarget(focusAct);
-    if (!byHand) focusOn(pts, 0.5); pulseAt(pts);
+    if (byHand) pulseAt(pts); else if (Tut.on) { focusOn(pts, 0.5); pulseAt(pts); } else visit(pts, focusAct.type);
   }
   const isMine = !App.spectator && E.pending(st).players.includes(App.me) && E.pending(st).players.length === 1;
-  if (isMine && !App.wasMine && !App.ui.review && !App.ui.sel && App.follow && !byHand && !tutAim()) { clearTimeout(App.fitT); App.fitT = setTimeout(() => { if (!App.ui.sel && !App.ui.wiz && !App.ui.review) animateView(fitView()); }, focusAct ? 1500 : 200); }
+  if (Tut.on) { if (isMine && !App.wasMine && !App.ui.review && !App.ui.sel && !byHand && !tutAim()) homeIn(focusAct ? 1500 : 200); }
+  else if (!focusAct && !App.ui.review && !byHand) { // свой ход начался или сделан — камера там, где её оставил игрок
+    const own = newActs.find(a => a.p === App.me && !App.spectator); if (own ? App.follow || own.type === 'card' : isMine && !App.wasMine && App.follow) homeIn(own ? 900 : 200);
+  }
   if (newActs.length || firstDraw) Bus.emit('acts', { acts: newActs, first: firstDraw });
   if (isMine && !App.wasMine) Bus.emit('turn', { mine: true });
   App.wasMine = isMine;
@@ -5430,7 +5463,7 @@ function renderTicker() {
    когда остановилась — один раз обновляются viewBox и резкий холст (settle). */
 const Cam = {
   fit: true, moving: false, base: null, art: null, far: null, t: 0, ta: 0, raf: 0, PAD: 0.24, MAXK: 3.1,
-  reset() { this.stop(); this.wh = null; clearTimeout(this.t); clearTimeout(this.ta); this.fit = true; this.bot = 0; this.base = this.art = this.far = null; App.view = null; App.lod = null; },
+  reset() { this.stop(); this.wh = null; clearTimeout(this.t); clearTimeout(this.ta); clearTimeout(App.fitT); App.home = null; App.guest = 0; this.fit = true; this.bot = 0; this.base = this.art = this.far = null; App.view = null; App.lod = null; },
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; animId++; },
   // размеры экрана карты читаем только до изменений DOM, иначе браузер пересчитывает раскладку посреди отрисовки
   wh: null, top: 0, bot: 0,
@@ -5449,13 +5482,13 @@ const Cam = {
   softW(w) { const [a, b] = this.wLim(); return w < a ? a * Math.pow(w / a, 0.3) : w > b ? b * Math.pow(w / b, 0.3) : w; },
   // после броска: затухание скорости, затем возврат в пределы
   fling(vx, vy) {
-    const [a, b] = this.wLim(), v = App.view; if (v.w < a || v.w > b) { const w = Math.max(a, Math.min(b, v.w)), h = v.h * w / v.w; animateView(this.clamp({ x: v.x + (v.w - w) / 2, y: v.y + (v.h - h) / 2, w, h }), 260); return; }
+    const [a, b] = this.wLim(), v = App.view; if (v.w < a || v.w > b) { const w = Math.max(a, Math.min(b, v.w)), h = v.h * w / v.w; const to = this.clamp({ x: v.x + (v.w - w) / 2, y: v.y + (v.h - h) / 2, w, h }); if (!App.guest) keepHome(to); animateView(to, 260); return; }
     if (this.calm()) vx = vy = 0; let last = performance.now(); const id = ++animId;
     const step = t => {
       if (id !== animId) return; const dt = Math.min(40, t - last); last = t; const v = App.view, c = this.clamp(v), ox = c.x - v.x, oy = c.y - v.y, f = Math.pow(0.9965, dt);
       vx *= ox ? Math.pow(0.98, dt) : f; vy *= oy ? Math.pow(0.98, dt) : f; const k = 1 - Math.pow(0.988, dt);
       v.x += vx * dt + ox * k; v.y += vy * dt + oy * k; const u = v.w / this.size()[0];
-      const rest = Math.hypot(vx, vy) < 0.02 * u && Math.hypot(ox, oy) < 0.6 * u; if (rest) { v.x += ox; v.y += oy; }
+      const rest = Math.hypot(vx, vy) < 0.02 * u && Math.hypot(ox, oy) < 0.6 * u; if (rest) { v.x += ox; v.y += oy; if (!App.guest) keepHome(v); }
       applyView(rest); if (!rest) this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
@@ -5516,7 +5549,7 @@ function zoomBy(f, cx, cy) {
   const v = App.view; if (!v) return;
   const [a, b] = Cam.wLim(), nw = Math.max(a, Math.min(b, v.w * f)), k = nw / v.w, nh = v.h * k; Cam.fit = nw >= b * 0.999;
   cx = cx == null ? v.x + v.w / 2 : cx; cy = cy == null ? v.y + v.h / 2 : cy;
-  const to = Cam.clamp({ x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k, w: nw, h: nh });
+  const to = Cam.clamp({ x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k, w: nw, h: nh }); clearTimeout(App.fitT); keepHome(to);
   if (arguments.length < 2) { const fit = Cam.fit; animateView(to, 240); Cam.fit = fit; return; } // кнопки +/−
   App.view = to; applyView();
 }
@@ -5538,17 +5571,47 @@ function animateView(to, ms) {
   };
   Cam.raf = requestAnimationFrame(step);
 }
-function focusOn(pts, frac) {
-  if (!pts || !pts.length) return; Cam.measure();
+function focusOn(pts, frac, ms) { if (!pts || !pts.length) return; Cam.measure(); animateView(focusView(pts, frac), ms); }
+function focusView(pts, frac) {
   const full = fitView(), aspect = full.w / full.h, [W, H] = Cam.size(), bot = Math.min(H * 0.4, Cam.bot); // снизу карту может закрывать строка хода
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   // на телефоне подходим так близко, чтобы жетоны читались, на большом экране — не ближе, чем нужно
   let w = Math.max(x1 - x0 + 150, Math.min(full.w * (frac || 0.5), W / 0.95), W / 1.8), h = Math.max((y1 - y0 + 150) * H / (H - bot), w / aspect);
   w = Math.max(w, h * aspect); h = w / aspect;
-  if (w >= full.w * 0.92) { animateView(full); return; }
+  if (w >= full.w * 0.92) return full;
   const cx = (x0 + x1) / 2, cy = (y0 + y1 + bot * w / W) / 2;
-  animateView(Cam.clamp({ x: cx - w / 2, y: cy - h / 2, w, h }));
+  return Cam.clamp({ x: cx - w / 2, y: cy - h / 2, w, h });
+}
+/* ---------- Куда камера возвращается ----------
+   App.home — вид, который игрок выставил сам: щипком, пальцем или кнопками (null — вся карта).
+   Чужой ход камера показывает «в гостях» (App.guest): подъехала, постояла над жетоном и вернулась в App.home. */
+function homeView() {
+  const h = App.home; if (!h) return fitView();
+  const [W, H] = Cam.size(), hh = h.w * H / W; return Cam.clamp({ x: h.x, y: h.y + (h.h - hh) / 2, w: h.w, h: hh });
+}
+function keepHome(v) { if (App.ui.review) return; App.guest = 0; App.home = !v || v.w >= fitView().w * 0.985 ? null : { x: v.x, y: v.y, w: v.w, h: v.h }; }
+function goHome(ms) {
+  clearTimeout(App.fitT); if (!App.st || !App.view || show.cur !== 'game' || App.ui.sel || App.ui.wiz || App.ui.review || Guide.cur || tutAim()) return;
+  App.guest = 0; animateView(homeView(), ms || 480);
+}
+function homeIn(wait) { clearTimeout(App.fitT); App.fitT = setTimeout(goHome, wait); }
+const inView = (v, [x, y], m) => x > v.x + v.w * m && x < v.x + v.w * (1 - m) && y > v.y + v.h * m && y < v.y + v.h * (1 - m);
+const VISIT = { go: 460, back: 480, setup: 560, place: 950, card: 1500 }; // мс: подъезд, возврат, сколько стоять над местом
+function visit(pts, type) {
+  clearTimeout(App.fitT); Cam.measure(); const h = homeView(); let near = focusView(pts, type === 'setup' ? 0.62 : 0.5);
+  if (pts.length === 1 && h.w < near.w) near = Cam.clamp({ x: pts[0][0] - h.w / 2, y: pts[0][1] - h.h / 2, w: h.w, h: h.h }); // игрок смотрит ещё ближе — его масштаб и держим
+  // место и так видно крупно — камера стоит, хватит кругов на карте
+  if (Cam.calm() || (h.w <= near.w * 1.2 && pts.every(p => inView(h, p, 0.08)))) { if (App.guest) goHome(); pulseAt(pts); return; }
+  const stay = VISIT[type] || VISIT.place; App.guest = Date.now(); App.backAt = App.guest + VISIT.go + stay + VISIT.back;
+  animateView(near, VISIT.go); pulseAt(pts); homeIn(VISIT.go + stay);
+}
+// боты ждут, пока камера вернётся: иначе ходы сливаются
+const visitLeft = () => (App.guest && App.backAt ? Math.max(0, Math.min(3000, App.backAt + 120 - Date.now())) : 0);
+// пока выбирают место для жетона: свой масштаб, если в нём есть куда поставить, иначе вся карта
+function pickView() {
+  if (!App.home) return fitView(); const h = homeView(), T = targets(App.st);
+  return T.spots.map(s => posXY(s.pos)).concat(T.toks.map(tokXY)).some(p => p && inView(h, p, 0.04)) ? h : fitView();
 }
 function pulseAt(pts) { App.pulse = { pts, until: Date.now() + 2600 }; drawMap(); setTimeout(() => { if (App.pulse && Date.now() >= App.pulse.until) { App.pulse = null; drawMap(); } }, 2700); }
 
@@ -5831,6 +5894,9 @@ function drawHl(st, cur, B, S) {
   const ringT = (x, y, c, sel) => { s += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(S.r * 1.34)}" fill="none" stroke="#1d1a17" stroke-width="${n1(S.r * 0.38)}"/><circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(S.r * 1.34)}" fill="none" stroke="${sel ? '#fbf5e6' : c}" stroke-width="${n1(S.r * 0.24)}"/>`; if (sel) s += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(S.r * 1.34)}" fill="none" stroke="${HL.sel}" stroke-width="${n1(S.r * 0.24)}"/>`; else g += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(S.r * 1.62)}" fill="none" stroke="${c}" stroke-width="${n1(S.r * 0.24)}"/>`; };
   for (const q of T.provs) { free.add(q); ringP(q, T.selQ.has(q) ? HL.sel : HL.ok, T.selQ.has(q)); }
   for (const q of T.selQ) if (!T.provs.includes(q)) { free.add(q); ringP(q, HL.sel, true); }
+  // своя цель: провинции, которых не хватает до целого региона, обведены золотом
+  if (!cur) for (const q of aimMiss(st)) { const o1 = st.prov[q].owner, w = o1 === null ? 0 : S.band * 2, u = `<use href="#pv${q}" fill="none"`; // у занятой провинции цвет хозяина остаётся по краю, золото — изнутри
+    sq += `<g clip-path="url(#cp${q})"><use href="#pv${q}" fill="#ffdf70" fill-opacity=".2"/>${u} stroke="#1d1a17" stroke-width="${n1(w + S.band * 2.3)}"/>${u} stroke="#ffd64f" stroke-width="${n1(w + S.band * 1.8)}"/>${w ? `${u} stroke="#1d1a17" stroke-width="${n1(w + S.band * 0.4)}"/>${u} stroke="${clanColor(st, o1)}" stroke-width="${n1(w)}"/>` : ''}</g>`; }
   if (Tut.hl && !cur && !T.on) for (const q of Tut.hl) { free.add(q); ringP(q, HL.sel, false); } // урок показывает, о каких провинциях речь
   for (const id of T.toks) { const p = tokXY(id); if (p) ringT(p[0], p[1], HL.ok, T.selT.has(id)); }
   // места для жетона: диск со стрелкой, куда пойдёт атака
@@ -5874,7 +5940,7 @@ function battleRibbon(st, b, S) {
 /* ---------------- Жесты на карте ---------------- */
 function bindMap() {
   const wrap = $('#mapwrap'); mapLayers(); Cam.reset();
-  const pts = new Map(); let start = null, moved = false, pinch = null, trail = [], rect = null;
+  const pts = new Map(); let start = null, moved = false, pinch = null, sized = false, trail = [], rect = null;
   const toSvg = (cx, cy) => { const r = wrap.getBoundingClientRect(), v = App.view; return [v.x + (cx - r.left) / r.width * v.w, v.y + (cy - r.top) / r.height * v.h]; };
   const k = () => App.view.w / rect.width;
   const byHand = () => { clearTimeout(App.fitT); App.handAt = Date.now(); }; // карту двигают рукой: сама она пока никуда не едет (простое касание не в счёт)
@@ -5883,8 +5949,8 @@ function bindMap() {
     if (ev.target.closest('#zoom, #ticker, button') || !App.view) return;
     try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
     rect = wrap.getBoundingClientRect(); Cam.stop(); pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (pts.size === 1) { begin(ev.clientX, ev.clientY); moved = false; }
-    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), w: App.view.w, c: toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; moved = true; byHand(); }
+    if (pts.size === 1) { begin(ev.clientX, ev.clientY); moved = sized = false; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), w: App.view.w, c: toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; moved = sized = true; if (!App.ui.review) App.guest = 0; byHand(); }
   });
   wrap.addEventListener('pointermove', ev => {
     if (!pts.has(ev.pointerId)) return;
@@ -5905,7 +5971,10 @@ function bindMap() {
     if (pts.size < 2) pinch = null;
     if (pts.size === 0) {
       if (!moved && start && ev.type === 'pointerup') onMapTap(ev.clientX, ev.clientY);
-      else if (moved) { // бросок: карта докатывается и мягко возвращается в пределы
+      else if (moved) {
+        // щипок или сдвиг задают новый «свой вид»; если же палец лишь осмотрелся, пока камера показывала чужой ход, она потом всё равно вернётся
+        if (App.guest && !sized) homeIn(2600); else keepHome(Cam.clamp(App.view));
+        // бросок: карта докатывается и мягко возвращается в пределы
         const a = trail[0], b = trail[trail.length - 1], dt = b && a ? b[0] - a[0] : 0, s = k(), fresh = b && performance.now() - b[0] < 60;
         Cam.fling(dt > 12 && fresh ? -(b[1] - a[1]) / dt * s : 0, dt > 12 && fresh ? -(b[2] - a[2]) / dt * s : 0);
       }
@@ -5913,7 +5982,7 @@ function bindMap() {
     } else if (pts.size === 1) { const [p] = [...pts.values()]; begin(p[0], p[1]); }
   };
   wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
-  wrap.addEventListener('wheel', ev => { ev.preventDefault(); Cam.stop(); rect = wrap.getBoundingClientRect(); const c = toSvg(ev.clientX, ev.clientY); // щипок на трекпаде приходит с ctrlKey
+  wrap.addEventListener('wheel', ev => { ev.preventDefault(); byHand(); Cam.stop(); rect = wrap.getBoundingClientRect(); const c = toSvg(ev.clientX, ev.clientY); // щипок на трекпаде приходит с ctrlKey
     zoomBy(Math.exp(Math.max(-60, Math.min(60, ev.deltaY)) * (ev.ctrlKey ? 0.012 : 0.0032)), c[0], c[1]); }, { passive: false });
   App._toSvg = toSvg;
 }
@@ -6438,7 +6507,7 @@ function onHandClick(ev) {
   if (st.tokens[id].lock === st.round) { toast('Пустой жетон в этом раунде больше использовать нельзя'); return; }
   ui.sel = ui.sel === id ? null : id; ui.target = null; ui.wiz = null;
   drawMap(); renderPanel();
-  if (ui.sel) animateView(fitView(), 380);
+  if (ui.sel) { clearTimeout(App.fitT); App.guest = 0; animateView(pickView(), 380); } else if (!Tut.on) goHome(300);
 }
 function onActClick(ev) {
   const b = ev.target.closest('[data-act]'); if (!b) return;
@@ -6451,8 +6520,8 @@ function onActClick(ev) {
       return;
     }
     case 'flip': { const alts = ui.targetAlts || []; if (alts.length > 1) { const i = alts.indexOf(ui.target); ui.target = alts[(i + 1) % alts.length]; drawMap(); renderPanel(); } return; }
-    case 'cancel': clearSel(); drawMap(); renderPanel(); if (Cam.fit) animateView(fitView(), 300); return;
-    case 'focusall': animateView(fitView()); return;
+    case 'cancel': clearSel(); drawMap(); renderPanel(); if (!Tut.on || Cam.fit) goHome(300); return;
+    case 'focusall': keepHome(null); animateView(fitView()); return;
     case 'setup': if (ui.setupQ != null) act({ type: 'setup', q: ui.setupQ }); return;
     case 'pass': act({ type: 'pass' }); return;
     case 'dragon': if (ui.pick) act({ type: 'dragon', tok: ui.pick }); return;
@@ -7017,7 +7086,8 @@ function cardFace(d, note) {
     <p class="when">${d.when || ''}</p>${note ? `<p class="when note">${note}</p>` : ''}</div></article>`;
 }
 // list — [{d, note, foot}], foot(d) — содержимое нижней строки
-function cardDeck(list, idx) {
+function cardDeck(list, idx, back) { // back — куда вернуться по крестику (например, к списку регионов)
+  const shut = () => (back ? back() : closeModal());
   let cur = Math.max(0, idx || 0), want = cur; // want — куда уже едем: быстрые нажатия стрелки не теряются
   modal(`<div class="cv" tabindex="0" aria-label="Карты">${list.map((x, i) => `<div class="cv-s" data-i="${i}">${cardFace(x.d, x.note)}</div>`).join('')}</div>
     <div class="cv-bar">${list.length > 1 ? `<button data-nav="-1" aria-label="Предыдущая карта">${Icons.ui('left', 20)}</button>` : ''}<div class="cv-act"></div>${list.length > 1 ? `<button data-nav="1" aria-label="Следующая карта">${Icons.ui('right', 20)}</button>` : ''}</div>
@@ -7040,9 +7110,9 @@ function cardDeck(list, idx) {
     const g = ev.target.closest('[data-go]'), n = ev.target.closest('[data-nav]'), s = ev.target.closest('.cv-s');
     if (g) { closeModal(); startWizard(g.dataset.go.slice(4)); }
     else if (n) step(+n.dataset.nav);
-    else if (ev.target.closest('[data-close]')) closeModal();
+    else if (ev.target.closest('[data-close]')) shut();
     else if (s && +s.dataset.i !== cur) go(+s.dataset.i, true);
-    else if (!ev.target.closest('.bcard,.cv-bar')) closeModal();
+    else if (!ev.target.closest('.bcard,.cv-bar')) shut();
   };
   go(cur, false);
 }
@@ -7057,30 +7127,9 @@ function bigCard(id) {
   cardDeck(list.map(d => ({ d, note: cardTip(d), foot: cardPlayable(d.id) ? `<button class="primary" data-go="use:${d.go}">Сыграть</button>` : `<span>${d.id === 'obj' ? (d.prog.met ? 'Условие выполнено, удержите его до конца.' : 'Следите за условием на карте.') : whenNot(d.id)}</span>` })), list.findIndex(d => d.id === id));
 }
 // карты региона, который ещё никому не достался: одна из двух, какая — неизвестно
-function terrCards(t, c) {
+function terrCards(t, c, back) {
   const s = terrState(seenSt(), t), ids = s.card ? [s.card] : s.may;
-  cardDeck(ids.map(k => ({ d: cardData('card:' + k), note: cardTip({ go: k }), foot: `<span>${s.used ? 'Карта уже сыграна.' : s.holder !== null ? 'Карта у клана ' + CLANS[App.st.players[s.holder].clan].name + '.' : 'Здесь лежит одна из двух карт. Какая именно, узнает тот, кто займёт весь регион.'}</span>` })), Math.max(0, ids.indexOf(c)));
-}
-function territoriesModal(focusT) {
-  const st = seenSt(), me = App.spectator ? -1 : App.me;
-  const rk = s => (s.mine && s.miss.length ? 0 : s.mine ? 1 : s.live.length ? 2 : 3); // сначала те, которые вы собираете
-  const list = E.TERR_ORDER.map(t => terrState(st, t)).sort((a, b) => rk(a) - rk(b) || a.miss.length - b.miss.length || b.mine - a.mine);
-  const own = q => { const o = st.prov[q].owner; return E.spk(st, q) === 'scorched' ? 'выжжена' : o === null ? 'свободна' : o === me ? 'ваша' : CLANS[st.players[o].clan].name; };
-  const rows = list.map(s => {
-    const cn = p => (p === me ? 'у вас' : 'у клана ' + CLANS[st.players[p].clan].name), nm = s.card && CARDS[s.card].name;
-    const say = s.used ? `Карта «${nm}» уже сыграна.` : s.holder !== null ? `Карта «${nm}» ${cn(s.holder)}.`
-      : !s.live.length ? 'Весь регион выжжен.' : s.ctrl === me && me >= 0 ? 'Весь регион ваш: карту получите в конце раунда.' : s.ctrl !== null ? `Весь регион ${cn(s.ctrl)}.`
-      : s.mine ? `Вам не хватает: ${s.miss.map(q => `${esc(P[q].name)} (${own(q)})`).join(', ')}.` : 'Ваших провинций здесь нет.';
-    return `<section class="trow ${s.t === focusT ? 'hl' : ''} ${s.mine ? 'my' : ''}" data-t="${s.t}" style="--band:${TERRS[s.t].fill}">
-      <div class="th"><b>${TERRS[s.t].name}</b>${s.ctrl !== null ? Art.crest(st.players[s.ctrl].clan, 24) : ''}<span class="tn">${me >= 0 ? `${s.mine} из ${s.live.length}` : ''}</span></div>
-      <div class="tp">${s.qs.map(q => { const o = st.prov[q].owner; return `<span class="pq ${o === me ? 'me' : ''} ${E.spk(st, q) === 'scorched' ? 'x' : ''}">${o !== null ? Art.crest(st.players[o].clan, 18) : '<i></i>'}${esc(P[q].name)}${E.spk(st, q) === 'scorched' ? ' выжжена' : `<b>${E.provHonor(st, q)}${Icons.ui('star', 11)}</b>`}</span>`; }).join('')}</div>
-      <p>${say}</p>
-      <div class="tc ${s.card ? 'one' : ''}">${(s.card ? [s.card] : s.may).map(k => `<button data-tc="${s.t}:${k}" class="${s.used ? 'spent' : ''}">${Art.pic(k)}<span>${esc(CARDS[k].name)}</span></button>`).join(s.card ? '' : '<i class="or">или</i>')}</div></section>`;
-  }).join('');
-  modal(`<h2>Регионы</h2><p class="lead">Займите все провинции одного цвета: в конце раунда получите карту региона, а в конце игры ещё 5 чести (кроме Теневых земель). Под каждым регионом закрыта одна из двух карт.</p><div class="tlist">${rows}</div><button class="wide" data-close>Закрыть</button>`, { wide: true });
-  const box = $('#modalbox');
-  box.onclick = (ev) => { const c = ev.target.closest('[data-tc]'); if (c) { const [t, k] = c.dataset.tc.split(':'); terrCards(t, k); } else if (ev.target.closest('[data-close]')) closeModal(); };
-  if (focusT) { const r = $(`[data-t="${focusT}"]`, box); if (r) r.scrollIntoView({ block: 'center' }); }
+  cardDeck(ids.map(k => ({ d: cardData('card:' + k), note: cardTip({ go: k }), foot: `<span>${s.used ? 'Карта уже сыграна.' : s.holder !== null ? 'Карта у клана ' + CLANS[App.st.players[s.holder].clan].name + '.' : 'Здесь лежит одна из двух карт. Какая именно, узнает тот, кто займёт весь регион.'}</span>` })), Math.max(0, ids.indexOf(c)), back);
 }
 
 /* ---------------- Зачем нужна карта и как играть за клан: по одной живой фразе ---------------- */
@@ -7118,6 +7167,84 @@ const CLAN_TIP = {
   unicorn: 'Положите сильный жетон на виду, а перед раскрытием поменяйте его местами со слабым.',
 };
 const clanExtra = c => { const u = CLANS[c].unique, k = TOKEN_INFO[u[0]].name; return u[1] ? `${k} ${u[0] === 'blessing' ? '+' : ''}${u[1]}` : { raid: 'второй Погром', diplomacy: 'вторая Дипломатия' }[u[0]]; };
+
+/* ---------------- Регионы и их карты: вкладка на карте, список с полным текстом, своя цель ----------------
+   Цель — регион, к которому игрок решил идти. Её видит только он: она хранится на его устройстве и в журнал партии не попадает. */
+const Aim = { k: '', t: null };
+const aimKey = () => (App.mode === 'online' ? 'o' + Net.room + '.' + ((Room.L && Room.L.no) || 0) : 'l' + ((App.cfg && App.cfg.seed) || 0));
+function aimT() {
+  if (App.spectator || !App.st || Tut.on) return null; const k = aimKey();
+  if (Aim.k !== k) { const s = LS.get('rk_aim', null); Aim.k = k; Aim.t = s && s.k === k && E.TERR_PROVS[s.t] ? s.t : null; }
+  return Aim.t;
+}
+function setAim(t) { Aim.k = aimKey(); Aim.t = t; if (t) LS.set('rk_aim', { k: Aim.k, t }); else LS.del('rk_aim'); drawMap(); renderAimBtn(); }
+// чего ещё не хватает до цели: эти провинции обведены на карте золотом
+function aimMiss(st) { const t = aimT(); return t ? terrState(st, t).miss : []; }
+
+/* --- вкладка в углу карты --- */
+function renderAimBtn() {
+  const wrap = $('#mapwrap'); if (!wrap || !App.st) return; let b = $('#regbtn');
+  if (!b) { b = document.createElement('button'); b.id = 'regbtn'; b.type = 'button'; wrap.appendChild(b); b.onpointerdown = ev => ev.stopPropagation(); b.onclick = () => { Sfx.play('tap'); territoriesModal(aimT()); }; }
+  b.style.display = Tut.on ? 'none' : ''; // урок ведёт за руку сам
+  const t = aimT(), s = t && terrState(seenSt(), t);
+  b.setAttribute('aria-label', t ? `Регионы и карты. Ваша цель: ${TERRS[t].name}, ${s.mine} из ${s.live.length}` : 'Регионы и карты');
+  setHtml(b, t ? `<span class="ra"><i style="background:${TERRS[t].fill}"></i><b>${s.live.length ? s.mine + '/' + s.live.length : '—'}</b></span><span>${TNAME[t].split(',')[0]}</span>` : `<span class="ra">${Icons.ui('card', 20)}</span><span>Регионы</span>`);
+  b.classList.toggle('done', !!s && s.ctrl === App.me);
+}
+
+/* --- список регионов --- */
+function terrSay(st, s, me) {
+  const own = q => { const o = st.prov[q].owner; return o === null ? 'свободна' : CLANS[st.players[o].clan].name; }, cn = p => (p === me ? 'у вас' : 'у клана ' + CLANS[st.players[p].clan].name), nm = s.card && CARDS[s.card].name;
+  return s.used ? `Карта «${nm}» уже сыграна.` : s.holder !== null ? `Карта «${nm}» ${cn(s.holder)}.`
+    : !s.live.length ? 'Весь регион выжжен.' : s.ctrl === me && me >= 0 ? 'Весь регион ваш: карту получите в конце раунда.' : s.ctrl !== null ? `Весь регион ${cn(s.ctrl)}.`
+    : s.mine ? `Вам не хватает: ${s.miss.map(q => `${esc(P[q].name)} (${own(q)})`).join(', ')}.` : 'Ваших провинций здесь пока нет.';
+}
+function territoriesModal(focusT) {
+  const st = seenSt(), me = App.spectator ? -1 : App.me, aim = aimT();
+  const rk = s => (s.t === aim ? -1 : s.mine && s.miss.length ? 0 : s.mine ? 1 : s.live.length ? 2 : 3); // сначала цель, потом те, которые вы уже собираете
+  const list = E.TERR_ORDER.map(t => terrState(st, t)).sort((a, b) => rk(a) - rk(b) || a.miss.length - b.miss.length || b.mine - a.mine);
+  const honor = s => s.live.reduce((n, q) => n + E.provHonor(st, q), 0);
+  const rows = list.map(s => {
+    const sh = TERRS[s.t].shadow, ids = s.card ? [s.card] : s.may;
+    return `<section class="trow ${s.t === focusT ? 'hl' : ''} ${s.mine ? 'my' : ''} ${s.t === aim ? 'aim' : ''}" data-t="${s.t}" style="--band:${TERRS[s.t].fill}">
+      <div class="th"><b>${TERRS[s.t].name}</b>${s.ctrl !== null ? Art.crest(st.players[s.ctrl].clan, 24) : ''}<span class="tn">${me >= 0 ? `${s.mine} из ${s.live.length}` : ''}</span></div>
+      <div class="tp">${s.qs.map(q => { const o = st.prov[q].owner; return `<span class="pq ${o === me ? 'me' : ''} ${E.spk(st, q) === 'scorched' ? 'x' : ''}">${o !== null ? Art.crest(st.players[o].clan, 18) : '<i></i>'}${esc(P[q].name)}${E.spk(st, q) === 'scorched' ? ' выжжена' : `<b>${E.provHonor(st, q)}${Icons.ui('star', 11)}</b>`}</span>`; }).join('')}</div>
+      <p>${terrSay(st, s, me)}</p>
+      <div class="tl">${ids.map(k => `<button type="button" class="tcard ${s.used ? 'spent' : ''}" data-tc="${s.t}:${k}">${Art.pic(k)}<span><b>${esc(CARDS[k].name)}</b><span>${CARDS[k].text}</span><i>${CARD_TIP[k]}</i></span></button>`).join('<div class="or">или</div>')}</div>
+      ${s.live.length ? `<p class="tw"><b>За весь регион:</b> ${s.used || s.holder !== null ? '' : 'карта, '}провинции дают ${honor(s)}${Icons.ui('star', 12)}${sh ? '' : ` и ещё 5${Icons.ui('star', 12)} в конце игры`}</p>` : ''}
+      <div class="ta"><button type="button" data-show="${s.t}">На карте</button>${me >= 0 && s.live.length ? `<button type="button" class="${s.t === aim ? 'on' : ''}" data-aim="${s.t}">${s.t === aim ? Icons.ui('check', 15) + 'Ваша цель' : 'Сделать целью'}</button>` : ''}</div></section>`;
+  }).join('');
+  const tabs = E.TERR_ORDER.map(t => { const s = list.find(x => x.t === t); return `<button type="button" data-jump="${t}" class="${s.t === aim ? 'aim' : ''} ${s.ctrl === me && me >= 0 ? 'mine' : ''}"><i style="background:${TERRS[t].fill}"></i>${TNAME[t]}${me >= 0 && s.live.length ? `<b>${s.mine}/${s.live.length}</b>` : ''}</button>`; }).join('');
+  modal(`<h2>Регионы и их карты</h2><p class="lead">Займёте весь регион к концу раунда, и его карта ваша. Какая из двух там лежит, заранее не знает никто. Понравилось? Отметьте регион целью, и он загорится на карте.</p>
+    <div class="tnav">${tabs}</div><div class="tlist reg">${rows}</div>`, { wide: true });
+  const box = $('#modalbox'), sc = $('.m-body', box), nav = $('.tnav', box), row = t => $(`.trow[data-t="${t}"]`, box);
+  const jump = (t, smooth) => { const r = row(t); if (r) sc.scrollTo({ top: sc.scrollTop + r.getBoundingClientRect().top - sc.getBoundingClientRect().top - nav.offsetHeight - 6, behavior: smooth && !Cam.calm() ? 'smooth' : 'auto' }); };
+  // вкладка сверху следует за списком; нажатую держим, пока список едет
+  let cur = null; const lock = { t: null, until: 0 };
+  const mark = () => {
+    const y = sc.getBoundingClientRect().top + nav.offsetHeight + 40, end = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4, rs = [...box.querySelectorAll('.trow')];
+    const up = rs.map(e => [e, e.getBoundingClientRect().top]).filter(x => x[1] <= y), top = Math.max(...up.map(x => x[1])); // в две колонки ведёт левая
+    const r = end && sc.scrollTop > 0 && innerWidth < 860 ? rs[rs.length - 1] : (up.find(x => x[1] === top) || rs)[0], t = Date.now() < lock.until ? lock.t : r && r.dataset.t; if (!t || cur === t) return; cur = t;
+    nav.querySelectorAll('button').forEach(b => { const on = b.dataset.jump === t; b.classList.toggle('cur', on); if (on) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: Cam.calm() ? 'auto' : 'smooth' }); });
+  };
+  sc.onscroll = mark;
+  box.onclick = ev => {
+    const el = ev.target.closest('[data-tc],[data-jump],[data-show],[data-aim],[data-close]'); if (!el) return; const d = el.dataset;
+    if (d.tc) { const [t, k] = d.tc.split(':'); terrCards(t, k, () => territoriesModal(t)); }
+    else if (d.jump) { Object.assign(lock, { t: d.jump, until: Date.now() + 1200 }); jump(d.jump, true); mark(); }
+    else if (d.show) { closeModal(); showTerr(d.show); }
+    else if (d.aim) { const on = aimT() !== d.aim, nm = TERRS[d.aim].name; setAim(on ? d.aim : null); closeModal(); if (on) { showTerr(d.aim); toast(`Цель: ${nm}. Золотом обведено то, чего не хватает.`, 3200); } else toast('Цель снята'); }
+    else closeModal();
+  };
+  if (focusT) { Object.assign(lock, { t: focusT, until: Date.now() + 300 }); jump(focusT); } mark();
+}
+// показать регион на карте и вернуться к своему масштабу
+function showTerr(t) {
+  const st = App.st, pts = E.TERR_PROVS[t].filter(q => E.spk(st, q) !== 'scorched').map(C); if (!pts.length || App.ui.review) return;
+  if (App.ui.sel) { clearSel(); renderPanel(); }
+  focusOn(pts, 0.6); pulseAt(pts); homeIn(3200);
+}
+Bus.on('state', renderAimBtn);
 
 /* ---------------- Модальные окна ----------------
    Одно окно на всю игру. На телефоне — лист снизу: закрывается крестиком, касанием мимо, смахиванием вниз; на компьютере — окно по центру и Esc.
@@ -7204,9 +7331,10 @@ function provInfo(q) {
     ${sp ? `<div class="lg-row"><span class="lg-ic" style="background:${SP_COL[sp.k]}">${Icons.inline(sp.k, 22, SP_COL[sp.k])}</span><div><b>${SP_TEXT[sp.k][0]}${sp.v ? ' ' + (sp.set ? '=' : '+') + sp.v : ''}</b><span>${SP_TEXT[sp.k][1]}</span></div></div>` : ''}
     ${whyHtml(q)}
     <h3>${TERRS[p.terr].name}</h3><div class="tp">${s.qs.map(provChip).join('')}</div>
+    ${s.live.length ? `<p class="rwd">${s.used ? 'Карта региона уже сыграна:' : s.card ? 'Карта региона:' : 'За весь регион дадут карту:'} ${(s.card ? [s.card] : s.may).map(k => `<button type="button" class="link" data-tc="${k}">${esc(CARDS[k].name)}</button>`).join(' или ')}</p>` : ''}
     <h3>Соседи</h3><div class="tp">${p.adj.map(provChip).join('')}</div>
     <div class="row"><button data-terr="${p.terr}">Все регионы и карты</button></div>`);
-  $('#modalbox').onclick = (ev) => { const t = ev.target.closest('[data-terr]'), n = ev.target.closest('[data-q]'); if (t) territoriesModal(t.dataset.terr); else if (n) provInfo(+n.dataset.q); else if (ev.target.closest('[data-close]')) closeModal(); };
+  $('#modalbox').onclick = (ev) => { const t = ev.target.closest('[data-terr]'), n = ev.target.closest('[data-q]'), k = ev.target.closest('[data-tc]'); if (k) terrCards(p.terr, k.dataset.tc, () => provInfo(q)); else if (t) territoriesModal(t.dataset.terr); else if (n) provInfo(+n.dataset.q); else if (ev.target.closest('[data-close]')) closeModal(); };
 }
 function tokenInfo(id) {
   const st = App.st, t = st.tokens[id], e = E.entryOf(st, id), vis = visibleToMe(st, id);
@@ -7455,7 +7583,7 @@ function rvDrop() { const rv = App.ui.review; if (!rv) return; rvHush(); App.ui.
 function endReview() {
   const rv = App.ui.review; if (!rv) return; rvDrop(); fxFlush(); saveRes();
   if (rv.next) { startReview(rv.next); renderHeader(); renderPlayers(); renderTicker(); drawMap(); renderPanel(); return; }
-  renderPanel(); afterUpdate(); animateView(fitView()); // сначала панель: от её высоты зависит, как лечь карте
+  renderPanel(); afterUpdate(); if (!App.guest) goHome(520); // сначала панель: от её высоты зависит, как лечь карте
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-rv]'), rv = App.ui.review; if (!b || !rv) return; const k = b.dataset.rv;
@@ -8740,6 +8868,7 @@ const GUIDE = [
   { id: 'setup', when: st => gMine(st, 'setup'), at: st => ({ q: CLANS[st.players[App.me].clan].capital }), t: 'Занимаем земли', say: 'По очереди все берут свободные провинции. Берите соседей своей столицы **того же цвета**: целый регион даст карту и +5 чести. Нажмите провинцию на карте.' },
   { id: 'setup2', when: st => gMine(st, 'setup') && E.provincesOf(st, App.me).length > 1, t: 'Что выбирать дальше', say: 'Чем больше число со звездой, тем больше чести. Провинции рядом друг с другом легче защищать.' },
   { id: 'foes', when: st => gMine(st, 'setup') && E.provincesOf(st, App.me).length > 2, at: () => $('#players .pchip:not(.me)'), t: 'У соперников тоже есть сила', say: 'Нажмите на клан соперника вверху, и вы узнаете, чем он опасен, какие у него карты и что он уже потратил.' },
+  { id: 'regs', when: st => gMine(st, 'setup') && E.provincesOf(st, App.me).length > 3, at: () => $('#regbtn'), t: 'Что дают регионы', say: 'Здесь карты всех регионов с пояснениями. Прочитайте и отметьте тот, который хотите собрать: на карте загорится, чего не хватает.' },
   { id: 'place', when: st => gMine(st, 'place'), at: () => $('#hand'), t: 'Ваш ход', say: 'В руке 6 жетонов, за раунд вы выложите 5: по одному за ход. Нажмите жетон, и на карте **зелёным** засветятся места, где он сработает.' },
   { id: 'k_army', when: gSel('army'), at: gHand, ic: 'army', t: 'Армия', say: '**Ромбик на границе** — напасть на соседа. **Центр своей** провинции — защитить её. Число — сила.' },
   { id: 'k_navy', when: gSel('navy'), at: gHand, ic: 'navy', t: 'Флот', say: '**Кружок с волнами** — напасть с моря на любую прибрежную провинцию. **Центр своей** прибрежной — защитить её.' },
@@ -8798,7 +8927,7 @@ function guideDraw() {
 function guideClose(seen) {
   const g = Guide.cur; Guide.cur = null; Guide.at = Date.now() + 350; if (g && seen) { Guide.seen[g.id] = 1; LS.set('rk_guide_seen', Guide.seen); }
   const c = $('#coach'); if (c && !Tut.on) c.remove();
-  if (g && App.st && App.mode === 'local' && show.cur === 'game' && !App.ui.review) scheduleBots();
+  if (g && !Tut.on && App.st && show.cur === 'game' && !App.ui.review) { homeIn(250); if (App.mode === 'local') scheduleBots(); }
 }
 function guideClick(ev) {
   const b = ev.target.closest('[data-t]'); if (!b) return;
