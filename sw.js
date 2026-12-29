@@ -10,7 +10,7 @@ self.addEventListener('push', e => {
     const had = await self.registration.getNotifications({ tag: 'rokugan' }).catch(() => []), twin = !!id && had.some(n => n.data && n.data.id === id);
     await self.registration.showNotification(title, { body, icon: 'icon-192.png', tag: /^test/.test(id) ? 'rokugan-test' : 'rokugan', renotify: !twin, silent: twin || undefined, data: { id } });
     try { if (self.navigator.setAppBadge && !/^test/.test(id)) await self.navigator.setAppBadge(1); } catch (x) {}
-    try { await (await caches.open('rk-push')).put('last', new Response(id)); } catch (x) {}
+    try { await (await caches.open('rk-push')).put('last', new Response(JSON.stringify({ id, t: Date.now(), title }))); } catch (x) {}
   })());
 });
 self.addEventListener('notificationclick', e => {

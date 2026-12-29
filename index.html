@@ -312,6 +312,8 @@ details.small summary{min-height:40px;display:flex;align-items:center;cursor:poi
 .h2.ln.one{grid-template-columns:1fr}
 a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 8px;border-radius:10px;font-weight:600;text-decoration:none;background:#b3322a;color:#fbf5e6}
 
+.npush .npok{font-size:inherit;color:#2f6b3a}
+
 #game.on{display:flex;flex-direction:column;padding:0;overflow:hidden}
 /* --- шапка: раунд, фаза, чей ход --- */
 #hdr{display:flex;align-items:center;gap:9px;height:42px;padding:0 0 0 12px;background:var(--night);color:var(--paper);font-size:14px;flex:0 0 auto}
@@ -4095,8 +4097,8 @@ function renderHome() {
       ${btn('local', 'Играть с ботами', 'Выбрать клан, число и силу соперников')}
       <div class="h2">${btn('create', 'Создать комнату', 'для друзей онлайн')}${btn('join', 'Войти по коду', 'из приглашения')}</div>
       <div class="h2 ln tri"><button data-a="rules">Правила</button><button data-a="acct" class="${Acct.me ? 'in' : ''}"><span>${Acct.me ? esc(Acct.me.login) : 'Вход'}</span></button><button data-a="server">Сервер</button></div>
-      ${instBtn()}
-      <p class="hver">Версия: 28 декабря, 22:12</p>
+      ${instBtn() || pushHome()}
+      <p class="hver">Версия: 29 декабря, 01:07</p>
     </nav></div>`;
   H.onclick = (ev) => {
     const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -5302,7 +5304,7 @@ function roomModal(redraw) {
   const guests = Object.keys(Net.tree.pres).filter(c => !L.seats.some(s => s.cid === c) && Net.seen(c).s === 'on' && c !== CID).map(c => cleanName(Net.tree.pres[c].n, 'Гость'));
   const row = (s, i) => {
     const pl = App.st.players[i], w = wait.find(w => w.p === i);
-    const sub = s.cid ? `${dotHtml(s.cid)}${seenText(s.cid)}${s.bot ? ' · играет бот' : w ? ' · ждём ход' + (w.ms > 60000 ? ' ' + agoText(w.ms) : '') : ''}` : 'клан ' + CLANS[pl.clan].gen;
+    const sub = s.cid ? `${dotHtml(s.cid)}${seenText(s.cid)}${s.bot ? ' · играет бот' : w ? ' · ждём ход' + (w.ms > 60000 ? ' ' + agoText(w.ms) : '') : ''}${s.cid !== CID && !over ? ((Net.tree.pres[s.cid] || {}).nt ? ' · уведомления включены' : ' · без уведомлений') : ''}` : 'клан ' + CLANS[pl.clan].gen;
     const b = me < 0 ? (over || (s.cid && !seatMine(s)) ? '' : seatBtn(i, s)) : over || !s.cid ? '' : s.bot ? (s.cid === CID ? `<button data-a="back">Вернуться</button>` : '') : `<button data-a="tobot" data-p="${i}">${s.cid === CID ? 'Отойти' : 'Передать боту'}</button>`;
     return `<div class="nseat">${crestHtml(pl.clan)}<div class="nm"><b>${esc(s.cid ? s.name : pl.name)}</b>${s.cid === CID ? ' <span class="pill">вы</span>' : ''}<div class="small">${sub}</div></div>${b}</div>`;
   };
@@ -5741,8 +5743,8 @@ Bus.on('screen', () => askPanel());
    Браузер каждого, кто включил уведомления, подписан на свой секретный канал (topic) в бесплатной службе ntfy.sh; доставку на закрытый телефон делают Apple и Google.
    Канал лежит в отметке присутствия (pres.nt), у вошедших под логином он один на все устройства. Пишет в него страница того, чей ход только что подтвердился,
    и только тем, кто сейчас не смотрит на экран. На iPhone это работает лишь у игры с иконки на экране «Домой»: таково правило Apple. Показывает уведомление sw.js. */
-const PUSH = Object.assign({ url: 'https://ntfy.sh', key: 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc', back: 120000, fresh: 20 * 36e5, test: 60000 }, window.RK_PUSH || {});
-const Push = { d: LS.get('rk_push', null), busy: false, msg: '', sent: new Set(), gap: 0, test: 0 };
+const PUSH = Object.assign({ url: 'https://ntfy.sh', key: 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc', back: 120000, retry: 4000, fresh: 20 * 36e5, test: 60000 }, window.RK_PUSH || {});
+const Push = { d: LS.get('rk_push', null), busy: false, msg: '', sent: new Set(), wait: new Map(), gap: 0, test: 0, last: null };
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isInstalled = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 const pushTopic = () => (Acct.me && LS.get('rk_pusht', '')) || (Push.d && Push.d.topic) || '';
@@ -5762,7 +5764,7 @@ async function pushRegister(topic) {
   let sub = await reg.pushManager.getSubscription();
   if (sub && Push.d && Push.d.key !== PUSH.key) { await sub.unsubscribe(); sub = null; }
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushBytes(PUSH.key) });
-  const j = JSON.parse(JSON.stringify(sub)), r = await fetch(PUSH.url + '/v1/webpush', { method: 'POST', body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [topic] }) });
+  const j = JSON.parse(JSON.stringify(sub)); let r; try { r = await fetch(PUSH.url + '/v1/webpush', { method: 'POST', body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [topic] }) }); } catch (e) { throw Object.assign(new Error('net'), { code: 'net' }); }
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: 'relay' });
   Push.d = { topic, at: Date.now(), key: PUSH.key, ep: j.endpoint, auth: j.keys.auth }; LS.set('rk_push', Push.d);
 }
@@ -5774,7 +5776,7 @@ async function pushOn() {
     await pushRegister(topic); if (Acct.me) { LS.set('rk_pusht', topic); Acct.put('/push', topic); }
     if (Net.timer) Net.beat(); netToast('Уведомления включены');
   } catch (e) {
-    console.info('уведомления', e); Push.msg = e.code === 'sw' ? 'На сайте не хватает файла sw.js: загрузите его рядом с index.html.' : e.code === 'relay' ? 'Служба уведомлений сейчас не отвечает. Попробуйте позже.' : navigator.onLine === false ? 'Нет интернета.' : 'Не получилось включить. Закройте игру, откройте снова и попробуйте ещё раз.';
+    console.info('уведомления', e); Push.msg = e.code === 'sw' ? 'На сайте не хватает файла sw.js: загрузите его рядом с index.html.' : e.code === 'relay' ? 'Служба уведомлений сейчас не отвечает. Попробуйте позже.' : navigator.onLine === false ? 'Нет интернета.' : e.code === 'net' ? 'Нет связи со службой ntfy.sh. Если включён VPN или блокировщик рекламы, выключите его и попробуйте ещё раз.' : `Не получилось включить. Закройте игру, откройте снова и попробуйте ещё раз. Код: ${esc(e.name || '')} ${esc(e.message || '').slice(0, 80)}`;
   } finally { Push.busy = false; pushPaint(); }
 }
 function pushOff(quiet) {
@@ -5794,19 +5796,33 @@ function pushAcct(d) { if (d.push && /^rkg\w{10,50}$/.test(d.push)) { if (LS.get
 const pushSend = (topic, title, message, id, more) => fetch(PUSH.url + '/', { method: 'POST', body: JSON.stringify(Object.assign({ topic, title, message, tags: [id], priority: 4, firebase: 'no' }, more)), keepalive: true });
 // смотрит ли человек на экран прямо сейчас: отметка «здесь» и она свежая
 const looking = cid => { const p = own(Net.tree.pres, cid) ? Net.tree.pres[cid] : null; return !!p && Net.seen(cid).s === 'on' && Net.now() - p.t < NT.beat * 1.4; };
-function pushTo(cid, title, body, id) {
-  const p = own(Net.tree.pres, cid) ? Net.tree.pres[cid] : null, t = p && p.nt, k = cid + id;
-  if (cid === CID || typeof t !== 'string' || !/^rkg\w{10,50}$/.test(t) || t === pushTopic() || Push.sent.has(k) || looking(cid)) return false;
-  Push.sent.add(k); pushSend(t, title, body, id).catch(() => Push.sent.delete(k)); return true;
+// не ушло (нет сети, служба занята) — повторяем, пока страница открыта
+function pushGo(t, title, body, id, k, n) {
+  const again = () => { if ((n || 0) < 4) setTimeout(() => pushGo(t, title, body, id, k, (n || 0) + 1), PUSH.retry * ((n || 0) + 1)); else Push.sent.delete(k); };
+  pushSend(t, title, body, id).then(r => { if (!r.ok && (r.status === 429 || r.status >= 500)) again(); }, again);
 }
+// hold — человек ещё «здесь»: запомнить и позвать, если он так и не сходил, а отметка погасла. Телефон, который убрали в карман, не всегда успевает сказать, что его свернули
+function pushTo(cid, title, body, id, hold) {
+  const p = own(Net.tree.pres, cid) ? Net.tree.pres[cid] : null, t = p && p.nt, k = cid + id;
+  if (cid === CID || typeof t !== 'string' || !/^rkg\w{10,50}$/.test(t) || t === pushTopic() || Push.sent.has(k)) return false;
+  if (looking(cid)) { if (hold && App.base) Push.wait.set(cid, { title, body, id, key: Room.key, step: App.base.step }); return false; }
+  Push.wait.delete(cid); Push.sent.add(k); pushGo(t, title, body, id, k); return true;
+}
+function pushWaiting() { for (const [cid, w] of Push.wait) if (w.key !== Room.key || !App.base || App.base.step !== w.step) Push.wait.delete(cid); else if (!looking(cid)) { Push.wait.delete(cid); pushTo(cid, w.title, w.body, w.id); } }
 const others = L => L.seats.filter(s => s.cid && s.cid !== CID).map(s => s.cid);
 const turnId = (L, st) => 't' + L.no + '-' + st.step;
 function pushTurn(L) { // мой ход (или ход бота, которого веду я) записан: зовём следующего
   const st = App.base, last = Room.done[Room.done.length - 1]; if (!st || !last) return;
   const by = last.bot || !L.seats[last.p] || !L.seats[last.p].cid ? 'Боты сходили.' : L.seats[last.p].name + ': ход сделан.', res = st.res && st.res.round === st.round - 1 && !Push.sent.has('r' + Room.key + st.round);
-  if (st.phase === 'over') { const W = (st.final && st.final.winners || []).map(p => st.players[p].name).join(', '); for (const c of others(L)) pushTo(c, 'Партия окончена', (W ? 'Победа: ' + W + '. ' : '') + 'Откройте игру, чтобы посмотреть итоги.', 'o' + L.no); return; }
+  if (st.phase === 'over') { const W = (st.final && st.final.winners || []).map(p => st.players[p].name).join(', '); for (const c of others(L)) pushTo(c, 'Партия окончена', (W ? 'Победа: ' + W + '. ' : '') + 'Откройте игру, чтобы посмотреть итоги.', 'o' + L.no, true); return; }
   const pd = E.pending(st); if (pd.kind === 'objective') return; if (res) Push.sent.add('r' + Room.key + st.round);
-  for (const p of pd.players) { const s = L.seats[p]; if (s && s.cid && !s.bot) pushTo(s.cid, 'Ваш ход', (res ? `Раунд ${st.res.round} окончен, начался ${st.round}-й.` : by + ` Раунд ${Math.max(1, st.round)} из 5.`), turnId(L, st)); }
+  for (const p of pd.players) { const s = L.seats[p]; if (s && s.cid && !s.bot) pushTo(s.cid, 'Ваш ход', (res ? `Раунд ${st.res.round} окончен, начался ${st.round}-й.` : by + ` Раунд ${Math.max(1, st.round)} из 5.`), turnId(L, st), true); }
+}
+// сходил и сразу ушёл, а дальше очередь ботов: их водит открытая страница, поэтому зовём остальных
+function pushLeft() {
+  const L = Room.L, st = App.base; if (App.mode !== 'online' || !L || !L.started || !st || st.phase === 'over' || !Room.entered || App.spectator) return;
+  const pd = E.pending(st), last = Room.done[Room.done.length - 1]; if (!last || last.cid !== CID || pd.kind === 'objective' || !pd.players.length || pd.players.some(p => L.seats[p] && L.seats[p].cid && !L.seats[p].bot)) return;
+  for (const c of others(L)) pushTo(c, 'Ход сделан', L.seats[App.me].name + ': ход сделан. Откройте игру, чтобы сходили боты.', turnId(L, st));
 }
 function pushStart(L) { for (const c of others(L)) pushTo(c, 'Партия началась', 'Все за столом. Выберите тайную цель.', 's' + L.no); }
 function pushNudge() { const st = App.st, L = Room.L; for (const w of waitedFor()) if (w.cid !== CID) pushTo(w.cid, 'Вас ждут', 'Сейчас ваш ход, остальные ждут за столом.', 'n' + L.no + '-' + st.step + '-' + Math.floor(Date.now() / 120000)); }
@@ -5828,7 +5844,7 @@ Bus.on('state', () => {
 function pushCard() {
   const k = pushState(), wrap = (t, b) => `<div class="npush" data-pk="${k}">${Icons.ui('bell', 22)}<div><b>Уведомления${k === 'on' ? ' включены' : ''}</b><p class="small">${t}</p>${Push.msg ? `<p class="acerr" role="alert">${Push.msg}</p>` : ''}${b ? `<div class="nprow">${b}</div>` : ''}</div></div>`;
   const what = 'Телефон или компьютер скажет, когда ход сделан и ваша очередь, даже если игра закрыта.', btn = (a, t, c) => `<button type="button" data-push="${a}" class="${c || ''}" ${Push.busy ? 'disabled' : ''}>${t}</button>`;
-  if (k === 'on') return wrap(Push.test ? 'Проверка отправлена. Сверните игру: сообщение придёт за 10–20 секунд.' : Push.ok ? 'Проверочное сообщение дошло. Всё работает.' : 'Когда игра закрыта, вам придёт сообщение, что ход за вами.', btn('test', 'Проверить') + btn('off', 'Выключить', 'ghost'));
+  if (k === 'on') return wrap(Push.test ? 'Проверка отправлена. Сверните игру: сообщение придёт за 10–30 секунд.' : Push.ok ? '<b class="npok">Телефон получил проверочное сообщение.</b> Если вы его не увидели, его спрятал режим «Сон» или «Не беспокоить»: выключите его или разрешите в нём «Рокуган».' : 'Когда игра закрыта, вам придёт сообщение, что ход за вами. Пока смотрите на экран, сообщений нет.' + (Push.last ? ` Последнее пришло ${pushWhen(Push.last.t)}: «${esc(Push.last.title)}».` : ''), btn('test', 'Проверить') + btn('off', 'Выключить', 'ghost'));
   if (k === 'off') return wrap(what + ' Текст идёт через бесплатную службу ntfy.sh: в нём только имя игрока и «ваш ход».', btn('on', Push.busy ? 'Включаю…' : 'Включить', 'primary'));
   if (k === 'home') return wrap(what + ' На iPhone для этого нужна иконка игры на экране «Домой».', btn('how', 'Как включить'));
   if (k === 'old') return wrap('Удалите иконку игры с экрана «Домой» и добавьте её заново из Safari: старая не умеет присылать уведомления. Нужна iOS 16.4 или новее.', btn('how', 'Как добавить'));
@@ -5836,7 +5852,11 @@ function pushCard() {
   if (k === 'denied') return wrap('Вы их запретили. Разрешить снова можно в настройках ' + (isIOS() ? 'iPhone: «Уведомления», затем «Рокуган».' : 'браузера: значок слева от адреса сайта, «Уведомления».'), '');
   return '';
 }
-function pushPaint() { document.querySelectorAll('.npush').forEach(e => { e.outerHTML = pushCard(); }); }
+function pushPaint() { document.querySelectorAll('.npush').forEach(e => { e.outerHTML = pushCard(); }); document.querySelectorAll('[data-push="open"] span').forEach(e => { e.textContent = pushLabel(); }); }
+const pushWhen = t => { const d = new Date(t), h = d.toTimeString().slice(0, 5); return d.toDateString() === new Date().toDateString() ? 'сегодня в ' + h : d.toLocaleDateString('ru', { day: 'numeric', month: 'long' }) + ' в ' + h; };
+// кнопка на главном экране: включить или проверить, не заходя в комнату
+const pushLabel = () => ({ on: 'Уведомления включены', off: 'Включить уведомления', denied: 'Уведомления запрещены' }[pushState()] || 'Уведомления');
+const pushHome = () => (['no', 'home', 'droid'].includes(pushState()) ? '' : `<div class="h2 ln one"><button data-push="open"><span>${pushLabel()}</span></button></div>`);
 function pushHow() {
   modal(`<h2>Уведомления на iPhone</h2><ol class="achow">
     <li>Откройте игру в <b>Safari</b>, не внутри Telegram или другого приложения.</li>
@@ -5849,21 +5869,23 @@ function pushHow() {
 }
 async function pushTest() {
   const id = 'test' + Date.now(); Push.ok = false; Push.msg = ''; Push.test = Date.now(); Push.testId = id; pushPaint();
-  try { const r = await pushSend(pushTopic(), 'Битва за Рокуган', 'Уведомления работают. Здесь появится «Ваш ход».', id, { delay: '10s' }); if (!r.ok) throw new Error('HTTP ' + r.status); } catch (e) { Push.test = 0; Push.msg = 'Служба уведомлений сейчас не отвечает. Попробуйте позже.'; pushPaint(); return; }
+  try { const r = await pushSend(pushTopic(), 'Битва за Рокуган', 'Уведомления работают. Здесь появится «Ваш ход».', id, { delay: '12s' }); if (!r.ok) throw new Error('HTTP ' + r.status); } catch (e) { Push.test = 0; Push.msg = 'Служба уведомлений сейчас не отвечает. Попробуйте позже.'; pushPaint(); return; }
 }
 // дошло ли проверочное: sw.js оставляет отметку, потому что страница в это время спит
 async function pushCheck() {
-  if (!Push.test) return; let got = ''; try { const c = await caches.open('rk-push'), r = await c.match('last'); got = r ? await r.text() : ''; } catch (e) {}
-  if (got === Push.testId) { Push.test = 0; Push.ok = true; pushPaint(); } else if (Date.now() - Push.test > PUSH.test && !document.hidden) { Push.test = 0; Push.msg = 'Проверочное сообщение не дошло. Проверьте, не включён ли режим «Не беспокоить», и попробуйте ещё раз.'; pushPaint(); }
+  if (!Push.test) return; let got = ''; try { const c = await caches.open('rk-push'), r = await c.match('last'); got = r ? await r.text() : ''; } catch (e) {} got = (/^{/.test(got) ? JSON.parse(got).id : got);
+  if (got === Push.testId) { Push.test = 0; Push.ok = true; pushPaint(); } else if (Date.now() - Push.test > PUSH.test && !document.hidden) { Push.test = 0; Push.msg = 'Проверочное сообщение не дошло до телефона. Нажмите «Выключить», потом «Включить» и проверьте ещё раз.'; pushPaint(); }
 }
-setInterval(() => { pushCheck(); if (App.mode === 'online') pushBack(); }, 1500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { pushCheck(); try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {} pushClear(); } });
+async function pushLast() { try { const r = await (await caches.open('rk-push')).match('last'), x = r && JSON.parse(await r.text()); if (x && x.t && (!Push.last || Push.last.t !== x.t)) { Push.last = x; pushPaint(); } } catch (e) {} }
+setInterval(() => { pushCheck(); if (App.mode === 'online') { pushBack(); pushWaiting(); } }, 1500);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pushLeft(); else { pushCheck(); pushLast(); try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {} pushClear(); } });
 function pushClear() { if (Push.d && navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications && r.getNotifications()).then(L => (L || []).forEach(n => { if (!/^test/.test((n.data || {}).id || '')) n.close(); })).catch(() => {}); }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-push]'); if (!b) return; ev.stopPropagation(); const k = b.dataset.push;
+  if (k === 'open') { modal(`<h2>Уведомления</h2>${pushCard()}<button data-close style="width:100%">Закрыть</button>`); $('#modalbox').onclick = e => { if (e.target.closest('[data-close]')) closeModal(); }; }
   if (k === 'on') pushOn(); else if (k === 'off') pushOff(); else if (k === 'how') pushHow(); else if (k === 'test') pushTest();
 }, true);
-setTimeout(pushFresh, 3000);
+setTimeout(pushFresh, 3000); setTimeout(pushLast, 500);
 
 /* ---------------- Игровой экран ---------------- */
 function enterGame() {
