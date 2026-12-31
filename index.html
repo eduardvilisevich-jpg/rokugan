@@ -83,7 +83,7 @@ svg text{pointer-events:none}
   .modal .box.wide{max-width:920px}
   .m-grip{display:none} .m-body{padding:0 26px 24px}
 }
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.spinner{animation-duration:2s!important}}
+html.calm *{animation-duration:.01ms!important;transition-duration:.01ms!important}html.calm .spinner{animation-duration:2s!important}
 
 /* заставка */
 #home{position:relative;padding:0;overflow:hidden;background:#122536}
@@ -117,7 +117,7 @@ svg text{pointer-events:none}
 .hin.fresh header,.hin.fresh .hmenu>*{animation:hrise .5s cubic-bezier(.2,.75,.25,1) both}
 .hin.fresh .hmenu>:nth-child(2){animation-delay:.06s}.hin.fresh .hmenu>:nth-child(3){animation-delay:.12s}.hin.fresh .hmenu>:nth-child(4){animation-delay:.18s}.hin.fresh .hmenu>:nth-child(n+5){animation-delay:.24s}
 @keyframes hrise{from{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion:reduce){.air{display:none}}
+html.calm .air{display:none}
 @media (max-height:700px){.hin{padding-top:calc(20px + var(--safe-t));gap:14px}.hin h1{font-size:46px}.hmenu{gap:8px}.hmenu button{min-height:54px;padding:7px 14px}.htiles button{min-height:84px;padding:10px 5px 8px}}
 @media (min-width:640px) and (min-aspect-ratio:1/1){
   .hin{justify-content:center;gap:34px;padding:40px 0 40px max(6vw,40px)}
@@ -155,6 +155,14 @@ svg text{pointer-events:none}
 
 #lcount [data-tm],[data-mode] [data-tm]{flex:1.7;font:700 15px var(--serif);white-space:nowrap}
 .tmnote{margin:6px 0 0}
+
+.hupd{display:block;margin:10px auto 0;min-height:44px;padding:8px 18px 11px;font-size:15px}
+
+/* крестик выхода: справа вверху на каждой странице, при прокрутке остаётся на месте */
+.pg-x{position:sticky;top:8px;float:right;z-index:9;width:48px;height:48px;min-height:0;margin:-6px -8px 4px 10px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--light);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nroom,.ninv{position:relative}
+.mbox.mexit{margin-bottom:12px}
+.hver .hvb{text-decoration:none!important;color:inherit}
 
 .rules{max-width:640px;margin:0 auto;font-size:15.5px;line-height:1.5}
 .rules p,.rules li,.rules dd{line-height:1.5;margin:.5em 0}
@@ -236,7 +244,7 @@ svg text{pointer-events:none}
 .ngo .small{text-align:center;margin:0;min-height:18px}
 @media (min-width:900px){
   .nroom .menu{margin:0}
-  .nroom{max-width:980px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:36px;padding-top:3vh}
+  .nroom>.pg-x{position:absolute;top:18px;right:22px;margin:0} .nroom{max-width:980px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:36px;padding-top:3vh}
   .nroom>.ncol:first-child{padding-top:4px}
   .ngo{position:static;background:none}
   .ncodebox span{width:56px;height:70px;font-size:40px}
@@ -291,7 +299,7 @@ details.small summary{min-height:40px;display:flex;align-items:center;cursor:poi
 .nagain{width:100%;margin-top:8px;min-height:48px}
 /* зрителю пустая рука и карты ни к чему */
 .nspect #hand,.nspect #cards,.nspect #mine,.nspect #tbar{display:none!important}
-@media (prefers-reduced-motion:reduce){.nbub{animation:none}#ntoast{transition:none}}
+html.calm .nbub{animation:none}html.calm #ntoast{transition:none}
 
 /* вход */
 .acseg{margin-bottom:6px}
@@ -383,13 +391,6 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;mar
   #players.n2 .ps,#players.n3 .ps{justify-self:end}
   #players.n3 .no{display:none} #players.n3 .ph1{font-size:16px} #players.n3 .ps .ui{width:11px;height:11px} #players.n3 .ps span{margin-left:3px}
 }
-#ticker{position:absolute;left:8px;top:8px;right:52px;cursor:pointer;display:flex}
-#ticker .tk{display:flex;align-items:center;gap:7px;max-width:100%;min-height:32px;padding:4px 11px 4px 5px;background:rgba(29,26,23,.86);color:var(--light);font-size:12.5px;line-height:1.25;border-radius:9px;animation:tkin .28s ease-out both}
-#ticker .tk>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#ticker .tk>span:first-child{padding-left:6px}
-#ticker i{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--cc);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;border:1px solid rgba(251,245,230,.55)}
-@keyframes tkin{from{opacity:0;transform:translateY(-7px)}}
-@media (prefers-reduced-motion:reduce){#ticker .tk{animation:none}}
 #zoom{position:absolute;right:6px;bottom:8px;display:flex;flex-direction:column;gap:5px}
 #zoom button{width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,250,240,.88);font-size:17px;line-height:1;border-color:#b9a988}
 #zoom button.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -414,8 +415,38 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;mar
 #ckbar span{flex:1;min-width:0}
 #ckbar button{flex:none;min-height:40px;padding:6px 11px;font-size:14px;font-weight:600;background:var(--gold);border-color:var(--gold);color:var(--ink)}
 #mapwrap:has(#ckbar) #nbar{bottom:calc(66px + var(--lift,0px))}
-@media (prefers-reduced-motion:reduce){#hdr .tn.hot{animation:none}}
+html.calm #hdr .tn.hot{animation:none}
 #ckbar.fix{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:8px;margin:auto;z-index:90}
+
+/* строка событий: светлая бумага, крупные слова, справа — куда ведёт нажатие */
+#ticker{position:absolute;left:7px;top:7px;right:88px;cursor:pointer;display:flex;outline:0;-webkit-tap-highlight-color:transparent}
+#ticker .tk{display:flex;align-items:center;gap:9px;max-width:100%;min-height:48px;box-sizing:border-box;padding:4px 10px 6px 9px;color:#2a170d;background:#f8ecce;border:1px solid transparent;border-radius:8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));animation:tkin .28s ease-out both;transition:transform .12s}
+[data-look="lac"] #ticker .tk{background:none;border-radius:0;border-image:var(--b-paper) 16 fill/14px/0 stretch}
+#ticker:active .tk{transform:scale(.98)}
+#ticker .crest{flex:0 0 36px;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1.6px #b98a34}
+#ticker .tt{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#ticker .tt b{font-size:15.5px;font-weight:700;color:#7a1a13}
+#ticker .tt>span{font-size:15px;font-weight:600;color:#2a170d}
+#ticker .tt small{font-size:13px;line-height:1.25;color:#5c4227}
+#ticker .tt.one b{font-size:14.5px;font-weight:600;color:#2a170d;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#ticker .tg{flex:0 0 26px;width:26px;height:26px;margin-left:auto;display:flex;align-items:center;justify-content:center;color:#a3261b}
+#ticker .tg svg{width:21px;height:21px}
+#ticker:focus-visible .tk{outline:2px solid #a3261b;outline-offset:2px}
+@keyframes tkin{from{opacity:0;transform:translateY(-7px)}}
+html.calm #ticker .tk{animation:none;transition:none}
+/* журнал: строки с местом на карте нажимаются */
+.loglist .ll.go,.slog .ll.go{display:flex;align-items:center;gap:8px;cursor:pointer}
+.loglist .ll.go>span,.slog .ll.go>span{flex:1;min-width:0}
+.loglist .ll.go>.ui,.slog .ll.go>.ui{flex:0 0 auto;color:#a3261b;opacity:.75}
+.slog .ll.go>.ui{color:#e2b75c}
+@media (hover:hover){.loglist .ll.go:hover>.ui,.slog .ll.go:hover>.ui{opacity:1}}
+@media (max-width:359px){
+  #ticker{left:5px;right:87px}
+  #ticker .tk{gap:6px;padding:5px 7px 7px 7px}
+  #ticker .crest{flex-basis:26px;width:26px;height:26px}
+  #ticker .tt b,#ticker .tt>span{font-size:13.5px} #ticker .tt small{font-size:13px}
+  #ticker .tg{flex-basis:18px;width:18px} #ticker .tg svg{width:18px;height:18px}
+}
 
 /* карта: слои двигаются только через transform (см. камеру в 30_game.js) */
 #mapwrap{flex:1 1 auto;position:relative;overflow:hidden;background:var(--seabg);touch-action:none;user-select:none;-webkit-user-select:none;contain:layout paint}
@@ -454,7 +485,7 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;mar
 .rip{animation:mrip 1.25s ease-out 2 both;transform-box:fill-box;transform-origin:center}
 .rip.r2{animation-delay:.18s}
 @keyframes mrip{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.1);opacity:0}}
-@media (prefers-reduced-motion:reduce){#maphl.glow,.rip{animation:none}}
+html.calm #maphl.glow,html.calm .rip{animation:none}
 
 /* Панель хода. На телефоне нижняя часть (карты) спрятана за край экрана и выезжает transform'ом */
 #game.on{overflow:hidden;overflow:clip}
@@ -646,7 +677,6 @@ button.pq{min-height:40px;padding:3px 13px 3px 7px;border-radius:20px;border-lef
 #regbtn .ra{display:flex;align-items:center;gap:5px;height:20px} #regbtn .ra i{width:13px;height:13px;border-radius:3px;box-shadow:0 0 0 1px rgba(29,26,23,.55)} #regbtn .ra b{font:700 16px/1 var(--serif)}
 #regbtn.done{border-bottom-color:var(--ok)}
 #mapwrap.rv-on #regbtn{display:none}
-#ticker{right:82px}
 @media (hover:none) and (pointer:coarse){#mapwrap.aim #regbtn{display:none}}
 /* список регионов с картами */
 .modal:has(.tnav) .m-head{z-index:3}
@@ -705,7 +735,7 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
 #award .bcard.fit1 .txt{font-size:14.6px;line-height:1.33;margin-bottom:8px}#award .bcard.fit1 :is(.when,.note){font-size:12.6px;line-height:1.35}#award .bcard.fit1 h2{font-size:19.5px;margin-bottom:0}#award .bcard.fit1 .type{margin-bottom:5px}
 #award .bcard.fit2 .txt{font-size:14px}#award .bcard.fit2 .c-art{min-height:74px}#award .bcard.fit3 .note{display:none}
 @media (max-height:500px) and (min-aspect-ratio:1/1){#award{gap:6px;--cw:min(74vw,600px)}#award .bcard .txt{font-size:14.5px;margin-bottom:7px}#award .bcard .when{font-size:12.5px;padding-top:6px}#award .bcard h2{font-size:19px}#award .bcard .type{margin-bottom:5px}.aw-t b{font-size:17px}.aw-t i{display:none}.aw-h{min-height:34px}}
-@media (prefers-reduced-motion:reduce){#award.read .aw-idle,#award.read .aw-h{animation:none}}
+html.calm #award.read .aw-idle,html.calm #award.read .aw-h{animation:none}
 
 /* --- разбор раунда --- */
 #prompt.review{padding:0;border:1.5px solid var(--ink);box-shadow:none;background:var(--light);overflow:hidden;margin-bottom:7px}
@@ -851,7 +881,7 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
 .fin-h b{display:block;font-size:14.5px}
 .fin-h div span{font-size:13px;line-height:1.35;color:var(--ink2)}
 .fin-bt{position:sticky;bottom:0;display:flex;gap:8px;justify-content:center;max-width:620px;margin:6px auto 0;padding:10px 16px calc(12px + var(--safe-b));background:linear-gradient(rgba(251,245,230,0),var(--light) 28%)}
-.fin-bt button{flex:1;min-height:46px;padding:0 6px;font-weight:600;white-space:nowrap}
+.fin-bt{flex-wrap:wrap}.fin-bt button{flex:1 1 44%;min-height:46px;padding:0 6px;font-weight:600;white-space:nowrap}
 .fin-lv{position:absolute;left:0;right:0;top:0;height:420px;overflow:hidden;pointer-events:none}
 .fin-lv i{position:absolute;top:-16px;width:11px;height:8px;border-radius:80% 10% 80% 10%;opacity:0;animation:finleaf 4s linear 1 both}
 @keyframes finrise{from{opacity:0;transform:scale(.4) rotate(-24deg)}}
@@ -872,12 +902,14 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
   .fin-hs{grid-template-columns:1fr 1fr}
 }
 @media (max-width:380px){#acts .rv-c button{padding:0 7px;font-size:13px}#acts .rv-c{gap:4px}}
-@media (prefers-reduced-motion:reduce){.rv *,.rv-sb,.rv-sb *{animation:none!important;transition:none!important}.fin *{animation:none!important}.fin-lv{display:none}}
+html.calm .rv *,html.calm .rv-sb,html.calm .rv-sb *{animation:none!important;transition:none!important}html.calm .fin *{animation:none!important}html.calm .fin-lv{display:none}
 
 /* союз 2 на 2 */
 .rv-tb .tt td{background:var(--indigo);color:var(--light);font-weight:700;padding:5px 6px;border-top:0}.rv-tb .tt td b{color:#f0cd6c}.rv-tb .tt .up{color:#a9e0bd}.rv-tb .tt .dn{color:#ffb9ae}
 .fin-tm{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 2px;padding:6px 10px;border-radius:8px;background:var(--indigo);color:var(--light);font-weight:700}.fin-tm b{font:700 21px/1 var(--serif);color:#f0cd6c}
 .rv-s>.rv-cr+.rv-cr{margin-left:-14px}
+
+@media (min-width:560px){.fin-bt{flex-wrap:nowrap}.fin-bt button{flex:1}}
 
 /* раунд по ходам: список и картинка хода */
 .rv-story,.skey{display:flex;align-items:center;gap:10px;width:100%;margin:9px 0;padding:8px 11px;text-align:left;background:var(--indigo);border-color:var(--indigo);color:var(--light);border-radius:9px;min-height:50px}
@@ -915,7 +947,7 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
 .skey{background:var(--light);border:1px solid var(--line);color:var(--ink);box-shadow:none}.skey>span:not(.rv-cr){flex:1;min-width:0}.skey b{display:block;font-size:14.5px}.skey i{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);line-height:1.3}.skey em{display:flex;flex-wrap:wrap;gap:3px 10px;font-style:normal;font-size:13px;font-weight:700;margin-top:3px}.skey em .up{color:#23563a}.skey em .dn{color:#9a2a23}.skey .rv-cr{width:34px;height:34px;flex:0 0 34px}
 .skall{width:100%;min-height:46px;margin-top:4px}
 .now *{transition:none!important;animation:none!important}
-@media (prefers-reduced-motion:reduce){.spic *,.sln p,.srs{animation:none!important;transition:none!important}}
+html.calm .spic *,html.calm .sln p,html.calm .srs{animation:none!important;transition:none!important}
 @media (min-width:860px){.sft{margin:auto -26px -22px;padding:12px 26px 18px}.sml{grid-template-columns:1fr 1fr;gap:6px 12px}}
 
 /* --- эффекты --- */
@@ -963,7 +995,7 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
 #mapwrap.rv-on #zoom [data-z="legend"],#mapwrap.rv-on #zoom [data-z="follow"],#mapwrap.rv-on #zoom [data-z="rot"]{display:none}
 #zoom .fx-snd{display:flex;align-items:center;justify-content:center;color:var(--ink)}
 #zoom .fx-snd.off{color:#8a7d68}
-@media (prefers-reduced-motion:reduce){.fx-card,.fx-card.out,.fx-ban .in{animation-duration:.01s}}
+html.calm .fx-card,html.calm .fx-card.out,html.calm .fx-ban .in{animation-duration:.01s}
 
 /* Обучение: облачко с текстом и кольцо вокруг цели — поверх всего, но нажатиям не мешают */
 #coach{position:fixed;inset:0;z-index:60;pointer-events:none}
@@ -988,7 +1020,7 @@ p.adv{font-size:14.5px;line-height:1.4;padding:9px 12px;border-left:4px solid va
 .firsttime{background:var(--light);color:var(--ink);border:1px solid var(--ink);border-top:4px solid var(--red);border-radius:6px;padding:12px 14px}
 .firsttime p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .firsttime .row button{min-height:42px;padding:9px 12px;font-size:15px;text-align:center;justify-content:center}
-@media (prefers-reduced-motion:reduce){#coach .ring::after{animation:none;opacity:0}#coach .say{transition:none}}
+html.calm #coach .ring::after{animation:none;opacity:0}html.calm #coach .say{transition:none}
 /* подписи с заголовком и значком */
 #coach .say h4{margin:1px 0 3px;font:700 17px/1.2 var(--serif)}
 #coach .tx{display:flex;gap:10px;align-items:flex-start}
@@ -1024,7 +1056,7 @@ p.adv{font-size:14.5px;line-height:1.4;padding:9px 12px;border-left:4px solid va
 #coach .say:has(.vo) .tn,#coach .say:has(.vo) h4{margin-right:40px}
 .votest{margin:0 0 18px}.votest p{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--ink2)}
 .scvo{display:flex!important;align-items:center;gap:12px;margin:0 0 10px}.scvo svg{flex:none;width:28px;height:28px;color:#8d8272}.scvo.on svg{color:var(--red)}.scvo span{flex:1;min-width:0}
-@media (prefers-reduced-motion:reduce){#coach .vo *{animation:none!important}}
+html.calm #coach .vo *{animation:none!important}
 
 /* широкий экран: карта слева, стол справа — всё раскрыто */
 @media (min-width: 640px) and (min-aspect-ratio: 1/1){
@@ -1192,7 +1224,7 @@ html[data-look="lac"]{
 [data-look="lac"] button.primary,[data-look="lac"] a.btn{border-image-source:var(--b-red);color:#fff1cd;background:none;text-shadow:0 1px 1px rgba(0,0,0,.5)}
 [data-look="lac"] button.primary .ui{color:#ffe2a0}
 [data-look="lac"] button:active{filter:brightness(.9)}
-[data-look="lac"] :is(.seg button,.link,.clanpick button,.shead button,.mrow,.ncodebox,.tok,.pchip,.vo,.rv-x,.rv-l button,.pq,.tnav button,.gcard,.smv,.tcard,.tc button,.m-x,.cv-bar>button,.hver button,.nadd){border-image:none}
+[data-look="lac"] :is(.seg button,.link,.clanpick button,.shead button,.mrow,.ncodebox,.tok,.pchip,.vo,.rv-x,.rv-l button,.pq,.tnav button,.gcard,.smv,.tcard,.tc button,.m-x,.pg-x,.cv-bar>button,.hver button,.nadd){border-image:none}
 [data-look="lac"] :is(#grip,#hdr button,#side button,#mine .mt,#zoom button,#regbtn,#nsay,#lookbar button){border-image:none}
 [data-look="lac"] .menu .ghost,[data-look="lac"] .nadd{border-image:var(--p-card) 12 fill/12px/0 stretch}
 /* выбор из ряда: лаковый лоток, выбранное — золотая пластина */
@@ -1235,8 +1267,8 @@ html[data-look="lac"]{
 [data-look="lac"] body:has(#setup.on),[data-look="lac"] body:has(#lobby.on),[data-look="lac"] body:has(#rules.on){background:#170d0b}
 [data-look="lac"] :is(.sin,.nroom,.rules,.ninv){background:none;box-shadow:none;border:1px solid transparent;border-radius:0;padding:20px 20px 22px;border-image:var(--p-sheet) 28 fill/28px/0 stretch}
 [data-look="lac"] .ninv{padding-top:30px;margin-top:3vh}
-[data-look="lac"] .shead{position:static;margin:-4px 0 12px -8px;padding:0 0 10px;background:var(--rule) 8px 100%/calc(100% - 8px) 10px no-repeat}
-[data-look="lac"] .shead button{color:#8a2018}
+[data-look="lac"] .shead{position:static;margin:-2px 0 12px;padding:4px 0 12px;background:var(--rule) 0 100%/100% 10px no-repeat;min-height:46px}
+[data-look="lac"] .pg-x{background:var(--m-black) 50%/100% no-repeat;border-radius:0;color:#f2d07a}[data-look="lac"] .pg-x .ui{width:14px;height:14px}
 [data-look="lac"] #setup>.sfoot{margin-left:-10px;margin-right:-10px;padding-left:12px;padding-right:12px;background:linear-gradient(rgba(23,13,11,0),#170d0b 46%)}
 [data-look="lac"] .sfoot button{min-height:56px;padding:9px 20px 13px;border-image-width:17px}
 [data-look="lac"] .ngo{background:linear-gradient(rgba(244,230,197,0),#f4e6c5 18%)}
@@ -1264,15 +1296,12 @@ html[data-look="lac"]{
 [data-look="lac"] .tmsc{border-radius:0;background:#0d0705}
 /* поле */
 [data-look="lac"] #mapwrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 46px rgba(6,4,3,.6)}
-[data-look="lac"] #ticker .tk{background:none;border:1px solid transparent;border-radius:0;border-image:var(--b-black) 16 fill/12px/0 stretch;color:#f6e6bf;padding:6px 14px 8px 8px}
-[data-look="lac"] #ticker .tk>span:first-child{padding-left:8px}
 [data-look="lac"] #zoom{gap:4px;right:5px}
 [data-look="lac"] #zoom button,[data-look="lac"] #zoom .fx-snd{width:44px;height:44px;border:0;border-radius:50%;background:var(--k-black) 50%/100% no-repeat;color:#f2d07a;box-shadow:none}
 [data-look="lac"] #zoom button.on{background:var(--k-red) 50%/100% no-repeat;color:#ffe9b0}
 [data-look="lac"] #zoom .fx-snd.off{color:#8d7448}
 [data-look="lac"] #regbtn{width:76px;font-size:12.5px;min-height:56px;padding:9px 4px 10px;border:0;border-radius:0;background:var(--scroll) 50%/100% 100% no-repeat;color:#f5dfa8;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 [data-look="lac"] #regbtn .ui{color:#eec468}
-[data-look="lac"] #ticker{right:92px}
 [data-look="lac"] .b-out0{stroke:#d9ab4d;stroke-opacity:.95}[data-look="lac"] .b-out{stroke:#170d08}[data-look="lac"] .b-in0{stroke:#f0d692;stroke-opacity:.55}[data-look="lac"] .b-sea{stroke:#d9ab4d}
 [data-look="lac"] .tlab text{fill:#fbe9bd;stroke:#1c110a;stroke-opacity:.9}
 /* строка хода, рука, карты */
@@ -1555,7 +1584,11 @@ function isCoastal(st, q) { return P[q].coastal || spk(st, q) === 'harbor'; }
 function shrineBlocks(st, q, p) { return spk(st, q) === 'shrine' && !friend(st, ctrl(st, q), p); }
 function controlsOnBoard(st, p) { let n = 0; for (const q of PIDS) if (st.prov[q].owner === p) n += st.prov[q].down + st.prov[q].up; return n; }
 function provincesOf(st, p) { return PIDS.filter(q => st.prov[q].owner === p); }
+/* Событие для строки и журнала. p — кто, at — места на карте, куда можно подвести камеру (только то, что видно всем),
+   x — короткие слова для строки событий; на ход игры эти поля не влияют */
 function ev(st, txt, extra) { st.events.push(Object.assign({ r: st.round, txt }, extra || {})); }
+const atQ = q => ({ t: 'c', q });
+function atTok(st, id) { const e = baseEntry(st, id) || st.board.find(x => x.bl.includes(id)); return e ? [Object.assign({}, e.pos)] : []; }
 function pname(st, p) { return st.players[p].name + ' (' + CLANS[st.players[p].clan].name + ')'; }
 function tokName(t) { const i = TOKEN_INFO[t.kind]; return i.name + (t.str ? ' ' + t.str : ''); }
 function entryOf(st, tokId) { return st.board.find(e => e.tok === tokId || e.bl.includes(tokId)); }
@@ -1743,7 +1776,7 @@ function startRound(st) {
         }
       }
       st.first = np;
-      ev(st, 'Инициатива: «' + (CLANS[card] ? 'Клан ' + CLANS[card].gen : INITIATIVE_NEUTRAL[card].name) + '». Первый игрок — ' + pname(st, np) + '.', { kind: 'init' });
+      ev(st, 'Инициатива: «' + (CLANS[card] ? 'Клан ' + CLANS[card].gen : INITIATIVE_NEUTRAL[card].name) + '». Первый игрок — ' + pname(st, np) + '.', { kind: 'init', p: np });
     }
   }
   st.firstCard = { used: st.n <= 2 };
@@ -1777,7 +1810,7 @@ function skipCardTurns(st) {
 }
 function startPlacement(st) {
   st.phase = 'place'; st.turn = st.first; st.placedThisTurn = false; st.peekPending = false;
-  ev(st, 'Раунд ' + st.round + ': размещение. Начинает ' + pname(st, st.first) + '.', { kind: 'phase' });
+  ev(st, 'Раунд ' + st.round + ': размещение. Начинает ' + pname(st, st.first) + '.', { kind: 'phase', p: st.first });
   if (turnSkipped(st, st.turn)) nextTurn(st);
 }
 function canPlaceAny(st, p) {
@@ -1845,7 +1878,7 @@ function resolve(st) {
     for (const e of st.board.slice()) if (posTouches(e.pos, q)) removeEntry(st, e);
     clearControls(st, q); st.prov[q].sp = { k: 'scorched' };
     rep.raids.push({ q, by, lost });
-    ev(st, 'Погром: ' + P[q].name + ' превращена в выжженную землю.', { kind: 'raid', q });
+    ev(st, 'Погром: ' + P[q].name + ' превращена в выжженную землю.', { kind: 'raid', q, at: [atQ(q)] });
   }
   // 4. дипломатия
   for (const e of st.board.slice()) {
@@ -1856,7 +1889,7 @@ function resolve(st) {
     for (const x of st.board.slice()) if (posTouches(x.pos, q)) removeEntry(st, x);
     st.prov[q].sp = { k: 'peace' };
     rep.peace.push({ q, by: t.owner });
-    ev(st, 'Мир: ' + P[q].name + ' (' + CLANS[clanOf(st, t.owner)].name + ').', { kind: 'peace', q });
+    ev(st, 'Мир: ' + P[q].name + ' (' + CLANS[clanOf(st, t.owner)].name + ').', { kind: 'peace', q, at: [atQ(q)] });
   }
   // 5. бои (одновременно)
   const outcomes = [];
@@ -1910,8 +1943,8 @@ function resolve(st) {
     if (o.kind === 'taken') { clearControls(st, o.q); s.owner = o.winner; s.down = 1; }
     else if (o.kind === 'defended' || o.kind === 'hold') { s.up++; }
     rep.battles.push(o);
-    if (o.kind === 'taken') ev(st, P[o.q].name + ': ' + pname(st, o.winner) + ' захватывает провинцию.', { kind: 'battle', q: o.q });
-    else if (o.kind === 'defended') ev(st, P[o.q].name + ': ' + pname(st, o.owner) + ' отбивает атаку.', { kind: 'battle', q: o.q });
+    if (o.kind === 'taken') ev(st, P[o.q].name + ': ' + pname(st, o.winner) + ' захватывает провинцию.', { kind: 'battle', p: o.winner, q: o.q, at: [atQ(o.q)] });
+    else if (o.kind === 'defended') ev(st, P[o.q].name + ': ' + pname(st, o.owner) + ' отбивает атаку.', { kind: 'battle', p: o.owner, held: true, q: o.q, at: [atQ(o.q)] });
   }
   for (const e of st.board.slice()) removeEntry(st, e);
   // 6. регионы: карта у того, кто держит весь регион; несыгранная карта потерянного региона возвращается на место
@@ -1923,10 +1956,10 @@ function resolve(st) {
     if (o === had) continue;
     if (o !== null) {
       rep.claims.push({ terr: t, p: o, card: card.card });
-      ev(st, pname(st, o) + ' получает карту региона «' + CARDS[card.card].name + '» (' + TERRS[t].name + ').', { kind: 'claim' });
+      ev(st, pname(st, o) + ' получает карту региона «' + CARDS[card.card].name + '» (' + TERRS[t].name + ').', { kind: 'claim', p: o, terr: t, x: CARDS[card.card].name });
     } else {
       rep.returned.push({ terr: t, p: had, card: card.card });
-      ev(st, pname(st, had) + ' больше не держит регион (' + TERRS[t].name + '): несыгранная карта «' + CARDS[card.card].name + '» возвращается на поле.', { kind: 'claim' });
+      ev(st, pname(st, had) + ' больше не держит регион (' + TERRS[t].name + '): несыгранная карта «' + CARDS[card.card].name + '» возвращается на поле.', { kind: 'claim', p: had, terr: t, lost: true, x: CARDS[card.card].name });
     }
   }
   st.res = rep;
@@ -2031,7 +2064,7 @@ function applyInner(st, a) {
     case 'setup': {
       if (st.phase !== 'setup' || st.turn !== p || !PIDS.includes(a.q) || st.prov[a.q].owner !== null) return false;
       st.prov[a.q].owner = p; st.prov[a.q].down = 1; st.setupLeft[p]--;
-      ev(st, pname(st, p) + ' занимает ' + P[a.q].name + '.', { q: a.q });
+      ev(st, pname(st, p) + ' занимает ' + P[a.q].name + '.', { kind: 'setup', p, q: a.q, at: [atQ(a.q)] });
       if (st.setupLeft.every(x => x === 0)) { st.turn = null; startRound(st); return true; }
       for (let k = 1; k <= st.n; k++) { const c = (p + k) % st.n; if (st.setupLeft[c] > 0) { st.turn = c; break; } }
       return true;
@@ -2055,20 +2088,20 @@ function applyInner(st, a) {
       if (a.type === 'scout') {
         if (pl.scouts <= 0 || friend(st, owner, p)) return false;
         pl.scouts--; st.known[p][a.tok] = true;
-        ev(st, pname(st, p) + ' играет разведку на жетон игрока ' + st.players[owner].name + '.', { look: a.tok });
+        ev(st, pname(st, p) + ' играет разведку на жетон игрока ' + st.players[owner].name + '.', { kind: 'scout', p, o: owner, at: atTok(st, a.tok) });
       } else if (a.type === 'shugenja') {
         if (pl.shugenja <= 0 || friend(st, owner, p)) return false;
         pl.shugenja--;
-        ev(st, pname(st, p) + ' призывает сюгэндзя: сброшен жетон «' + tokName(tk(st, a.tok)) + '» игрока ' + st.players[owner].name + '.', { kind: 'reveal' });
+        ev(st, pname(st, p) + ' призывает сюгэндзя: сброшен жетон «' + tokName(tk(st, a.tok)) + '» игрока ' + st.players[owner].name + '.', { kind: 'reveal', p, o: owner, x: tokName(tk(st, a.tok)), at: atTok(st, a.tok) });
         removeEntry(st, e, true);
       } else {
         if (st.first !== p || st.firstCard.used) return false;
-        st.firstCard.used = true; st.known[p][a.tok] = true;
+        st.firstCard.used = true; st.known[p][a.tok] = true; const at = [Object.assign({}, e.pos)];
         st.board.splice(st.board.indexOf(e), 1);
         const t = tk(st, a.tok);
         if (t.kind === 'bluff') { st.players[owner].hand.push(a.tok); t.lock = st.round; }
         else st.players[owner].pool.push(a.tok);
-        ev(st, pname(st, p) + ' использует карту первого игрока: жетон игрока ' + st.players[owner].name + ' возвращён в запас.', { look: a.tok });
+        ev(st, pname(st, p) + ' использует карту первого игрока: жетон игрока ' + st.players[owner].name + ' возвращён в запас.', { kind: 'first', p, o: owner, at });
       }
       return true;
     }
@@ -2081,13 +2114,13 @@ function applyInner(st, a) {
         const e = baseEntry(st, a.onto);
         if (!e || tk(st, e.tok).owner !== p || e.up) return false;
         forget(st, pl.hand); removeFrom(pl.hand, a.tok); e.bl.push(a.tok);
-        ev(st, CLANS[pl.clan].name + ' кладёт благословение +' + t.str + ' на свой жетон (' + describePos(e.pos) + ').', { place: e.pos });
+        ev(st, CLANS[pl.clan].name + ' кладёт благословение +' + t.str + ' на свой жетон (' + describePos(e.pos) + ').', { kind: 'bless', p, x: '+' + t.str, at: [Object.assign({}, e.pos)] });
       } else {
         if (!spotAllowed(st, p, a.pos)) return false;
         forget(st, pl.hand); removeFrom(pl.hand, a.tok);
         st.board.push({ tok: a.tok, pos: normPos(a.pos), bl: [], up: false });
         const where = a.pos.t === 'b' ? 'атака ' + P[a.pos.a].name + ' → ' + P[a.pos.b].name : a.pos.t === 's' ? 'атака с моря → ' + P[a.pos.q].name : (ctrl(st, a.pos.q) === p ? 'в свою провинцию ' : friend(st, ctrl(st, a.pos.q), p) ? 'в провинцию союзника ' : 'в провинцию ') + P[a.pos.q].name;
-        ev(st, CLANS[pl.clan].name + ' выкладывает закрытый жетон: ' + where + '.', { place: a.pos });
+        ev(st, CLANS[pl.clan].name + ' выкладывает закрытый жетон: ' + where + '.', { kind: 'place', p, at: [Object.assign({}, a.pos)] });
       }
       showAlly(st, p, a.tok);
       st.placedThisTurn = true;
@@ -2100,7 +2133,7 @@ function applyInner(st, a) {
         const e = baseEntry(st, a.tok);
         if (!targetable(st, e)) return false;
         st.known[p][a.tok] = true; pl.peeked = true;
-        ev(st, pname(st, p) + ' подсматривает жетон игрока ' + st.players[tk(st, a.tok).owner].name + '.', { look: a.tok });
+        ev(st, pname(st, p) + ' подсматривает жетон игрока ' + st.players[tk(st, a.tok).owner].name + '.', { kind: 'peek', p, o: tk(st, a.tok).owner, at: atTok(st, a.tok) });
       }
       nextTurn(st); return true;
     }
@@ -2111,7 +2144,7 @@ function applyInner(st, a) {
         if (!e1 || !e2 || e1 === e2 || e1.bl.length || e2.bl.length) return false;
         if (tk(st, e1.tok).owner !== p || tk(st, e2.tok).owner !== p) return false;
         const tmp = e1.pos; e1.pos = e2.pos; e2.pos = tmp;
-        ev(st, pname(st, p) + ' меняет местами два своих жетона.');
+        ev(st, pname(st, p) + ' меняет местами два своих жетона.', { kind: 'swap', p, at: [Object.assign({}, e1.pos), Object.assign({}, e2.pos)] });
       }
       resolve(st); return true;
     }
@@ -2215,7 +2248,9 @@ function playCard(st, p, a) {
     if (t.kind === 'blessing') { const e = baseEntry(tmp, a.onto); if (!e || tk(tmp, e.tok).owner !== p || e.up) return false; }
     else if (!spotAllowed(tmp, p, a.pos)) return false;
   }
-  const name = CARDS[c].name;
+  const name = CARDS[c].name, at = [...new Set(['q', 'bonus', 'mine', 'theirs', 'sac'].map(k => a[k]).concat(a.qs || []))].filter(okProv).map(atQ);
+  for (const id of (a.kills || []).concat(a.looks || [], a.kill == null ? [] : [a.kill])) at.push(...atTok(st, id));
+  if (a.pos) at.push(Object.assign({}, a.pos));
   switch (c) {
     case 'harbor': setSpecial(st, a.q, { k: 'harbor' }); break;
     case 'promotion': removeFrom(pl.discard, a.take); pl.hand.push(a.take); putAway(st, p, a.ret, a.dest); break;
@@ -2251,12 +2286,12 @@ function playCard(st, p, a) {
     case 'dark': {
       sacrifice(st, p, a.sac);
       for (const id of a.looks || []) st.known[p][id] = true;
-      if (a.kill != null) { const e = baseEntry(st, a.kill); ev(st, 'Сброшен жетон «' + tokName(tk(st, a.kill)) + '» игрока ' + st.players[tk(st, a.kill).owner].name + '.', { kind: 'reveal' }); removeEntry(st, e, true); }
+      if (a.kill != null) { const e = baseEntry(st, a.kill); ev(st, 'Сброшен жетон «' + tokName(tk(st, a.kill)) + '» игрока ' + st.players[tk(st, a.kill).owner].name + '.', { kind: 'reveal', o: tk(st, a.kill).owner, x: tokName(tk(st, a.kill)), at: atTok(st, a.kill) }); removeEntry(st, e, true); }
       break;
     }
     case 'purge': {
       removeFrom(pl.hand, a.handTok); toDiscard(st, a.handTok, true);
-      for (const id of a.kills || []) { const e = baseEntry(st, id); if (e) { ev(st, 'Сброшен жетон «' + tokName(tk(st, id)) + '» игрока ' + st.players[tk(st, id).owner].name + '.', { kind: 'reveal' }); removeEntry(st, e, true); } }
+      for (const id of a.kills || []) { const e = baseEntry(st, id); if (e) { ev(st, 'Сброшен жетон «' + tokName(tk(st, id)) + '» игрока ' + st.players[tk(st, id).owner].name + '.', { kind: 'reveal', o: tk(st, id).owner, x: tokName(tk(st, id)), at: atTok(st, id) }); removeEntry(st, e, true); } }
       break;
     }
     case 'animate': {
@@ -2270,7 +2305,7 @@ function playCard(st, p, a) {
     case 'fear': sacrifice(st, p, a.sac); for (const q of a.qs || []) st.prov[q].sp = null; break;
   }
   st.terr[CARDS[c].terr].used = true;
-  ev(st, pname(st, p) + ' играет карту «' + name + '».', { kind: 'card', card: c });
+  ev(st, pname(st, p) + ' играет карту «' + name + '».', { kind: 'card', p, card: c, at });
   if (!shadow) { st.passes = 0; st.turn = (st.turn + 1) % st.n; skipCardTurns(st); }
   else if (c === 'purge') { st.placedThisTurn = true; nextTurn(st); }
   return true;
@@ -3464,6 +3499,7 @@ const Icons = (() => {
     menu: `<path d="M3 5.5h18M3 12h18M3 18.5h18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
     left: `<path d="M15.5 4.5L8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
     right: `<path d="M8.5 4.5L16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    spot: `<circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M12 1.6v5M12 17.4v5M1.6 12h5M17.4 12h5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="12" r="2"/>`,
     up: `<path d="M4.5 15.5L12 8l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
     to: `<path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
     phone: `<path d="M7.5 1.5h9A2.5 2.5 0 0 1 19 4v16a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 20V4a2.5 2.5 0 0 1 2.5-2.5zM7 5v13h10V5zm3.5 14.6h3v1.2h-3z" fill-rule="evenodd"/>`,
@@ -4280,6 +4316,29 @@ if (LOOK === 'lac') Art.tint = svg => svg.replace(/#[0-9a-f]{6}\b/gi, h => {
   return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 });
 
+/* ---------------- Анимация: есть или нет ----------------
+   Пока игрок не выбрал сам, слушаемся настройки телефона «Уменьшение движения». Выбор в игре (rk_motion) важнее неё.
+   Правила css из @media (prefers-reduced-motion:reduce) build.py переводит на html.calm — класс ставится здесь. */
+const Motion = {
+  mq: window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false },
+  v: false, calm() { return this.v; }, // спрашивают на каждом кадре, поэтому хранилище читаем только в apply
+  apply() { const v = LS.get('rk_motion', null); this.v = v === null ? this.mq.matches : !v; document.documentElement.classList.toggle('calm', this.v); },
+  set(on) { LS.set('rk_motion', !!on); this.apply(); },
+};
+Motion.apply(); if (Motion.mq.addEventListener) Motion.mq.addEventListener('change', () => Motion.apply());
+// на телефоне движение выключено, а в игре ещё не выбирали: один раз спросить на главном экране
+Bus.on('screen', ({ id }) => {
+  if (id !== 'home') return; setTimeout(() => {
+    const at = $('#home .hmenu'); if (!at || $('#home .firsttime') || !Motion.mq.matches || LS.get('rk_motion', null) !== null) return;
+    const box = document.createElement('div'); box.className = 'firsttime askmotion'; box.innerHTML = '<p><b>Включить анимацию?</b> На телефоне включено «Уменьшение движения», поэтому карточки и бои показываются без движения. В игре можно включить отдельно.</p><div class="row"><button data-motion="0">Оставить так</button><button class="primary" data-motion="1">Включить</button></div>'; at.prepend(box);
+  }, 0);
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-motion]'); if (!b) return;
+  if (b.dataset.motion === 'sw') { Motion.set(Motion.calm()); b.setAttribute('aria-checked', !Motion.calm()); return; }
+  Motion.set(b.dataset.motion === '1'); const x = b.closest('.askmotion'); if (x) x.remove(); toast(Motion.calm() ? 'Оставили без анимации. Включить можно в меню партии' : 'Анимация включена');
+});
+
 /* ---------------- Локальная игра ---------------- */
 const ENG_V = E.VERSION || 0;
 // метка «я сейчас внутри партии/комнаты»: живёт до закрытия вкладки, по ней возвращаемся после перезагрузки страницы
@@ -4427,7 +4486,13 @@ const H_IC = {
 // лепестки на заставке: отдельные маленькие слои, рисунок под ними не перерисовывается
 const homeAir = () => `<div class="air" aria-hidden="true">${[[6, 0, 19, 11], [18, 7, 23, 8], [33, 3, 17, 10], [47, 12, 25, 7], [58, 5, 20, 12], [71, 9, 18, 8], [84, 1, 22, 10], [94, 14, 26, 9]].map(([x, d, t, s]) => `<i style="left:${x}%;width:${s}px;height:${s}px;animation-duration:${t}s;animation-delay:-${d}s"></i>`).join('')}</div>`;
 // шапка внутренних экранов: всегда одна и та же, стрелка назад слева
-const pageHead = (t, attr) => `<header class="shead"><button type="button" ${attr} class="ghost" aria-label="Назад">${Icons.ui('left', 20)}</button><h2>${t}</h2></header>`;
+// выход с любой страницы: крестик справа вверху, остаётся на месте при прокрутке; Escape нажимает его же
+const pageX = (attr, t) => `<button type="button" class="pg-x" ${attr} aria-label="${t || 'Закрыть'}">${Icons.ui('cross', 16)}</button>`;
+const pageHead = (t, attr) => `${pageX(attr)}<header class="shead"><h2>${t}</h2></header>`;
+document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || ev.defaultPrevented || $('#modal').classList.contains('on')) return; const b = $('.screen.on .pg-x'); if (b) { ev.preventDefault(); b.click(); } });
+// выйти из партии на главный экран: своя сохранится, в комнату можно вернуться
+function quitGame() { closeModal(); if (App.mode === 'online') Net.close(); App.mode = null; renderHome(); }
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#modal.on [data-quit]')) quitGame(); });
 function renderHome() {
   const st = savedLocal(), room = LS.get('rk_room', null), s = localCfg(), H = $('#home');
   const lv = [...new Set(Array.from({ length: s.n - 1 }, (_, i) => s.bots[i] || 'medium'))], lvText = lv.length > 1 ? 'разные боты' : { easy: 'лёгкие боты', medium: 'средние боты', hard: 'сложные боты' }[lv[0]];
@@ -4444,7 +4509,7 @@ function renderHome() {
       <div class="htiles">${tile('local', 'Игра с ботами', H_IC.bots)}${tile('create', 'Создать комнату', H_IC.room)}${tile('join', 'Войти по&nbsp;коду', H_IC.code)}</div>
       <div class="h2 ln tri"><button data-adv="tut">${Icons.ui('star', 15)}<span>Обучение</span></button><button data-a="rules">${Icons.ui('book', 15)}<span>Правила</span></button><button data-a="acct" class="${Acct.me ? 'in' : ''}">${H_IC.user}<span>${Acct.me ? esc(Acct.me.login) : 'Вход'}</span></button></div>
       ${instBtn() || pushHome()}
-      <p class="hver">Версия: 31 декабря, 16:48 <button data-a="server">Сервер</button></p>
+      <p class="hver"><button type="button" class="hvb" data-awdemo aria-label="Версия 31 декабря, 23:52. Показать, как прилетает карта">Версия: 31 декабря, 23:52</button> <button data-a="server">Сервер</button></p>
     </nav></div>`;
   H.onclick = (ev) => {
     const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -4789,7 +4854,7 @@ const Net = {
       if (v == null) { if (own(T.log, k)) { delete T.log[k]; ch.log = true; } return; }
       if (typeof v !== 'object') return;
       delete this.echo[k];
-      if (!own(T.log, k)) ch.log = true;
+      if (!own(T.log, k) || (typeof v.t === 'number' && typeof T.log[k].t !== 'number')) ch.log = true; // своя запись сначала лежит без времени: пришло настоящее — пересчитать, по нему идут часы
       T.log[k] = v; if (typeof v.aid === 'string') this.aids.add(v.aid);
     };
     const setPres = (k, v) => {
@@ -5319,14 +5384,14 @@ function renderServer(back) {
 }
 // первый экран для друга, который открыл приглашение и ещё не называл имя
 function renderInvite(room, cb) {
-  $('#setup').innerHTML = `<div class="ninv">
+  $('#setup').innerHTML = `<div class="ninv">${pageX('id="nmx"', 'На главную')}
     <div class="nseal">招</div><h2>Вас зовут за стол</h2><p class="small">«Битва за Рокуган», комната <b>${esc(room)}</b></p>
     <div class="card"><div class="lbl">Как вас зовут?</div><input id="nm" value="${esc(LS.get('rk_name', ''))}" maxlength="16" placeholder="Имя" autocomplete="given-name" enterkeyhint="go"></div>
     <div class="menu"><button class="primary" id="nmok">Сесть за стол</button><button class="ghost" id="nmback">На главную</button></div>
     <ol class="small nsteps"><li>Впишите имя. Регистрация и установка не нужны.</li><li>Выберите клан и нажмите «Готов».</li><li>Когда все соберутся, хозяин комнаты начнёт партию.</li></ol></div>`;
   show('setup'); $('#setup').onclick = null;
   const go = () => { const v = cleanName($('#nm').value, ''); if (!v) { $('#nm').focus(); netToast('Впишите имя, чтобы друзья вас узнали'); return; } LS.set('rk_name', v); cb(v); };
-  $('#nmback').onclick = renderHome; $('#nmok').onclick = go;
+  $('#nmback').onclick = $('#nmx').onclick = renderHome; $('#nmok').onclick = go;
   $('#nm').onkeydown = ev => { if (ev.key === 'Enter') go(); };
 }
 function renderCreate() {
@@ -5439,7 +5504,7 @@ function renderLobby() {
   const go = me < 0 ? '' : isHost
     ? `${free ? `<button data-l="fill">${free === 1 ? 'Добавить бота' : 'Добавить ботов'}</button>` : ''}<button class="primary" id="lstart" ${free ? 'disabled' : ''}>Начать игру</button><p class="small">${free ? 'Дождитесь друзей или посадите ботов на свободные места.' : wait.length ? 'Ещё не готовы: ' + esc(wait.map(s => s.name).join(', ')) : 'Все готовы.'}</p>`
     : `<button class="${L.seats[me].ready ? '' : 'primary'}" data-l="ready">${L.seats[me].ready ? 'Я ещё не готов' : 'Готов'}</button><p class="small">${L.seats[me].ready ? 'Ждём: партию начнёт хозяин комнаты.' : 'Выберите клан и нажмите «Готов».'}</p>`;
-  paintLobby(`<div class="nroom">
+  paintLobby(`<div class="nroom">${pageX('data-l="leave"', 'Выйти из комнаты')}
     <div class="ncol">
       <h2>Комната${L.no ? ' · партия ' + (L.no + 1) : ''}</h2>
       ${codeHtml(Net.room)}
@@ -5464,7 +5529,7 @@ function renderLobby() {
     if (t.id === 'share') shareRoom();
     else if (k === 'code') copyCode();
     else if (t.id === 'copy') copy(inviteLink(Net.db, Net.room));
-    else if (t.id === 'lleave') leaveRoom();
+    else if (t.id === 'lleave' || k === 'leave') { if (me < 0) leaveRoom(); else askBox(`<h2>Выйти из комнаты?</h2><p>${L.seats.some((s, i) => i !== me && s.cid) ? 'Ваше место освободится, друзья это увидят.' : 'Ваше место освободится.'} Вернуться можно по коду <b>${esc(Net.room)}</b>.</p>`, 'Выйти', leaveRoom); }
     else if (t.id === 'lstart') { const go = () => Net.send({ type: 'start', g: L.no, seed: (Math.random() * 4e9) >>> 0 }); if (wait.length) askBox(`<h2>Начать без ожидания?</h2><p>Ещё не нажали «Готов»: ${esc(wait.map(s => s.name).join(', '))}.</p>`, 'Начать игру', go, 'Подождать'); else go(); }
     else if (k === 'ready') Net.send({ type: 'ready', on: !L.seats[me].ready });
     else if (k === 'add') Net.send({ type: 'seats', d: 1 });
@@ -5516,7 +5581,7 @@ function renderGate(kind) {
   if (kind === 'connect' && Net.first) return;
   Room.gate = kind === 'connect' ? '' : kind;
   const L = Room.L; let html = '';
-  const box = (kj, h, body, btns) => `<div class="ninv"><div class="nseal">${kj}</div><h2>${h}</h2>${body}<div class="menu">${btns}<button class="ghost" data-g="home">На главную</button></div></div>`;
+  const box = (kj, h, body, btns) => `<div class="ninv">${pageX('data-g="home"', 'На главную')}<div class="nseal">${kj}</div><h2>${h}</h2>${body}<div class="menu">${btns}<button class="ghost" data-g="home">На главную</button></div></div>`;
   if (kind === 'connect') html = box('待', 'Нет связи с комнатой', `<p>${esc(netErr(Net.err))}</p><p class="small">Комната ${esc(Net.room)}. Пробую снова сам, страницу закрывать не нужно.</p>`, '<button class="primary" data-g="retry">Попробовать сейчас</button>');
   else if (kind === 'none') html = box('無', 'Комнаты ' + esc(Net.room) + ' нет', '<p>Проверьте код: в нём не бывает букв I и O, цифр 0 и 1. Или откройте ссылку-приглашение от друга.</p>', '<button class="primary" data-g="code">Ввести код ещё раз</button>');
   else if (kind === 'old') html = box('新', 'Обновите страницу', '<p>В комнате играют в новой версии, а у вас открыта прежняя. После обновления вы вернётесь сюда же.</p><p class="small">Если это сообщение осталось после обновления, подождите: сайт раздаёт новую версию до 10 минут.</p>', '<button class="primary" data-g="reload">Обновить страницу</button>');
@@ -5885,7 +5950,10 @@ const Acct = {
   cur() { LS.set('rk_room_t', Date.now()); this.put('/cur', this.curBody(), true); },
   room(r) { const b = { t: r.t || Date.now(), names: r.names || [] }; if (r.db !== HOME_DB) b.db = r.db; this.put('/rooms/' + r.room, b); },
   marks() { if (this.me) this.put('/marks', { school: LS.get('rk_school', {}), seen: LS.get('rk_guide_seen', {}) }); },
-  wake(ms) { if (this.me && !this.busy && Date.now() - this.at > (ms || 2500)) this.pull(); },
+  wake(ms) { // вернулись к странице сразу после прошлой сверки — не отбрасываем, а сверяемся чуть позже
+    if (!this.me || this.busy) return; const left = (ms || 2500) - (Date.now() - this.at); if (left <= 0) { this.pull(); return; }
+    if (!ms) { clearTimeout(this.again); this.again = setTimeout(() => { if (this.me && !this.busy && !document.hidden) this.pull(); }, left + 50); }
+  },
 };
 // комната и партия, сохранённые прежней версией страницы, ещё без времени
 {
@@ -5936,7 +6004,7 @@ function clockTick() {
   const left = clockLeft(), lim = clockOn(), mine = left != null && clockMine(); Clock.left = left;
   clockShow(left, lim, mine); if (left == null) { clockBar(null); return; }
   if (mine) {
-    if (left <= CLOCK.show && (App.ui.review || Award.on) && App.mode === 'online') { if (Award.on) awardFinish(); else endReview(true); toast('Ваш ход: осталось ' + clockTxt(left)); }
+    if (left <= CLOCK.show && (App.ui.review || (Award.on && !Award.auto)) && App.mode === 'online') { if (Award.on) awardHurry(); else endReview(true); toast('Ваш ход: осталось ' + clockTxt(left)); }
     if (left <= CLOCK.show) clockPlan(); else if (Clock.plan && Clock.step !== App.st.step) clockDrop();
     clockBar(left <= CLOCK.show ? left : null);
     const s = Math.ceil(left); if (s <= CLOCK.tick && s > 0 && s !== Clock.beep && !document.hidden) { Clock.beep = s; Sfx.play('tap', { v: s < 4 ? 1.5 : 0.9 }); }
@@ -6011,11 +6079,11 @@ function clockFire() {
 async function clockOther(left) {
   const st = App.st, L = Room.L; if (left > -CLOCK.grace || !L || App.pend.length || !Net.ok()) return; const p = clockWho()[0], s = L.seats[p]; if (p == null || !s || !s.cid || s.cid === CID || !L.seats.some(x => x.cid === CID)) return;
   const rank = netBotOrder().filter(c => c !== s.cid).indexOf(CID), id = L.no + ':' + st.step; if (rank < 0 || left > -CLOCK.grace - rank * CLOCK.tie || Clock.sent === id) return;
-  Clock.sent = id; const a = botAction(st, p); if (!a) return;
+  Clock.sent = id; const a = botAction(st, p), again = ms => setTimeout(() => { if (Clock.sent === id) Clock.sent = ''; }, ms); if (!a) { again(2000); return; }
   try {
-    await Net.post(Object.assign(moveEntry(a, st), { late: 1, aid: rid(10), cid: CID, t: SV }));
+    await Net.post(Object.assign(moveEntry(a, st), { late: 1, aid: rid(10), cid: CID, t: SV })); again(4000); // стол мог этот ход не принять: если шаг не сменился, пошлём снова
     const mv = L.seq.filter(x => x.a && x.a.p === p && !sameTurn(x.a)), last = mv[mv.length - 1]; if (last && last.a.late && !sameTurn(a)) Net.send({ type: 'tobot', seat: p, lv: 'medium', k: s.k });
-  } catch (e) { setTimeout(() => { if (Clock.sent === id) Clock.sent = ''; }, 3000); }
+  } catch (e) { again(3000); }
 }
 setInterval(() => { try { clockTick(); } catch (e) { console.error('часы', e); } }, 250);
 Bus.on('state', () => { if (clockOn()) clockTick(); });
@@ -6233,6 +6301,25 @@ document.addEventListener('click', ev => {
 }, true);
 setTimeout(pushFresh, 3000); setTimeout(pushLast, 500);
 
+/* ---------------- Новая версия игры ----------------
+   Телефон держит открытую игру в памяти и может долго показывать старую. Номер сборки лежит в manifest.json: если на сайте он больше нашего,
+   на главном экране игра обновляется сама, а посреди партии — только когда вернулись на главный. Партия при этом не теряется. */
+const BUILD_ID = +'202612312352' || 0, Upd = { at: 0, id: 0 };
+async function updCheck(force) {
+  if (!/^http/.test(location.protocol) || window.RK_FAST || (!force && Date.now() - Upd.at < 60000)) return; Upd.at = Date.now();
+  try { const r = await fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (+j.rk_build > BUILD_ID) { Upd.id = +j.rk_build; updApply(); } } catch (e) {}
+}
+function updApply() {
+  if (!Upd.id || show.cur !== 'home' || $('#modal').classList.contains('on')) return; const was = LS.get('rk_upd', null);
+  if (!was || was.id !== Upd.id || Date.now() - was.t > 6e5) { updReload(); return; } // уже пробовали только что: сайт ещё раздаёт старую страницу
+  const v = $('.hver'); if (v && !$('.hupd')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hupd'; b.dataset.upd = '1'; b.textContent = 'Вышла новая версия. Обновить'; v.before(b); }
+}
+async function updReload() { LS.set('rk_upd', { id: Upd.id, t: Date.now() }); toast('Обновляю игру'); try { const r = await fetch('./', { cache: 'reload' }); await r.text(); } catch (e) {} location.reload(); }
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-upd]')) updReload(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
+Bus.on('leave', () => setTimeout(() => { updCheck(); updApply(); }, 400));
+setTimeout(() => updCheck(true), 1200);
+
 /* ---------------- Игровой экран ---------------- */
 function enterGame() {
   show('game');
@@ -6240,7 +6327,7 @@ function enterGame() {
     <div id="hdr"><span class="rd" id="hround"></span><span class="ph" id="hphase"></span>${App.mode === 'online' ? '<span class="net" id="netst">онлайн</span>' : ''}<button id="hlog" title="Меню и журнал" aria-label="Меню и журнал">${Icons.ui('menu', 20)}</button></div>
     <div id="players"></div>
     <div id="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div id="ticker"></div>
+      <div id="ticker" role="button" tabindex="0"></div>
       <div id="zoom">${zoomBtns()}</div>
       <div id="toast"></div></div>
     ${panelHtml()}`;
@@ -6256,7 +6343,7 @@ function enterGame() {
     else if (k === 'rot') { App.orient = orient() === 'land' ? 'port' : 'land'; LS.set('rk_orient', App.orient); keepHome(null); App.view = null; drawMap(); }
   };
   $('#hlog').onclick = openMenu;
-  $('#ticker').onclick = openMenu;
+  $('#ticker').onclick = tickerTap;
   $('#players').onclick = (ev) => { const c = ev.target.closest('[data-p]'); if (c) playerInfo(+c.dataset.p); };
   $('#hand').onclick = onHandClick;
   $('#acts').onclick = onActClick;
@@ -6363,19 +6450,6 @@ function renderPlayers() {
   if (tm) chips.splice(2, 0, `<span class="tmsc" title="Честь пар"><b>${sum(us)}</b><i>:</i><b>${sum(1 - us)}</b></span>`);
   setHtml(box, chips.join(''));
 }
-// строка последних событий: метка клана, имена кланов вместо имён ботов; при смене текста мягко перелистывается
-function renderTicker() {
-  const st = App.st, t = $('#ticker'); if (!t) return;
-  const e = st.events[st.events.length - 1], hide = !e || !!App.ui.review;
-  t.style.display = hide ? 'none' : ''; if (hide) return;
-  let txt = e.txt, p = -1;
-  st.players.forEach((pl, i) => { const c = CLANS[pl.clan]; txt = txt.split(E.pname(st, i)).join(c.name).split('игрока ' + pl.name).join(c.gen); });
-  const body = e.kind === 'battle' ? txt.slice(txt.indexOf(': ') + 2) : txt;
-  st.players.forEach((pl, i) => { if (body.startsWith(CLANS[pl.clan].name + ' ')) p = i; });
-  if (t.dataset.t === txt) return; t.dataset.t = txt;
-  t.innerHTML = `<span class="tk"${p >= 0 ? ` style="--cc:${clanColor(st, p)}"` : ''}>${p >= 0 ? `<i class="kj">${CLANS[st.players[p].clan].kanji}</i>` : ''}<span>${esc(txt)}</span></span>`;
-}
-
 /* ---------------- Камера ----------------
    App.view {x,y,w,h} — видимая часть карты в её координатах. Пока карта движется, слои только сдвигаются через transform;
    когда остановилась — один раз обновляются viewBox и резкий холст (settle). */
@@ -6387,7 +6461,7 @@ const Cam = {
   wh: null, top: 0, bot: 0,
   measure() { const w = $('#mapwrap'); if (!w) return; this.wh = [w.clientWidth || 1, w.clientHeight || 1]; const tk = $('#ticker'); this.top = tk && tk.style.display !== 'none' && tk.offsetHeight ? tk.offsetTop + tk.offsetHeight : 0; this.bot = barLift(); },
   size() { if (!this.wh) this.measure(); return this.wh || [1, 1]; },
-  calm() { return !!window.RK_FAST || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); },
+  calm() { return !!window.RK_FAST || Motion.calm(); },
   // пределы: лист всегда занимает экран, край можно лишь немного оттянуть
   limits(v) {
     const b = G.box(orient()), f = fitView(), mx = v.w * 0.16, my = v.h * 0.16;
@@ -6449,7 +6523,7 @@ function onWrapResize() { if (!App.view || !$('#map')) return; Cam.measure(); co
 function fitView() {
   const [bx0, by0, bx1, by1] = G.box(orient()), [W, H] = Cam.size(), port = orient() === 'port';
   // поля под строку событий сверху и кнопки справа, если для них есть место
-  const top = Cam.top ? Math.min(H * 0.1, Cam.top - (port ? 8 : 2)) : 0, side = $('#zoom') ? Math.min(W * 0.11, 42) : 0;
+  const top = Cam.top ? Math.min(H * (port ? 0.13 : 0.1), 50, Cam.top - (port ? 8 : 2)) : 0, side = $('#zoom') ? Math.min(W * 0.11, 42) : 0;
   const bw = bx1 - bx0, bh = by1 - by0, bot = Math.min(H * 0.25, Cam.bot), k = Math.min(W / bw, (H - top - bot) / bh), spare = W - bw * k, sx = Math.min(side, spare) / 2;
   const w = W / k, h = H / k; return { x: (bx0 + bx1 - w) / 2 + sx / k, y: (by0 + by1 - h) / 2 - (top - bot) / k / 2, w, h };
 }
@@ -6508,10 +6582,10 @@ function homeView() {
   const h = App.home; if (!h) return fitView();
   const [W, H] = Cam.size(), hh = h.w * H / W; return Cam.clamp({ x: h.x, y: h.y + (h.h - hh) / 2, w: h.w, h: hh });
 }
-function keepHome(v) { if (App.ui.review) return; App.guest = 0; App.home = !v || v.w >= fitView().w * 0.985 ? null : { x: v.x, y: v.y, w: v.w, h: v.h }; }
+function keepHome(v) { if (App.ui.review) return; App.guest = 0; tickerMark(); App.home = !v || v.w >= fitView().w * 0.985 ? null : { x: v.x, y: v.y, w: v.w, h: v.h }; }
 function goHome(ms) {
   clearTimeout(App.fitT); if (!App.st || !App.view || show.cur !== 'game' || App.ui.sel || App.ui.wiz || App.ui.review || Guide.cur || tutAim()) return;
-  App.guest = 0; animateView(homeView(), ms || 480);
+  App.guest = 0; tickerMark(); animateView(homeView(), ms || 480);
 }
 function homeIn(wait) { clearTimeout(App.fitT); App.fitT = setTimeout(goHome, wait); }
 const inView = (v, [x, y], m) => x > v.x + v.w * m && x < v.x + v.w * (1 - m) && y > v.y + v.h * m && y < v.y + v.h * (1 - m);
@@ -6521,7 +6595,7 @@ function visit(pts, type) {
   if (pts.length === 1 && h.w < near.w) near = Cam.clamp({ x: pts[0][0] - h.w / 2, y: pts[0][1] - h.h / 2, w: h.w, h: h.h }); // игрок смотрит ещё ближе — его масштаб и держим
   // место и так видно крупно — камера стоит, хватит кругов на карте
   if (Cam.calm() || (h.w <= near.w * 1.2 && pts.every(p => inView(h, p, 0.08)))) { if (App.guest) goHome(); pulseAt(pts); return; }
-  const stay = VISIT[type] || VISIT.place; App.guest = Date.now(); App.backAt = App.guest + VISIT.go + stay + VISIT.back;
+  const stay = VISIT[type] || VISIT.place; App.guest = Date.now(); tickerMark(); App.backAt = App.guest + VISIT.go + stay + VISIT.back;
   animateView(near, VISIT.go); pulseAt(pts); homeIn(VISIT.go + stay);
 }
 // боты ждут, пока камера вернётся: иначе ходы сливаются
@@ -6533,6 +6607,83 @@ function pickView() {
 }
 function pulseAt(pts) { App.pulse = { pts, until: Date.now() + 2600 }; drawMap(); setTimeout(() => { if (App.pulse && Date.now() >= App.pulse.until) { App.pulse = null; drawMap(); } }, 2700); }
 
+
+/* ---------------- Строка событий ----------------
+   Что сделал последний игрок: герб, действие, место. Нажатие подводит камеру к этому месту, ещё одно — к следующему
+   (Скорпион за ход и ставит жетон, и подсматривает чужой), потом — обратно к своему виду. Без места на карте открывает журнал. */
+const EV_AFTER = ['raid', 'peace', 'battle', 'claim', 'init', 'over']; // то, что случилось после раскрытия жетонов
+const EV_TURN = ['place', 'bless', 'peek', 'scout', 'first', 'reveal'];
+// ход целиком: событие и то, что тот же игрок сделал прямо перед ним
+function evTurn(e) {
+  const L = App.st.events, i = L.indexOf(e); if (i < 0 || !EV_TURN.includes(e.kind) || e.p == null) return [e];
+  const T = [e]; for (let k = i - 1; k >= 0 && T.length < 4; k--) { const x = L[k]; if (x.r !== e.r || x.p !== e.p || !EV_TURN.includes(x.kind) || ((x.kind === 'place' || x.kind === 'bless') && T.some(y => y.kind === 'place' || y.kind === 'bless')) || x.kind === 'peek') break; T.unshift(x); }
+  return T;
+}
+const evAt = e => (e.at && e.at.length ? e.at : e.terr ? E.TERR_PROVS[e.terr].map(q => ({ t: 'c', q })) : []);
+function evSpots(e) { return evAt(e).length ? [evAt(e)] : []; }
+// на телефоне длинное «откуда → куда» не влезает в строку: остаётся «куда», стрелку видно на карте
+function evPos(e, short) { if (!e.at || !e.at.length) return ''; const s = E.describePos(e.at[0]); return short && innerWidth < 600 && s.length > (innerWidth < 360 ? 16 : 24) ? s.split(' → ').pop() : s; }
+// слова: [заголовок, строка ниже, приписка]
+function evWords(T) {
+  const st = App.st, main = T.find(x => x.kind === 'place' || x.kind === 'bless') || T[T.length - 1], e = main, me = e.p != null && isMe(e.p);
+  const nm = e.p == null ? '' : me ? 'Вы' : CLANS[st.players[e.p].clan].name, v = (he, you) => nm + ' ' + (me ? you : he);
+  const of = p => (isMe(p) ? 'ваш жетон' : 'жетон ' + CLANS[st.players[p].clan].gen);
+  const more = T.filter(x => x !== main).map(x => (x.kind === 'peek' ? (me ? 'и подсмотрели ' : 'и подсмотрел ') + of(x.o) : x.kind === 'scout' ? (me ? 'и разведали ' : 'и разведал ') + of(x.o) : '')).filter(Boolean).join(', ');
+  const W = {
+    place: () => (e.at[0].t === 'b' ? [v('атакует', 'атакуете'), evPos(e, true)] : e.at[0].t === 's' ? [v('атакует с моря', 'атакуете с моря'), evPos(e).replace('море → ', '')] : [v('ставит жетон', 'поставили жетон'), evPos(e)]),
+    bless: () => [v('усилил жетон', 'усилили жетон'), e.x + ', ' + evPos(e, true)],
+    peek: () => [v('подсмотрел', 'подсмотрели'), of(e.o) + (innerWidth < 600 ? '' : ': ' + evPos(e))],
+    scout: () => [v('ведёт разведку', 'провели разведку'), of(e.o) + (innerWidth < 600 ? '' : ': ' + evPos(e))],
+    first: () => [v('убирает', 'убрали'), of(e.o) + (innerWidth < 600 ? '' : ': ' + evPos(e))],
+    reveal: () => (nm ? [v('сбрасывает', 'сбросили'), e.x.replace(' жетон', '') + ', ' + of(e.o)] : ['Сброшен ' + of(e.o), e.x + ': ' + evPos(e)]),
+    swap: () => [v('меняет', 'поменяли'), 'местами два жетона'],
+    setup: () => [v('занимает', 'заняли'), evPos(e)],
+    battle: () => (e.held ? [v('отбивает атаку', 'отбили атаку'), evPos(e)] : [v('захватывает', 'захватили'), evPos(e)]),
+    raid: () => ['Погром', evPos(e) + ' выжжена'],
+    peace: () => ['Мир', evPos(e)],
+    claim: () => (e.lost ? [v('теряет регион', 'потеряли регион'), TERRS[e.terr].name] : [v('получает карту', 'получили карту'), '«' + e.x + '»']),
+    card: () => [v('играет карту', 'сыграли карту'), '«' + CARDS[e.card].name + '»'],
+    phase: () => ['Раунд ' + e.r + ', размещение', me ? 'Начинаете вы' : 'Начинает ' + nm],
+    init: () => [v('ходит первым', 'ходите первым'), 'карта инициативы'],
+  }[e.kind];
+  if (W) return [...W(), more].map(t => t.replace(/ · /g, '\u00a0·\u00a0'));
+  let t = e.txt; st.players.forEach((pl, i) => { const c = CLANS[pl.clan]; t = t.split(E.pname(st, i)).join(c.name).split('игрока ' + pl.name).join(c.gen); });
+  return [t, '', ''];
+}
+const tickerEv = () => { const L = App.st ? App.st.events : []; return L[L.length - 1]; };
+function renderTicker() {
+  const st = App.st, t = $('#ticker'); if (!t) return;
+  const e = tickerEv(), hide = !e || !!App.ui.review;
+  t.style.display = hide ? 'none' : ''; if (hide) return;
+  const T = evTurn(e), w = evWords(T), who = (T.find(x => x.p != null) || e).p != null ? T.find(x => x.p != null).p : e.o, cl = who == null ? null : st.players[who].clan, key = st.events.length + '|' + w.join('|');
+  if (t.dataset.t !== key) {
+    t.dataset.t = key;
+    t.innerHTML = `<span class="tk"${cl ? ` style="--cc:${clanColor(st, who)}"` : ''}>${cl ? Art.crest(cl, 36) : ''}<span class="tt ${w[1] ? '' : 'one'}"><b>${esc(w[0])}</b>${w[1] ? `<span>${esc(w[1])}</span>` : ''}${w[2] ? `<small>${esc(w[2])}</small>` : ''}</span><i class="tg"></i></span>`;
+  }
+  tickerMark();
+}
+// значок справа: прицел — «показать место», рамка — «вернуться к своему виду»
+function tickerMark() {
+  const t = $('#ticker'), g = t && t.querySelector('.tg'); if (!g || !App.st) return;
+  const e = tickerEv(), n = tickerSpots(e).length, L = App.look, on = !!(L && L.e === e && L.g === App.guest), k = !n ? 'list' : on && L.i >= n - 1 ? 'fit' : 'spot';
+  t.classList.toggle('on', on); if (g.dataset.k === k) return; g.dataset.k = k;
+  g.innerHTML = k === 'fit' ? zoomIcon('fit') : Icons.ui(k, 20);
+  t.setAttribute('aria-label', k === 'fit' ? 'Вернуться к своему виду карты' : k === 'spot' ? 'Показать место на карте' : 'Открыть журнал');
+}
+// сначала место поставленного жетона, потом остальное, что игрок сделал за этот ход
+function tickerSpots(e) { const T = evTurn(e), put = x => (x.kind === 'place' || x.kind === 'bless' ? 0 : 1); return T.slice().sort((a, b) => put(a) - put(b)).flatMap(evSpots); }
+function tickerTap() { const e = tickerEv(); if (e && !evGo(e)) openMenu(); }
+// камера к месту события; ещё раз по той же строке — к следующему месту, потом домой
+function evGo(e, one) {
+  const S = one ? evSpots(e) : tickerSpots(e); if (!S.length) return false;
+  const L = App.look, i = !one && L && L.e === e && L.g === App.guest ? L.i + 1 : 0;
+  if (i >= S.length) { App.look = null; goHome(); return true; }
+  const pts = S[i].map(posXY); if (tutAim() || Guide.cur) { pulseAt(pts); return true; }
+  clearTimeout(App.fitT); Cam.measure(); const h = homeView(); let to = focusView(pts, 0.5);
+  if (pts.length === 1 && h.w < to.w) to = Cam.clamp({ x: pts[0][0] - h.w / 2, y: pts[0][1] - h.h / 2, w: h.w, h: h.h });
+  App.guest = App.handAt = Date.now(); App.backAt = App.guest + 2600; App.look = { e, i, g: App.guest }; // боты подождут, пока человек смотрит
+  animateView(to, VISIT.go); pulseAt(pts); tickerMark(); return true;
+}
 
 /* ---------------- Карта ----------------
    Слои снизу вверх: #mapfar (вся карта, картинка — см. 42_mapkeep) → #mapart (видимый кусок, холст, резкий) → #map (SVG: владения, жетоны, подписи) → #maphl (мерцание).
@@ -7685,7 +7836,7 @@ function bindPanel() {
   tray.addEventListener('click', ev => { if (moved) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   $('#grip').onclick = () => setTray(!Tray.open);
   $('#mapwrap').addEventListener('pointerdown', () => { if (Tray.open) setTray(false); }, true);
-  $('#side').onclick = (ev) => { const t = ev.target.closest('[data-terr]'), o = ev.target.closest('[data-side]'); if (t) territoriesModal(t.dataset.terr); else if (o) { if (o.dataset.side === 'log') openMenu(); else if (o.dataset.side === 'terrs') territoriesModal(); else bigCard('obj'); } };
+  $('#side').onclick = (ev) => { const t = ev.target.closest('[data-terr]'), o = ev.target.closest('[data-side]'), go = ev.target.closest('[data-ev]'); if (go) evGo(App.st.events[go.dataset.ev], true); else if (t) territoriesModal(t.dataset.terr); else if (o) { if (o.dataset.side === 'log') openMenu(); else if (o.dataset.side === 'terrs') territoriesModal(); else bigCard('obj'); } };
   document.documentElement.classList.toggle('fast', !!window.RK_FAST);
 }
 window.addEventListener('resize', () => { if ($('#panel')) { setTray(false); traySize(); if (App.st) renderSide(); } });
@@ -8032,7 +8183,7 @@ function cardDeck(list, idx, back) { // back — куда вернуться п�
     if (at && at.disabled) box.focus({ preventScroll: true }); // погасшая кнопка теряет фокус, а с ним и стрелки клавиатуры
     slides.forEach((s, i) => s.classList.toggle('cur', i === cur)); Live.show($('.c-art', slides[cur]), x.d.art);
   };
-  const go = (i, smooth) => { i = Math.max(0, Math.min(list.length - 1, i)); want = i; const s = slides[i]; tr.scrollTo({ left: s.offsetLeft - (tr.clientWidth - s.offsetWidth) / 2, behavior: smooth && !window.RK_FAST && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); if (!smooth) { cur = i; foot(); } };
+  const go = (i, smooth) => { i = Math.max(0, Math.min(list.length - 1, i)); want = i; const s = slides[i]; tr.scrollTo({ left: s.offsetLeft - (tr.clientWidth - s.offsetWidth) / 2, behavior: smooth && !window.RK_FAST && !Motion.calm() ? 'smooth' : 'auto' }); if (!smooth) { cur = i; foot(); } };
   tr.ontouchstart = tr.onwheel = () => { want = null; };
   const step = n => go((want == null ? cur : want) + n, true);
   tr.onscroll = () => { const mid = tr.scrollLeft + tr.clientWidth / 2; let b = 0, bd = 1e9; slides.forEach((s, i) => { const q = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (q < bd) { bd = q; b = i; } }); if (b !== cur) { cur = b; foot(); } };
@@ -8147,7 +8298,7 @@ const Live = (() => {
   const raster = uri => pic(uri).then(i => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(i, 0, 0, 960, 720); return c; });
   // оживить рисунок карты в рамке .c-art; null — нельзя или не нужно
   function art(el, id, o) {
-    id = String(id || '').replace(/^(obj|card):/, ''); if (!el || window.RK_FAST || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
+    id = String(id || '').replace(/^(obj|card):/, ''); if (!el || window.RK_FAST || Motion.calm()) return null;
     const ph = (window.RK_CARDS || {})[id]; if (ph) return mount(el, id, { img: ph.i, mask: ph.m }, o);
     const src = Art.svg(id); return src ? mount(el, id, { img: src }, o) : null;
   }
@@ -8345,7 +8496,7 @@ function objectiveModal() {
   if (!pl.objective && st.phase === 'objectives') {
     modal(`<h2>Выберите тайную цель</h2><p class="lead">Она даст честь в конце игры. Вторая карта уйдёт в коробку, соперники ваш выбор не увидят.</p>
       <div class="opick">${pl.objChoices.map(id => { const d = cardData('obj:' + id), o = OBJECTIVES[id]; return `<div class="gcard big" style="--band:${d.band}"><span class="c-art">${artHtml(d)}</span><span class="ttl">${esc(o.name)}</span><span class="otx">${o.text}</span><span class="opt">${o.pts}${Icons.ui('star', 15)}</span><button class="primary" data-obj="${id}">Выбрать</button></div>`; }).join('')}</div>
-      <p class="small">Вы играете за клан ${CLANS[pl.clan].gen}. ${CLANS[pl.clan].ability}</p>`, { sticky: true, wide: true });
+      <p class="small">Вы играете за клан ${CLANS[pl.clan].gen}. ${CLANS[pl.clan].ability}</p><button type="button" class="m-x" data-quit aria-label="Выйти на главную">${Icons.ui('cross', 16)}</button>`, { sticky: true, wide: true });
     $('#modalbox').onclick = (ev) => { const b = ev.target.closest('[data-obj]'); if (b) { closeModal(); act({ type: 'objective', pick: b.dataset.obj }); } };
     return;
   }
@@ -8398,12 +8549,13 @@ function cardInfo(c) { terrCards(CARDS[c].terr, c); }
 function logLine(e) {
   const st = App.st; let s = esc(e.txt);
   st.players.map((pl, p) => p).sort((a, b) => st.players[b].name.length - st.players[a].name.length).forEach(p => { const pl = st.players[p]; s = s.split('игрока ' + esc(pl.name)).join('клана ' + CLANS[pl.clan].gen).split(esc(E.pname(st, p))).join(`<span class="lp">${Art.crest(pl.clan, 16)}${CLANS[pl.clan].name}${p === App.me && !App.spectator ? ' (вы)' : pl.bot ? '' : ' (' + esc(pl.name) + ')'}</span>`); });
-  return `<div class="ll">${s}</div>`;
+  const i = App.ui.review || Tut.on ? -1 : evSpots(e).length ? st.events.indexOf(e) : -1; // место на карте — строка ведёт к нему
+  return i < 0 ? `<div class="ll">${s}</div>` : `<div class="ll go" role="button" tabindex="0" data-ev="${i}"><span>${s}</span>${Icons.ui('spot', 17)}</div>`;
 }
 // события для журнала: пока идёт разбор, исход раунда не раскрываем раньше времени
 function seenEvents() {
   const L = App.st.events, rv = App.ui.review; if (!rv || rv.i === rv.items.length - 1) return L;
-  let n = L.length; while (n && !(L[n - 1].r === rv.res.round && !L[n - 1].kind)) n--;
+  let n = L.length; while (n && !(L[n - 1].r === rv.res.round && !EV_AFTER.includes(L[n - 1].kind))) n--;
   return n ? L.slice(0, n) : L;
 }
 // строки меню: переход (со стрелкой) и переключатель
@@ -8415,12 +8567,14 @@ function openMenu() {
   const log = seenEvents().slice(-160).reverse().map(e => (e.r !== r ? (r = e.r, `<h4>${e.r ? 'Раунд ' + e.r : 'Подготовка'}</h4>`) : '') + logLine(e)).join('');
   const q = (k, ic, t, off) => `<button data-m="${k}" ${off ? 'disabled' : ''}>${ic}<span>${t}</span></button>`;
   modal(`<h2>Меню</h2><div class="mquick">${q('legend', Icons.ui('token', 22), 'Обозна\u00adчения')}${q('rules', Icons.ui('book', 22), 'Правила')}${q('terrs', Icons.ui('card', 22), 'Регионы')}${q('story', Icons.ui('list', 22), 'Раунд по&nbsp;ходам', !storyRounds().length)}</div>
-    <div id="menux"><div class="mbox mset">${menuSwitch('data-snd="on"', 'Звук', Sfx.on)}${menuSwitch('data-snd="amb"', 'Тихий фон: ветер и прибой', Sfx.on && Sfx.amb)}${menuSwitch('data-sw="follow"', 'Показывать ходы соперников', App.follow)}</div>
-    <div class="mbox mgame">${App.ui.review ? '' : menuRow('data-m="rot"', zoomIcon('rot'), 'Повернуть карту')}${App.mode === 'online' ? menuRow('data-m="link"', Icons.ui('to', 20), 'Скопировать приглашение') : ''}${menuRow('data-m="home"', Icons.ui('home', 20), App.mode === 'online' ? 'Выйти на главную' : 'Сохранить и выйти', 'out')}</div></div>
+    <div class="mbox mexit">${menuRow('data-m="home"', Icons.ui('home', 20), App.mode === 'online' ? 'Выйти на главную' : 'Сохранить и выйти', 'out')}</div>
+    <div id="menux"><div class="mbox mset">${menuSwitch('data-snd="on"', 'Звук', Sfx.on)}${menuSwitch('data-snd="amb"', 'Тихий фон: ветер и прибой', Sfx.on && Sfx.amb)}${menuSwitch('data-motion="sw"', 'Анимация', !Motion.calm())}${menuSwitch('data-sw="follow"', 'Показывать ходы соперников', App.follow)}</div>
+    <div class="mbox mgame">${App.ui.review ? '' : menuRow('data-m="rot"', zoomIcon('rot'), 'Повернуть карту')}${App.mode === 'online' ? menuRow('data-m="link"', Icons.ui('to', 20), 'Скопировать приглашение') : ''}</div></div>
     ${App.mode === 'online' ? `<p class="small">Комната <b>${esc(Net.room)}</b>. Вернуться в неё можно с главного экрана.</p>` : '<p class="small">Партия с ботами сохраняется сама: продолжите с того же места.</p>'}
     <h3>Журнал</h3><div class="loglist">${log}</div>`);
   $('#modalbox').onclick = (e) => {
-    const m = e.target.closest('[data-m]'), w = e.target.closest('[data-sw]');
+    const m = e.target.closest('[data-m]'), w = e.target.closest('[data-sw]'), go = e.target.closest('[data-ev]');
+    if (go) { closeModal(); evGo(App.st.events[go.dataset.ev], true); return; }
     if (e.target.closest('[data-close]')) closeModal();
     if (w) { $('#zoom [data-z="follow"]').click(); switchSet(w, App.follow); }
     if (!m) return;
@@ -8430,7 +8584,7 @@ function openMenu() {
     if (m.dataset.m === 'terrs') territoriesModal();
     if (m.dataset.m === 'story') storyList();
     if (m.dataset.m === 'rules') renderRules();
-    if (m.dataset.m === 'home') { if (App.mode === 'online') Net.close(); App.mode = null; renderHome(); }
+    if (m.dataset.m === 'home') quitGame();
     if (m.dataset.m === 'link') copy(inviteLink(Net.db, Net.room));
   };
   Bus.emit('menu', { el: $('#menux') }); // другие модули добавляют переключатели в .mset и переходы в .mgame
@@ -8439,34 +8593,46 @@ function openMenu() {
 /* ---------------- Карта за регион: прилетает с карты, её читают, она уходит в руку ----------------
    Разбор раунда закрыли -> карта поднимается из своего региона рубашкой вверх, переворачивается и встаёт по центру. Сама почти неподвижна,
    живёт только рисунок. Касание в любом месте или смахивание — и она улетает в «Карты» на своё место. Пока карта на экране, боты и часы ждут. */
-const Award = { on: false, list: [], wait: new Set(), n: 0, all: 0, cur: null, done: null, live: null };
+const Award = { on: false, auto: false, demo: '', list: [], wait: new Set(), n: 0, all: 0, cur: null, done: null, live: null };
 // карты, что достались мне по итогам раунда и всё ещё мои
 function awardAdd(res) {
   if (App.spectator || App.st.phase === 'over' || (window.RK_FAST && !window.RK_AWARD)) return;
   for (const c of res.claims) { const t = App.st.terr[c.terr]; if (c.p === App.me && t.holder === App.me && !t.used && !Award.list.includes(c.terr)) Award.list.push(c.terr); }
 }
-function awardRun(done) {
+function awardRun(done) { // показ не должен остановить партию: если что-то не вышло, карта просто остаётся в руке
+  try { awardStart(done); } catch (e) { awardFail(e, done); }
+}
+function awardFail(e, done) { console.error('карта за регион', e); awardDrop(); toast('Показ карты не сработал: ' + (e && e.message || e)); if (done) done(); }
+// показать полёт карты прямо с главного экрана: нажать на строку «Версия»
+function awardDemo() {
+  if (Award.on) return; const ids = Object.keys(window.RK_CARDS || {}).filter(k => CARDS[k]), all = ids.length ? ids : Object.keys(CARDS);
+  try { Award.on = true; Award.demo = all[Math.floor(Math.random() * all.length)]; Award.done = null; Award.all = 1; Award.n = 0; Award.list = [CARDS[Award.demo].terr]; awardOpen(); } catch (e) { awardFail(e); }
+}
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-awdemo]')) awardDemo(); });
+function awardStart(done) {
   Award.list = Award.list.filter(t => App.st.terr[t].holder === App.me && !App.st.terr[t].used);
-  if (!Award.list.length || document.hidden || show.cur !== 'game') { Award.list = []; Award.on = false; done(); return; }
+  if (!Award.list.length || document.hidden || show.cur !== 'game') { Award.list = []; Award.on = Award.auto = false; done(); return; }
   Award.on = true; Award.done = done; Award.all = Award.list.length; Award.n = 0; Award.wait = new Set(Award.list.map(t => App.st.terr[t].card));
-  fxBanDrop(); renderCards(); if (!isWide()) setTray(true);
+  fxBanDrop(); renderCards(); if (!isWide()) setTray(true); awardOpen();
+}
+function awardOpen() {
   const d = document.createElement('div'); d.id = 'award'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.tabIndex = -1;
-  d.innerHTML = '<div class="aw-glow"></div><p class="aw-t"></p><div class="aw-fly"></div><button type="button" class="aw-h"></button>'; $('#game').appendChild(d); document.body.classList.add('awarding');
+  d.innerHTML = '<div class="aw-glow"></div><p class="aw-t"></p><div class="aw-fly"></div><button type="button" class="aw-h"></button>'; document.body.appendChild(d); document.body.classList.add('awarding');
   awardBind(d); requestAnimationFrame(() => d.classList.add('on')); awardNext();
 }
 function awardNext() {
   const box = $('#award'), t = Award.list.shift(); if (!box) return; if (!t) { awardEnd(); return; }
-  const id = App.st.terr[t].card, d = cardData('card:' + id), T = TERRS[t]; Award.n++; Award.cur = { t, id, ready: false, gone: false };
+  const id = Award.demo || App.st.terr[t].card, d = cardData('card:' + id), T = TERRS[t]; Award.n++; Award.cur = { t, id, ready: false, gone: false, at: Date.now() };
   box.setAttribute('aria-label', 'Ваша карта: ' + d.title); box.style.setProperty('--band', T.fill);
-  $('.aw-t', box).innerHTML = `<b>${T.shadow ? 'Весь регион ваш' : esc(T.name) + ' теперь ваши'}</b><i>${Award.all > 1 ? `Карта ${Award.n} из ${Award.all}` : 'Вы получаете карту региона'}</i>`;
-  $('.aw-h', box).innerHTML = 'Нажмите, чтобы взять в руку';
+  $('.aw-t', box).innerHTML = `<b>${T.shadow ? 'Весь регион ваш' : esc(T.name) + ' теперь ваши'}</b><i>${Award.all > 1 ? `Карта ${Award.n} из ${Award.all}` : Award.demo ? 'Так прилетает карта региона' : 'Вы получаете карту региона'}</i>`;
+  $('.aw-h', box).innerHTML = Award.demo ? 'Нажмите, и она улетит' : 'Нажмите, чтобы взять в руку';
   const fly = $('.aw-fly', box); fly.innerHTML = `<div class="aw-idle"><div class="aw-tilt"><div class="aw-f">${cardFace(d, cardTip(d))}</div><div class="aw-b"><b class="kj">戦</b></div></div></div>`;
   box.classList.remove('read'); box.focus({ preventScroll: true }); awardFit($('.bcard', fly));
   Award.live = Live.art($('.c-art', fly), d.art, { onTilt: v => { const e = $('.aw-tilt', box); if (e) e.style.transform = `rotateX(${(-v[1] * 3.2).toFixed(2)}deg) rotateY(${(v[0] * 4.2).toFixed(2)}deg)`; } });
-  const cur = Award.cur, land = () => { if (Award.cur !== cur || cur.ready) return; cur.ready = true; box.classList.add('read'); Sfx.play('coin'); fxBuzz(14); awardDust(fly, 16); };
+  const cur = Award.cur, land = () => { if (Award.cur !== cur || cur.ready) return; cur.ready = true; cur.at = Date.now(); box.classList.add('read'); Sfx.play('coin'); fxBuzz(14); awardDust(fly, 16); if (Award.auto) setTimeout(() => { if (Award.cur === cur) awardTake(0, 0); }, 1700); };
   if (fxOff()) { land(); return; }
   Sfx.play('card'); const from = awardFrom(t), r = fly.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  for (const q of E.TERR_PROVS[t]) fxRing(C(q), { c: '#f2d07a', r0: 14, r1: 58, w: 5, dur: 720 });
+  if (!Award.demo) for (const q of E.TERR_PROVS[t]) fxRing(C(q), { c: '#f2d07a', r0: 14, r1: 58, w: 5, dur: 720 });
   cur.a = awardArc(fly, { x: from[0] - cx, y: from[1] - cy, s: 0.13, ry: -180, rz: -14 }, { x: 0, y: 0, s: 1, ry: 0, rz: 0 }, 1150, 0.22, k => 1 - Math.pow(1 - k, 2.6)); cur.a.onfinish = land;
 }
 // длинный текст на невысоком экране: сначала мельче, потом ниже рисунок, в крайнем случае без «Зачем»
@@ -8477,6 +8643,7 @@ function awardFit(c) {
 function awardFace(id, live) { const f = $('#award .aw-f'), d = cardData('card:' + id); f.innerHTML = cardFace(d, cardTip(d)); awardFit($('.bcard', f)); if (live) { if (Award.live) Award.live.stop(); Award.live = Live.art($('.c-art', f), d.art, {}); } }
 // откуда вылетает: середина региона на экране, но не за краем
 function awardFrom(t) {
+  if (Award.demo) return [innerWidth * 0.2, innerHeight * 0.3];
   const qs = E.TERR_PROVS[t].map(C), m = fxClient([qs.reduce((s, p) => s + p[0], 0) / qs.length, qs.reduce((s, p) => s + p[1], 0) / qs.length]);
   return [Math.max(20, Math.min(innerWidth - 20, m[0])), Math.max(20, Math.min(innerHeight - 20, m[1]))];
 }
@@ -8492,6 +8659,7 @@ function awardArc(el, a, b, ms, bend, ease, fade) {
 }
 function awardSlot() { const K = $('#cards'), s = K && Award.cur && K.querySelector('[data-card="card:' + Award.cur.id + '"]'); return s; }
 function awardTo() { // место карты в руке; если ряд карт закрыт — его заголовок
+  if (Award.demo) return { x: innerWidth * 0.3, y: innerHeight + 60, w: 90 };
   const s = awardSlot(), K = $('#cards'); if (s) { K.scrollLeft = Math.max(0, s.offsetLeft - K.offsetLeft - (K.clientWidth - s.offsetWidth) / 2); const r = s.getBoundingClientRect(); if (r.width && r.top < innerHeight - 24 && r.bottom > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, el: s }; }
   const g = $('#grip') || $('#cards'), r = g ? g.getBoundingClientRect() : { left: innerWidth / 2 - 40, width: 80, top: innerHeight - 40, height: 40 }; return { x: r.left + r.width / 2, y: Math.min(innerHeight - 20, r.top + r.height / 2), w: 46, el: g };
 }
@@ -8500,7 +8668,7 @@ function awardTake(dx, dy) {
   const fly = $('.aw-fly', box), last = !Award.list.length, id = cur.id;
   const fin = () => {
     if (Award.live) { Award.live.stop(); Award.live = null; } fly.innerHTML = ''; fly.getAnimations().forEach(a => a.cancel()); fly.style.transform = '';
-    Award.wait.delete(id); renderCards(); const s = awardSlot(), g = $('#grip'); for (const e of [s, g]) if (e) { e.classList.remove('aw-hit'); void e.offsetWidth; e.classList.add('aw-hit'); }
+    Award.wait.delete(id); if (Award.demo) { awardNext(); return; } renderCards(); const s = awardSlot(), g = $('#grip'); for (const e of [s, g]) if (e) { e.classList.remove('aw-hit'); void e.offsetWidth; e.classList.add('aw-hit'); }
     if (!fxOff()) { Sfx.play('place'); fxBuzz(12); } awardNext();
   };
   if (last) box.classList.remove('on'); if (fxOff()) { fin(); return; }
@@ -8518,7 +8686,8 @@ function awardDust(fly, n, k) {
 }
 function awardBind(box) {
   let p = null; const fly = () => $('.aw-fly', box);
-  box.addEventListener('pointerdown', ev => { const c = Award.cur; if (!c || c.gone || p) return; ev.preventDefault(); if (!c.ready) { if (c.a) c.a.finish(); return; } p = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, t: Date.now() }; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
+  box.addEventListener('pointerdown', ev => { const c = Award.cur; if (!c || c.gone || p) return; ev.preventDefault(); if (Date.now() - c.at < (c.ready ? 300 : 900)) return; if (!c.ready) { if (c.a) c.a.finish(); return; } // частые касания после «Продолжить» полёт не обрывают
+    p = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, t: Date.now() }; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
   box.addEventListener('pointermove', ev => {
     const r = fly().getBoundingClientRect(); if (Award.live) Award.live.tilt(((ev.clientX - r.left) / r.width - 0.5) * 1.6, ((ev.clientY - r.top) / r.height - 0.5) * 1.6);
     if (!p || ev.pointerId !== p.id || !Award.cur || Award.cur.gone) return; p.dx = ev.clientX - p.x; p.dy = ev.clientY - p.y;
@@ -8534,15 +8703,16 @@ function awardBind(box) {
   box.addEventListener('keydown', ev => { if (['Enter', ' ', 'Escape', 'ArrowDown'].includes(ev.key)) { ev.preventDefault(); ev.stopPropagation(); const c = Award.cur; if (c && !c.ready && c.a) c.a.finish(); else awardTake(0, 0); } else if (ev.key === 'Tab') { ev.preventDefault(); $('.aw-h', box).focus(); } });
 }
 function awardEnd() {
-  const done = Award.done; awardDrop(true); if (done) done();
+  const done = Award.done, demo = Award.demo; awardDrop(true); if (demo) return; if (done) done();
   const st = App.st, stay = st && E.pending(st).kind === 'cards' && E.pending(st).players.includes(App.me); if (!stay && !isWide()) setTimeout(() => { if (!Award.on && Tray.open) setTray(false); }, 1300); // показали, куда легла, и закрыли ряд
 }
 // убрать всё немедленно: вышли из партии или кончается время хода
 function awardDrop(soft) {
-  if (Award.live) Award.live.stop(); Object.assign(Award, { on: false, list: [], wait: new Set(), cur: null, done: null, live: null }); document.body.classList.remove('awarding');
+  if (Award.live) Award.live.stop(); Object.assign(Award, { on: false, auto: false, demo: '', list: [], wait: new Set(), cur: null, done: null, live: null }); document.body.classList.remove('awarding');
   const b = $('#award'); if (b) { b.classList.remove('on'); b.id = ''; b.className = 'aw-old'; if (soft) setTimeout(() => b.remove(), 320); else b.remove(); }
 }
-function awardFinish() { const d = Award.done; if (!Award.on) return; awardDrop(); renderCards(); if (d) d(); }
+// время хода кончается: карта не ждёт касания
+function awardHurry() { if (!Award.on || Award.auto) return; Award.auto = true; awardTake(0, 0); }
 Bus.on('leave', () => awardDrop());
 // чужая карта: маленькая, летит от региона к плашке хозяина, пока идёт разбор
 function awardRival(x) {
@@ -8740,11 +8910,11 @@ function rvAuto() {
   rvAt(ms, function next() { if (document.hidden || $('#modal').classList.contains('on') || Guide.cur) { rvAt(700, next, true); return; } rvGo(rv.i + 1); });
 }
 function rvDrop() { const rv = App.ui.review; if (!rv) return; rvHush(); App.ui.review = null; Fx.orLock = null; const w = $('#mapwrap'); if (w) w.classList.remove('rv-on'); for (const s of ['.rv-ov', '.rv-sb']) { const e = $(s); if (e) e.remove(); } }
-function endReview(quick) { // quick — время хода кончается, карту региона показывать некогда
-  const rv = App.ui.review; if (!rv) return; if (!quick) awardAdd(rv.res); rvDrop(); fxFlush(); saveRes();
+function endReview(quick) { // quick — время хода кончается: карту региона покажем коротко, она уйдёт в руку сама
+  const rv = App.ui.review; if (!rv) return; awardAdd(rv.res); if (quick) Award.auto = true; rvDrop(); fxFlush(); saveRes();
   if (rv.next) { startReview(rv.next); renderHeader(); renderPlayers(); renderTicker(); drawMap(); renderPanel(); return; }
   const go = () => { renderPanel(); afterUpdate(); if (!App.guest) goHome(520); }; // сначала панель: от её высоты зависит, как лечь карте
-  if (quick || !Award.list.length) { Award.list = []; go(); return; }
+  if (!Award.list.length) { Award.auto = false; go(); return; }
   Award.on = true; renderHeader(); renderPlayers(); renderTicker(); drawMap(); renderPanel(); awardRun(go); // Award.on заранее: пока карта не взята, урок не идёт дальше
 }
 document.addEventListener('click', ev => {
@@ -8975,7 +9145,7 @@ function showFinal() {
     <section class="st" ${step()}><h3>Тайные цели</h3>${order.map(p => { const o = OBJECTIVES[st.players[p].objective], ok = f.scores[p].objMet; return o ? `<div class="fin-ob st ${ok ? 'ok' : 'no'}" ${step()}>${rvCrest(p)}<div class="tx"><b>${esc(o.name)}</b><span>${rvNm(p)}. ${esc(o.text)}</span></div><div class="sl"><span class="kj">${ok ? '達' : '未'}</span><i>${ok ? '+' + o.pts : 'не вышло'}</i></div></div>` : ''; }).join('')}</section>
     ${storyKeyHtml(step)}
     ${hon.length ? `<section class="st" ${step()}><h3>Почести партии</h3><div class="fin-hs">${hon.map(h => `<div class="fin-h"><span class="kj" style="--cc:${rvC(h.ps[0]).color}">${h.kj}</span><div><b>${h.title}: ${h.who}</b><span>${esc(h.text)}</span></div></div>`).join('')}</div></section>` : ''}
-    <div class="fin-bt">${Tut.on ? '' : App.mode === 'local' ? '<button type="button" class="primary" data-fin="again">Реванш</button><button type="button" data-fin="new">Новая партия</button>' : '<button type="button" data-fin="home">Главное меню</button>'}<button type="button" data-close>Карта</button></div>
+    <div class="fin-bt">${Tut.on ? '' : App.mode === 'local' ? '<button type="button" class="primary" data-fin="again">Реванш</button><button type="button" data-fin="new">Новая партия</button><button type="button" data-fin="home">Главное меню</button>' : '<button type="button" data-fin="home">Главное меню</button>'}<button type="button" data-close>Карта</button></div>
     ${again ? '' : finLeaves(col)}</div>`);
   $('#modalbox').scrollTop = 0; const box = $('#modalbox .fin'); if (box) box.scrollTop = 0;
   if (!again) { Sfx.play(won ? 'victory' : App.spectator ? 'gong' : 'defeat'); fxBuzz(won ? [40, 60, 40, 60, 120] : 40); }
@@ -9185,7 +9355,7 @@ function storyKeyHtml(step) {
    #fxs — svg поверх карты, группа #fxw живёт в координатах карты (матрица берётся из getScreenCTM), #fxtop — слой поверх всего экрана.
    Пока жетон летит, карта рисуется без него: drawMap обёрнут и получает «вид» состояния (fxView), а не само состояние.
    Любой эффект можно оборвать (fxFlush): итоговая картинка всегда верна, ввод не блокируется. */
-const fxCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const fxCalm = { get matches() { return Motion.calm(); } };
 const fxOff = () => !!window.RK_FAST || fxCalm.matches;
 const Fx = { tw: [], tm: new Map(), raf: 0, hid: new Set(), hidQ: new Map(), air: new Set(), prev: null, seen: new Set(), hand: {}, mtx: '', pick: '', or: '', turnDue: false, round: 0, cards: [], bans: [], title: document.title };
 const fxClan = p => CLANS[App.st.players[p].clan];
@@ -10490,7 +10660,7 @@ function fromHash() {
   joinRoom(v.db, v.room);
   return true;
 }
-window.RK = { App, E, B, Bus, awardFace: (id, live) => awardFace(id, live), Net, Room, Clock, Push, pushState: () => pushState(), CID, act, voiceText: s => voiceText(s), storyAll: () => storyAll(), storyScene: (r, i) => storyScene(r, i), storyKeys: () => storyKeys(), afterUpdate, Acct, stateHash, reduceRoom, tokXY: id => tokXY(id), posXY: p => posXY(p), C: q => C(q), drawMap: () => drawMap() };
+window.RK = { App, E, B, Bus, renderTicker: () => renderTicker(), endReview: q => endReview(q), awardFace: (id, live) => awardFace(id, live), Net, Room, Clock, Push, pushState: () => pushState(), CID, act, voiceText: s => voiceText(s), storyAll: () => storyAll(), storyScene: (r, i) => storyScene(r, i), storyKeys: () => storyKeys(), afterUpdate, Acct, stateHash, reduceRoom, tokXY: id => tokXY(id), posXY: p => posXY(p), C: q => C(q), drawMap: () => drawMap() };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
