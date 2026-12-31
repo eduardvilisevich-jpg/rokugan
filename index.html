@@ -671,6 +671,42 @@ button.pq{min-height:40px;padding:3px 13px 3px 7px;border-radius:20px;border-lef
 @media (min-width:860px){.tnav{flex-wrap:wrap;margin:0 -26px 14px;padding:8px 62px 8px 26px} .tnav::after{display:none}}
 .rwd{font-size:14px;line-height:1.5;margin:9px 0 0} .m-body .rwd .link{display:inline;min-height:32px;padding:4px 0;font-size:14px}
 
+/* карта за регион: полёт, чтение, уход в руку */
+#award{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + var(--safe-t)) 14px calc(12px + var(--safe-b));background:rgba(12,6,5,0);transition:background .35s;touch-action:none;cursor:pointer;outline:0;overflow:hidden;-webkit-user-select:none;user-select:none;perspective:1200px;
+  --cw:max(230px,min(82vw,340px,calc((100dvh - 172px - var(--safe-t) - var(--safe-b))/1.5)))}
+#award.on{background:rgba(12,6,5,.9)}
+.aw-glow{position:absolute;left:50%;top:46%;width:min(150vw,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(240,190,92,.34),rgba(200,120,50,.12) 38%,transparent 64%);opacity:0;transition:opacity .6s;pointer-events:none}
+#award.read .aw-glow{opacity:1}
+.aw-t{position:relative;margin:0;text-align:center;color:#f3d68c;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;text-shadow:0 1px 3px #000}
+.aw-t b{display:block;font:700 21px/1.2 var(--serif)}.aw-t i{display:block;margin-top:3px;font:400 14px/1.3 var(--sans);color:#e2cfa2}
+.aw-h{position:relative;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;color:#f3e2b6!important;font:500 15px/1.3 var(--sans);min-height:44px;padding:6px 16px;opacity:0;transition:opacity .3s;pointer-events:none}
+#award.read .aw-t{opacity:1;transform:none}#award.read .aw-h{opacity:1;animation:awhint 2.4s ease-in-out .8s infinite}
+@keyframes awhint{50%{opacity:.55}}
+.aw-fly{position:relative;width:var(--cw);flex:0 1 auto;min-height:0;transform-style:preserve-3d;will-change:transform;z-index:2;display:flex}
+.aw-idle,.aw-tilt{position:relative;width:100%;transform-style:preserve-3d;display:flex;min-height:0}
+#award.read .aw-idle{animation:awidle 6.5s ease-in-out infinite}
+@keyframes awidle{0%,100%{transform:translateY(0) rotateZ(0)}30%{transform:translateY(-2.5px) rotateZ(.28deg)}70%{transform:translateY(2px) rotateZ(-.24deg)}}
+.aw-f,.aw-b{backface-visibility:hidden;-webkit-backface-visibility:hidden}.aw-f{width:100%;display:flex;min-height:0}.aw-f .bcard{width:100%;max-height:none;overflow:hidden;box-shadow:0 0 0 1.6px #1b0e0c,0 0 0 4px #d6a748,0 0 0 5.4px #1b0e0c,0 0 0 6.6px #8a6423,0 22px 46px rgba(0,0,0,.7)}
+.aw-b{position:absolute;inset:0;transform:rotateY(180deg);border-radius:9px;background:radial-gradient(circle at 50% 45%,#5c2c21,#190b09 74%);box-shadow:0 0 0 1.6px #1b0e0c,0 0 0 4px #d6a748,0 0 0 5.4px #1b0e0c,0 0 0 6.6px #8a6423;display:flex;align-items:center;justify-content:center}
+.aw-b::before{content:"";position:absolute;inset:13px;border:1.5px solid #c9973a;box-shadow:inset 0 0 0 4px #1b0e0c,inset 0 0 0 5px rgba(201,151,58,.55)}
+.aw-b b{width:58%;aspect-ratio:1;background:var(--m-gold) 50%/100% no-repeat;display:flex;align-items:center;justify-content:center;font:900 calc(var(--cw)*.23)/1 var(--kanji);color:#7a130f}
+.aw-d{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:radial-gradient(#fff3c8,#e0a94a 60%,rgba(224,169,74,0));pointer-events:none;z-index:1}
+.aw-old{position:fixed;inset:0;z-index:30;pointer-events:none;background:rgba(12,6,5,0);opacity:0;transition:opacity .3s}
+body.awarding #coach,body.awarding #nsayp{visibility:hidden}
+.gcard.await>*{opacity:0}.gcard.await{background:rgba(242,208,122,.07)!important;box-shadow:inset 0 0 0 1.5px rgba(242,208,122,.45)!important}
+.gcard.aw-hit{animation:awhit .55s cubic-bezier(.2,.8,.3,1)}#grip.aw-hit b{animation:awhit .55s cubic-bezier(.2,.8,.3,1);display:inline-block}
+@keyframes awhit{0%{transform:scale(1.14);filter:brightness(1.55)}55%{transform:scale(.97)}100%{transform:none;filter:none}}
+.fx-mc{position:absolute;left:-36px;top:-26px;width:72px;border-radius:5px;overflow:hidden;background:#f5e8c8;box-shadow:0 0 0 1.4px #1b0e0c,0 0 0 3px #d6a748,0 0 0 4px #1b0e0c,0 8px 14px rgba(0,0,0,.5)}
+.fx-mc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.fx-mc b{display:block;height:16px;border-top:4px solid var(--band)}
+/* живой рисунок поверх обычного */
+.c-art canvas.live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .35s}.c-art canvas.live.in{opacity:1}
+.c-art .slip,.c-art .cnt{z-index:1}.bcard .c-art img.ph{transform:scale(1.058)}.bcard .c-art img.ph~.slip{display:none}
+/* .fit* ставит awardFit, когда текст не помещается */
+#award .bcard.fit1 .txt{font-size:14.6px;line-height:1.33;margin-bottom:8px}#award .bcard.fit1 :is(.when,.note){font-size:12.6px;line-height:1.35}#award .bcard.fit1 h2{font-size:19.5px;margin-bottom:0}#award .bcard.fit1 .type{margin-bottom:5px}
+#award .bcard.fit2 .txt{font-size:14px}#award .bcard.fit2 .c-art{min-height:74px}#award .bcard.fit3 .note{display:none}
+@media (max-height:500px) and (min-aspect-ratio:1/1){#award{gap:6px;--cw:min(74vw,600px)}#award .bcard .txt{font-size:14.5px;margin-bottom:7px}#award .bcard .when{font-size:12.5px;padding-top:6px}#award .bcard h2{font-size:19px}#award .bcard .type{margin-bottom:5px}.aw-t b{font-size:17px}.aw-t i{display:none}.aw-h{min-height:34px}}
+@media (prefers-reduced-motion:reduce){#award.read .aw-idle,#award.read .aw-h{animation:none}}
+
 /* --- разбор раунда --- */
 #prompt.review{padding:0;border:1.5px solid var(--ink);box-shadow:none;background:var(--light);overflow:hidden;margin-bottom:7px}
 .rv{color:var(--ink)}
@@ -3932,8 +3968,8 @@ const Art = (() => {
     return (cache[id] = API.tint(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs><g stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`)); // API.tint — краски облика (ui/01_look.js)
   }
   const uris = {};
-  const uri = id => { id = String(id || '').replace(/^(obj|card):/, ''); if (!A[id]) return ''; return uris[id] || (uris[id] = 'data:image/svg+xml,' + encodeURIComponent(card(id)).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'").replace(/%2C/g, ',')); };
-  const pic = (id, cls) => (A[String(id || '').replace(/^(obj|card):/, '')] ? `<img class="${cls || 'art'}" src="${uri(id)}" alt="" draggable="false">` : '');
+  const uri = (id, big) => { id = String(id || '').replace(/^(obj|card):/, ''); if (!A[id]) return ''; const ph = API.photo(id, big); if (ph) return ph; return uris[id] || (uris[id] = 'data:image/svg+xml,' + encodeURIComponent(card(id)).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'").replace(/%2C/g, ',')); };
+  const pic = (id, cls, big) => (A[String(id || '').replace(/^(obj|card):/, '')] ? `<img class="${cls || 'art'}${API.photo(String(id).replace(/^(obj|card):/, '')) ? ' ph' : ''}" src="${uri(id, big)}" alt="" draggable="false">` : '');
   const crestIn = (clan, fg, bg) => (crestP[clan] ? crestP[clan](fg, bg) : '');
   function crestSvg(clan, size, o) {
     if (!crestP[clan]) return '';
@@ -3942,7 +3978,8 @@ const Art = (() => {
     const col = o.bg || (typeof Engine !== 'undefined' ? Engine.CLANS[clan].color : '#444');
     return `<svg class="${cls}" viewBox="0 0 100 100"${sz} aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${col}"/><circle cx="50" cy="50" r="46" fill="none" stroke="#fbf5e6" stroke-opacity=".55" stroke-width="2"/><g transform="translate(9 9) scale(.82)">${crestIn(clan, o.fg || '#fbf5e6', col)}</g></svg>`;
   }
-  const API = { tint: s => s, card, pic, uri, crest: crestSvg, crestIn, scene: w => (A.$scene ? A.$scene(w) : ''), ids: () => Object.keys(A).filter(k => k[0] !== '$') };
+  const API = { tint: s => s, photo: () => '', // photo — рисунок из cards.js вместо чертежа (ui/63_live.js)
+     card, pic, uri, crest: crestSvg, crestIn, scene: w => (A.$scene ? A.$scene(w) : ''), ids: () => Object.keys(A).filter(k => k[0] !== '$') };
   return API;
 })();
 if (typeof module !== 'undefined') module.exports = Art;
@@ -4339,7 +4376,7 @@ function spareAction(st, p) {
 }
 function scheduleBots() {
   stopBots();
-  const st = App.st; if (!st || st.phase === 'over' || App.ui.review) return;
+  const st = App.st; if (!st || st.phase === 'over' || App.ui.review || (Award.on && App.mode === 'local')) return; // по сети ботов ведём и с картой на экране: остальные ждут
   const pend = E.pending(st);
   const botP = pend.players.find(p => st.players[p].bot);
   if (botP === undefined) return;
@@ -4407,7 +4444,7 @@ function renderHome() {
       <div class="htiles">${tile('local', 'Игра с ботами', H_IC.bots)}${tile('create', 'Создать комнату', H_IC.room)}${tile('join', 'Войти по&nbsp;коду', H_IC.code)}</div>
       <div class="h2 ln tri"><button data-adv="tut">${Icons.ui('star', 15)}<span>Обучение</span></button><button data-a="rules">${Icons.ui('book', 15)}<span>Правила</span></button><button data-a="acct" class="${Acct.me ? 'in' : ''}">${H_IC.user}<span>${Acct.me ? esc(Acct.me.login) : 'Вход'}</span></button></div>
       ${instBtn() || pushHome()}
-      <p class="hver">Версия: 30 декабря, 22:15 <button data-a="server">Сервер</button></p>
+      <p class="hver">Версия: 31 декабря, 16:48 <button data-a="server">Сервер</button></p>
     </nav></div>`;
   H.onclick = (ev) => {
     const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -5889,7 +5926,7 @@ function clockLeft() { // секунд осталось
   const lim = clockOn(); if (!lim || !clockWho().length) return null;
   if (App.mode === 'online') { const L = Room.L; if (!L || !L.started) return null; const extra = L.turnId && L.turnId === Room.resId ? CLOCK.review : 0; return lim + extra - (Net.now() - netT(L.turnT)) / 1000; }
   const k = clockKey(), now = Date.now(); if (Clock.key !== k) { Clock.key = k; Clock.used = 0; }
-  const stop = document.hidden || show.cur !== 'game' || App.ui.review || Guide.cur || Clock.hold;
+  const stop = document.hidden || show.cur !== 'game' || App.ui.review || Award.on || Guide.cur || Clock.hold;
   if (!stop && Clock.at) Clock.used += Math.min(1500, now - Clock.at); Clock.at = now;
   return lim - Clock.used / 1000;
 }
@@ -5899,7 +5936,7 @@ function clockTick() {
   const left = clockLeft(), lim = clockOn(), mine = left != null && clockMine(); Clock.left = left;
   clockShow(left, lim, mine); if (left == null) { clockBar(null); return; }
   if (mine) {
-    if (left <= CLOCK.show && App.ui.review && App.mode === 'online') { endReview(); toast('Ваш ход: осталось ' + clockTxt(left)); }
+    if (left <= CLOCK.show && (App.ui.review || Award.on) && App.mode === 'online') { if (Award.on) awardFinish(); else endReview(true); toast('Ваш ход: осталось ' + clockTxt(left)); }
     if (left <= CLOCK.show) clockPlan(); else if (Clock.plan && Clock.step !== App.st.step) clockDrop();
     clockBar(left <= CLOCK.show ? left : null);
     const s = Math.ceil(left); if (s <= CLOCK.tick && s > 0 && s !== Clock.beep && !document.hidden) { Clock.beep = s; Sfx.play('tap', { v: s < 4 ? 1.5 : 0.9 }); }
@@ -7762,7 +7799,7 @@ function renderPanel() {
 function renderCards() {
   const K = $('#cards'); setHtml(K, cardsHtml());
   K.classList.toggle('many', K.childElementCount > 3);
-  const n = myCards().filter(c => c.id !== 'terrs' && c.count !== 0).length, pn = myCards().filter(c => cardPlayable(c.id)).length;
+  const n = myCards().filter(c => c.id !== 'terrs' && c.count !== 0 && !Award.wait.has(c.go)).length, pn = myCards().filter(c => cardPlayable(c.id)).length;
   $('#gript').innerHTML = pn ? `Карты <b>можно: ${pn}</b>` : `Карты <b class="q">${n}</b>`;
   $('#grip').classList.toggle('hot', pn > 0);
   traySize();
@@ -7960,11 +7997,11 @@ function myCards() {
   out.push(cardData('terrs'));
   return out;
 }
-const artHtml = d => (d.id === 'terrs' ? `<span class="tgrid">${E.TERR_ORDER.map(t => { const c = terrState(App.st, t); return `<i style="background:${TERRS[t].fill}">${c.ctrl !== null ? Art.crest(App.st.players[c.ctrl].clan) : ''}</i>`; }).join('')}</span>` : Art.pic(d.art)) + (CSLIP[d.art] ? `<span class="slip">${CSLIP[d.art].split('').map(k => `<i>${k}</i>`).join('')}</span>` : '');
+const artHtml = (d, big) => (d.id === 'terrs' ? `<span class="tgrid">${E.TERR_ORDER.map(t => { const c = terrState(App.st, t); return `<i style="background:${TERRS[t].fill}">${c.ctrl !== null ? Art.crest(App.st.players[c.ctrl].clan) : ''}</i>`; }).join('')}</span>` : Art.pic(d.art, '', big)) + (CSLIP[d.art] ? `<span class="slip">${CSLIP[d.art].split('').map(k => `<i>${k}</i>`).join('')}</span>` : '');
 function cardsHtml() {
   return myCards().map(d => {
     const play = cardPlayable(d.id), spent = d.count === 0;
-    return `<button class="gcard ${play ? 'play' : ''} ${spent ? 'spent' : ''} ${d.dark ? 'dark' : ''}" data-card="${d.id}" style="--band:${d.band}" aria-label="${esc(d.title + '. ' + d.owner)}">
+    return `<button class="gcard ${play ? 'play' : ''} ${spent ? 'spent' : ''} ${d.dark ? 'dark' : ''}${Award.wait.has(d.go) ? ' await' : ''}" data-card="${d.id}" style="--band:${d.band}" aria-label="${esc(d.title + '. ' + d.owner)}">
       <span class="c-art">${artHtml(d)}${d.count > 1 ? `<span class="cnt">×${d.count}</span>` : ''}${d.mark ? `<span class="cnt ok">${Icons.ui('check', 12)}</span>` : ''}</span>
       <span class="ttl">${shy(d.title)}</span><span class="sub">${play ? '<b>Сыграть</b>' : spent ? SPENT[d.id] || 'сыграна' : esc(d.sub || (d.dark ? 'Тень' : CLANS[CARDS[d.go] && CARDS[d.go].terr] ? CLANS[CARDS[d.go].terr].name : d.owner))}</span></button>`;
   }).join('');
@@ -7974,7 +8011,7 @@ function onCardsClick(ev) { if (Date.now() < App.calm && !window.RK_FAST) return
 /* --- крупный просмотр: лента карт, листается пальцем, стрелками и клавишами --- */
 function cardFace(d, note) {
   return `<article class="bcard ${d.dark ? 'dark' : ''}" style="--band:${d.band}">
-    <div class="c-art">${artHtml(d)}${d.count != null ? `<span class="cnt">${d.count ? 'осталось ' + d.count : SPENT[d.id]}</span>` : ''}${d.pts ? `<span class="cnt pts">${d.pts}${Icons.ui('star', 14)}</span>` : ''}</div>
+    <div class="c-art">${artHtml(d, true)}${d.count != null ? `<span class="cnt">${d.count ? 'осталось ' + d.count : SPENT[d.id]}</span>` : ''}${d.pts ? `<span class="cnt pts">${d.pts}${Icons.ui('star', 14)}</span>` : ''}</div>
     <div class="bc-body"><h2>${esc(d.title)}</h2><div class="type"><i></i>${esc(d.owner)}</div><p class="txt">${d.text || ''}</p>
     ${d.prog ? `<div class="prog ${d.prog.met ? 'ok' : ''}"><b>${d.prog.met ? 'Сейчас выполняется' : 'Пока не выполнена'}</b>${objRows(d.prog)}${d.prog.note ? `<p>${esc(d.prog.note)}</p>` : ''}</div>` : ''}
     <p class="when">${d.when || ''}</p>${note ? `<p class="when note">${note}</p>` : ''}</div></article>`;
@@ -7993,7 +8030,7 @@ function cardDeck(list, idx, back) { // back — куда вернуться п�
     box.querySelectorAll('.cv-dots i').forEach((n, i) => n.classList.toggle('on', i === cur));
     const [a, b] = box.querySelectorAll('[data-nav]'); const at = document.activeElement; if (a) { a.disabled = cur === 0; b.disabled = cur === list.length - 1; }
     if (at && at.disabled) box.focus({ preventScroll: true }); // погасшая кнопка теряет фокус, а с ним и стрелки клавиатуры
-    slides.forEach((s, i) => s.classList.toggle('cur', i === cur));
+    slides.forEach((s, i) => s.classList.toggle('cur', i === cur)); Live.show($('.c-art', slides[cur]), x.d.art);
   };
   const go = (i, smooth) => { i = Math.max(0, Math.min(list.length - 1, i)); want = i; const s = slides[i]; tr.scrollTo({ left: s.offsetLeft - (tr.clientWidth - s.offsetWidth) / 2, behavior: smooth && !window.RK_FAST && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); if (!smooth) { cur = i; foot(); } };
   tr.ontouchstart = tr.onwheel = () => { want = null; };
@@ -8025,6 +8062,109 @@ function terrCards(t, c, back) {
   const s = terrState(seenSt(), t), ids = s.card ? [s.card] : s.may;
   cardDeck(ids.map(k => ({ d: cardData('card:' + k), note: cardTip({ go: k }), foot: `<span>${s.used ? 'Карта уже сыграна.' : s.holder !== null ? 'Карта у клана ' + CLANS[App.st.players[s.holder].clan].name + '.' : 'Здесь лежит одна из двух карт. Какая именно, узнает тот, кто займёт весь регион.'}</span>` })), Math.max(0, ids.indexOf(c)), back);
 }
+
+/* ---------------- Живые карточки ----------------
+   Рисунок (cards/<id>.webp) и маски движения (cards/<id>_m.png, делает tools/live_masks.py) оживляет WebGL:
+   вода ходит, ткань и пламя колышутся, дым поднимается, туман плывёт, огни мерцают, золото бликует при наклоне.
+   Live.mount(куда, id, {img, mask}) -> {tilt(x, y), stop(), draw(t)}; на устройстве без WebGL остаётся обычный рисунок. */
+const Live = (() => {
+  // сила: вода, ткань, дым, облака, свет, тело; body: 0 — качается на волне, 1 — дышит вокруг точки, 2 — машет хвостами; искры: сколько и какие
+  const CFG = {
+    pirates: { k: [1, 1, 1, 0.5, 0.9, 1], body: 0, c: [0.5, 0.82], sp: ['ember', 26, [[0.02, 0.62, 0.26], [0.74, 0.62, 0.24]]] },
+    kami: { k: [0, 1.1, 0, 1, 0.5, 1], body: 2, c: [0.5, 0.6], sp: ['spirit', 20, [[0.05, 0.95, 0.9]]] },
+    battlefield: { k: [0, 1, 1, 0.55, 0.5, 0], body: 1, c: [0.5, 0.6], au: 0.5, lazy: 0.55, sp: ['ember', 34, [[0, 0.98, 1]]] },
+    fear: { k: [0, 1, 1.25, 0, 1.25, 1], body: 1, c: [0.5, 0.42], sp: ['ash', 26, [[0, 1, 1]]] },
+    harbor: { k: [1, 0.8, 0, 0.5, 1, 0.8], body: 0, c: [0.5, 0.76], sp: ['spirit', 12, [[0.05, 0.8, 0.9]]] },
+    harvest: { k: [0, 0.95, 0, 0.5, 0.7, 0], body: 1, c: [0.5, 0.6], lazy: 0.7, sp: ['spirit', 26, [[0, 0.95, 1]]] },
+    rebellion: { k: [0, 1.05, 1, 0.5, 0.9, 0.7], body: 0, c: [0.5, 0.85], sp: ['ember', 40, [[0, 0.85, 1], [0.35, 0.5, 0.4]]] },
+    shrine: { k: [0.8, 0.8, -1.5, 0.9, 1, 0], body: 1, c: [0.5, 0.6], sp: ['spirit', 16, [[0, 0.95, 1]]] }, // k дыма меньше нуля: водопад течёт вниз
+    flat: { k: [0, 0, 0, 0, 0, 0], body: 1, c: [0.5, 0.5], au: 0.4, sp: ['ash', 16, [[0, 1, 1]]] }, // прежний рисунок: масок нет, только блик, искры и наклон
+  };
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision highp float;varying vec2 v;uniform sampler2D T,M;uniform float t,B,A,Z,W;uniform vec2 L,C,R,F;uniform float K[6];
+  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  vec3 m(float k,vec2 u){u=clamp(u,vec2(.004),vec2(.996));return texture2D(M,vec2((u.x+k)/3.,u.y)).rgb;}
+  void main(){
+    vec2 u=(v-.5)*W*F+.5; // F — обрезка под рамку, чтобы рисунок не сплющивался
+    float dp=m(2.,u).r;u+=L*(dp-.35)*.034;          // наклон: ближнее сдвигается сильнее дальнего
+    vec3 a=m(0.,u),b=m(1.,u);vec2 d=vec2(0.);float near=smoothstep(.72,1.,u.y);
+    // вода: крупная волна и мелкая рябь, ближе к зрителю сильнее
+    d+=a.r*K[0]*vec2(sin(u.y*26.+t*1.1)*.0032+sin(u.x*17.-t*1.5)*.0022,sin(u.x*13.+t*1.35+u.y*9.)*(.0042+.0085*near)+sin(u.x*31.-t*2.1+u.y*17.)*.0021);
+    // ткань и пламя
+    float w=n(vec2(u.x*7.*Z-t*1.5,u.y*5.*Z+t*.35))-.5,w2=(n(vec2(u.x*15.-t*2.6,u.y*11.-t*.8))-.5)*(Z*2.-1.); // Z < 1 — волна длиннее и спокойнее
+    d+=a.g*K[1]*vec2(w*.02+w2*.008,w2*.014+w*.007);
+    // тело: качка, дыхание или хвосты
+    vec2 q=u-C;if(B<.5){float r=sin(t*.9)*.016;d+=b.b*K[5]*(vec2(-q.y,q.x*.75)*r+vec2(0.,sin(t*1.35)*.0058));}
+    else if(B<1.5){d-=b.b*K[5]*q*(.5+.5*sin(t*1.15))*.034;}
+    else d+=b.b*K[5]*vec2(sin(t*1.05+u.y*5.)*.0125,cos(t*.85+u.x*6.)*.0085);
+    // дым вверх и туман вбок: две сдвинутые фазы, чтобы течение не прерывалось
+    vec2 fl=a.b*K[2]*vec2((n(u*6.+t*.12)-.5)*.055,.05)+b.r*K[3]*vec2(-.03,(n(u*4.+9.)-.5)*.01);
+    float f1=fract(t*.16),f2=fract(t*.16+.5),mx=abs(f1*2.-1.);
+    vec3 c=mix(texture2D(T,u+d+fl*(f1-.5)).rgb,texture2D(T,u+d+fl*(f2-.5)).rgb,mx);
+    // огни мерцают
+    float g=b.g*K[4],fk=.55+.45*n(vec2(t*3.1,u.x*9.))+.25*sin(t*2.2+u.y*7.);c+=c*g*(fk-.45)*1.05+vec3(1.,.5,.14)*g*g*max(0.,fk-.5)*.22;
+    // золото: широкий блик ходит при наклоне, крупинки вспыхивают
+    float au=A*smoothstep(.1,.34,min(c.r,c.g*1.18)-c.b*1.12)*smoothstep(.2,.55,c.r);
+    float s=dot(v-.5,normalize(vec2(1.,.55)))+L.x*.62+L.y*.35,bl=exp(-pow(s*3.4,2.)),b2=exp(-pow((s-.62)*6.,2.))*.5;
+    vec2 gp=floor(v*R/2.4);float gr=h(gp),tw=smoothstep(.955,1.,gr)*(.5+.5*sin(t*2.4+gr*400.+L.x*16.));
+    c+=au*(vec3(1.,.8,.44)*(bl+b2)*(.2+.3*n(v*R/5.))+vec3(1.,.9,.62)*tw*(.18+.75*bl));
+    c+=a.r*K[0]*smoothstep(.16,.5,c.r)*vec3(.55,.42,.2)*pow(max(0.,sin(u.x*38.+u.y*60.+t*1.9)*sin(u.x*21.-t*1.2)),3.)*.8; // отблеск на гребнях
+    vec2 e=v-.5;c*=1.-dot(e,e)*.42;gl_FragColor=vec4(c,1.);}`;
+  const SP = { ember: ['255,150,48', 0.9, -0.05], spirit: ['255,222,150', 0.6, -0.018], ash: ['214,176,96', 0.45, 0.014] };
+  let dots = {};
+  const dot = col => dots[col] || (dots[col] = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,248,224,1)'); r.addColorStop(0.18, `rgba(${col},.95)`); r.addColorStop(0.45, `rgba(${col},.28)`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; })());
+  const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  // искры, огоньки, пепел: место зависит только от времени, поэтому кадр можно нарисовать для любого t
+  function sparks(g, w, h, cfg, t, L, fx, fy) {
+    const [kind, num, zones] = cfg.sp, [col, a0, vy] = SP[kind], im = dot(col); g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < num; i++) {
+      const life = 5 + rnd(i) * 6, ph = t / life + rnd(i + 50), k = Math.floor(ph), f = ph - k, z = zones[i % zones.length], s = i * 13 + k * 7, near = rnd(s + 3);
+      const x = z[0] + rnd(s) * z[2] + Math.sin(t * (0.5 + rnd(i + 9)) + i) * 0.018 + f * 0.05 * (rnd(s + 5) - 0.3) + L[0] * near * 0.05, y = (kind === 'ash' ? rnd(s + 1) : z[1] - rnd(s + 1) * 0.3) + vy * f * life * (0.6 + near) + L[1] * near * 0.04;
+      const r = w * (0.004 + near * near * 0.012) * (kind === 'spirit' ? 1.25 : 1); g.globalAlpha = a0 * Math.sin(Math.PI * f) * (0.55 + 0.45 * Math.sin(t * 5 + i * 3)); g.drawImage(im, ((x - 0.5) / fx + 0.5) * w - r, ((y - 0.5) / fy + 0.5) * h - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+  }
+  const pic = src => typeof src !== 'string' ? src : src.startsWith('svg:') ? raster(src.slice(4)) : new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  function mount(el, id, src, o = {}) {
+    const cfg = CFG[src.mask ? id : 'flat'] || CFG.flat, cv = document.createElement('canvas'), ov = document.createElement('canvas'); let gl = null, U = {}, raf = 0, dead = false, L = [0, 0], G = [0, 0], held = 0, t0 = performance.now(), w = 0, h = 0;
+    cv.className = ov.className = 'live'; const og = ov.getContext('2d');
+    const size = () => { const r = el.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2) * (o.scale || 1); w = Math.max(2, Math.round((el.clientWidth || r.width) * k)); h = Math.max(2, Math.round((el.clientHeight || r.height) * k)); if (cv.width !== w || cv.height !== h) { cv.width = ov.width = w; cv.height = ov.height = h; } };
+    const draw = t => { if (!gl) return; size(); gl.viewport(0, 0, w, h); gl.uniform1f(U.t, t); gl.uniform2f(U.L, L[0], L[1]); const ar = w / h / (4 / 3), fx = Math.min(1, ar), fy = Math.min(1, 1 / ar); gl.uniform2f(U.R, w, h); gl.uniform2f(U.F, fx, fy); gl.drawArrays(gl.TRIANGLES, 0, 3); sparks(og, w, h, cfg, t, L, fx, fy); };
+    const loop = now => { if (dead) return; raf = requestAnimationFrame(loop); if (document.hidden || !el.isConnected) return; const t = (now - t0) / 1000; if (now - held > 1400) G = [Math.sin(t * 0.55) * 0.55, Math.sin(t * 0.41 + 1) * 0.4]; L = L.map((x, i) => x + (G[i] - x) * 0.09); if (o.onTilt) o.onTilt(L); draw(t); };
+    const ready = Promise.all([pic(src.img), src.mask ? pic(src.mask) : null]).then(([img, mask]) => {
+      if (dead) return; gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: !!o.still, powerPreference: 'low-power' }); if (!gl) return;
+      const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      [img, mask].forEach((im, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0])); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
+      for (const k of ['T', 'M', 't', 'B', 'A', 'Z', 'W', 'L', 'C', 'R', 'F', 'K']) U[k] = gl.getUniformLocation(p, k); gl.uniform1i(U.T, 0); gl.uniform1i(U.M, 1); gl.uniform1f(U.B, cfg.body); gl.uniform1f(U.A, cfg.au || 1); gl.uniform1f(U.Z, cfg.lazy || 1); gl.uniform1f(U.W, src.mask ? 0.945 : 0.985); gl.uniform2f(U.C, cfg.c[0], cfg.c[1]); gl.uniform1fv(U.K, cfg.k);
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; cv.remove(); ov.remove(); }); draw(0); el.append(cv, ov); requestAnimationFrame(() => { cv.classList.add('in'); ov.classList.add('in'); }); if (!o.still) raf = requestAnimationFrame(loop);
+    }).catch(e => { console.warn('живая карточка', id, e.message || e); });
+    return { ready, draw, set(x, y) { L = [x, y]; }, tilt(x, y) { G = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))]; held = performance.now(); }, stop() { dead = true; cancelAnimationFrame(raf); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } cv.remove(); ov.remove(); } };
+  }
+  // прежний рисунок — вектор; текстуре нужны точки
+  const raster = uri => pic(uri).then(i => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(i, 0, 0, 960, 720); return c; });
+  // оживить рисунок карты в рамке .c-art; null — нельзя или не нужно
+  function art(el, id, o) {
+    id = String(id || '').replace(/^(obj|card):/, ''); if (!el || window.RK_FAST || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
+    const ph = (window.RK_CARDS || {})[id]; if (ph) return mount(el, id, { img: ph.i, mask: ph.m }, o);
+    const src = Art.svg(id); return src ? mount(el, id, { img: src }, o) : null;
+  }
+  // просмотр карт: живёт только та, что сейчас по центру
+  let cur = null, at = null, tm = 0;
+  function show(el, id) { if (el && el === at) return; clearTimeout(tm); if (cur) cur.stop(); cur = null; at = el; if (el) tm = setTimeout(() => { if (at !== el || !el.isConnected) return; cur = art(el, id); }, 260); }
+  addEventListener('pointermove', ev => { if (!cur || !at) return; const r = at.getBoundingClientRect(); if (r.width) cur.tilt(((ev.clientX - r.left) / r.width - 0.5) * 1.6, ((ev.clientY - r.top) / r.height - 0.5) * 1.6); }, { passive: true });
+  return { mount, art, show, has: id => !!CFG[id], ids: Object.keys(CFG) };
+})();
+/* Рисунки карт лежат отдельным файлом cards.js рядом с index.html и грузятся после заставки. Нет файла — остаются прежние рисунки. */
+Art.photo = (id, big) => { const c = (window.RK_CARDS || {})[id]; return c ? (big ? c.i : c.s) : ''; };
+Art.svg = id => { const s = Art.card(id); return s ? 'svg:data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg width="960" height="720" ')) : ''; };
+function loadCards() {
+  if (window.RK_CARDS || loadCards.on) return; loadCards.on = true; const s = document.createElement('script'); s.src = 'cards.js?v=57e83608'; s.async = true;
+  s.onload = () => { if (App.st && show.cur === 'game') renderPanel(); }; s.onerror = () => { s.remove(); }; document.head.appendChild(s);
+}
+setTimeout(loadCards, 900);
 
 /* ---------------- Зачем нужна карта и как играть за клан: по одной живой фразе ---------------- */
 const CARD_TIP = {
@@ -8162,7 +8302,7 @@ function modalOpen(html, o) {
 }
 function modalShut() {
   const m = $('#modal'); if (!m.classList.contains('on')) return;
-  m.classList.remove('on');
+  m.classList.remove('on'); Live.show(null);
   if (Dlg.from && Dlg.from.isConnected && Dlg.from.focus) Dlg.from.focus({ preventScroll: true });
   Dlg.from = null;
 }
@@ -8295,6 +8435,121 @@ function openMenu() {
   };
   Bus.emit('menu', { el: $('#menux') }); // другие модули добавляют переключатели в .mset и переходы в .mgame
 }
+
+/* ---------------- Карта за регион: прилетает с карты, её читают, она уходит в руку ----------------
+   Разбор раунда закрыли -> карта поднимается из своего региона рубашкой вверх, переворачивается и встаёт по центру. Сама почти неподвижна,
+   живёт только рисунок. Касание в любом месте или смахивание — и она улетает в «Карты» на своё место. Пока карта на экране, боты и часы ждут. */
+const Award = { on: false, list: [], wait: new Set(), n: 0, all: 0, cur: null, done: null, live: null };
+// карты, что достались мне по итогам раунда и всё ещё мои
+function awardAdd(res) {
+  if (App.spectator || App.st.phase === 'over' || (window.RK_FAST && !window.RK_AWARD)) return;
+  for (const c of res.claims) { const t = App.st.terr[c.terr]; if (c.p === App.me && t.holder === App.me && !t.used && !Award.list.includes(c.terr)) Award.list.push(c.terr); }
+}
+function awardRun(done) {
+  Award.list = Award.list.filter(t => App.st.terr[t].holder === App.me && !App.st.terr[t].used);
+  if (!Award.list.length || document.hidden || show.cur !== 'game') { Award.list = []; Award.on = false; done(); return; }
+  Award.on = true; Award.done = done; Award.all = Award.list.length; Award.n = 0; Award.wait = new Set(Award.list.map(t => App.st.terr[t].card));
+  fxBanDrop(); renderCards(); if (!isWide()) setTray(true);
+  const d = document.createElement('div'); d.id = 'award'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.tabIndex = -1;
+  d.innerHTML = '<div class="aw-glow"></div><p class="aw-t"></p><div class="aw-fly"></div><button type="button" class="aw-h"></button>'; $('#game').appendChild(d); document.body.classList.add('awarding');
+  awardBind(d); requestAnimationFrame(() => d.classList.add('on')); awardNext();
+}
+function awardNext() {
+  const box = $('#award'), t = Award.list.shift(); if (!box) return; if (!t) { awardEnd(); return; }
+  const id = App.st.terr[t].card, d = cardData('card:' + id), T = TERRS[t]; Award.n++; Award.cur = { t, id, ready: false, gone: false };
+  box.setAttribute('aria-label', 'Ваша карта: ' + d.title); box.style.setProperty('--band', T.fill);
+  $('.aw-t', box).innerHTML = `<b>${T.shadow ? 'Весь регион ваш' : esc(T.name) + ' теперь ваши'}</b><i>${Award.all > 1 ? `Карта ${Award.n} из ${Award.all}` : 'Вы получаете карту региона'}</i>`;
+  $('.aw-h', box).innerHTML = 'Нажмите, чтобы взять в руку';
+  const fly = $('.aw-fly', box); fly.innerHTML = `<div class="aw-idle"><div class="aw-tilt"><div class="aw-f">${cardFace(d, cardTip(d))}</div><div class="aw-b"><b class="kj">戦</b></div></div></div>`;
+  box.classList.remove('read'); box.focus({ preventScroll: true }); awardFit($('.bcard', fly));
+  Award.live = Live.art($('.c-art', fly), d.art, { onTilt: v => { const e = $('.aw-tilt', box); if (e) e.style.transform = `rotateX(${(-v[1] * 3.2).toFixed(2)}deg) rotateY(${(v[0] * 4.2).toFixed(2)}deg)`; } });
+  const cur = Award.cur, land = () => { if (Award.cur !== cur || cur.ready) return; cur.ready = true; box.classList.add('read'); Sfx.play('coin'); fxBuzz(14); awardDust(fly, 16); };
+  if (fxOff()) { land(); return; }
+  Sfx.play('card'); const from = awardFrom(t), r = fly.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (const q of E.TERR_PROVS[t]) fxRing(C(q), { c: '#f2d07a', r0: 14, r1: 58, w: 5, dur: 720 });
+  cur.a = awardArc(fly, { x: from[0] - cx, y: from[1] - cy, s: 0.13, ry: -180, rz: -14 }, { x: 0, y: 0, s: 1, ry: 0, rz: 0 }, 1150, 0.22, k => 1 - Math.pow(1 - k, 2.6)); cur.a.onfinish = land;
+}
+// длинный текст на невысоком экране: сначала мельче, потом ниже рисунок, в крайнем случае без «Зачем»
+function awardFit(c) {
+  if (!c) return; const over = () => c.scrollHeight > c.clientHeight + 1; for (const k of ['fit1', 'fit2', 'fit3']) { if (!over()) return; c.classList.add(k); }
+}
+// другая карта в той же раме — для проверки текста на всех размерах (tests/award_test.js)
+function awardFace(id, live) { const f = $('#award .aw-f'), d = cardData('card:' + id); f.innerHTML = cardFace(d, cardTip(d)); awardFit($('.bcard', f)); if (live) { if (Award.live) Award.live.stop(); Award.live = Live.art($('.c-art', f), d.art, {}); } }
+// откуда вылетает: середина региона на экране, но не за краем
+function awardFrom(t) {
+  const qs = E.TERR_PROVS[t].map(C), m = fxClient([qs.reduce((s, p) => s + p[0], 0) / qs.length, qs.reduce((s, p) => s + p[1], 0) / qs.length]);
+  return [Math.max(20, Math.min(innerWidth - 20, m[0])), Math.max(20, Math.min(innerHeight - 20, m[1]))];
+}
+// полёт по дуге: bend — насколько дуга выгнута вбок, доля пути
+function awardArc(el, a, b, ms, bend, ease, fade) {
+  const N = 26, K = [], dx = b.x - a.x, dy = b.y - a.y, L = [Math.max(0, -bend) || 0];
+  for (let i = 0; i <= N; i++) {
+    const k = i / N, e = ease(k), o = Math.sin(Math.PI * e) * bend, m = (p) => a[p] + (b[p] - a[p]) * e;
+    K.push({ offset: k, transform: `translate3d(${(a.x + dx * e - dy * o + L[0]).toFixed(1)}px,${(a.y + dy * e + dx * o - Math.abs(o) * 90).toFixed(1)}px,0) scale(${m('s').toFixed(4)}) rotateZ(${m('rz').toFixed(2)}deg) rotateY(${m('ry').toFixed(2)}deg)` });
+    if (fade) K[i].opacity = k > 0.86 ? 1 - (k - 0.86) / 0.14 * 0.9 : 1; // без нужды прозрачность не трогаем: она сплющивает объём, и рубашка не видна
+  }
+  return el.animate(K, { duration: ms, easing: 'linear', fill: 'both' });
+}
+function awardSlot() { const K = $('#cards'), s = K && Award.cur && K.querySelector('[data-card="card:' + Award.cur.id + '"]'); return s; }
+function awardTo() { // место карты в руке; если ряд карт закрыт — его заголовок
+  const s = awardSlot(), K = $('#cards'); if (s) { K.scrollLeft = Math.max(0, s.offsetLeft - K.offsetLeft - (K.clientWidth - s.offsetWidth) / 2); const r = s.getBoundingClientRect(); if (r.width && r.top < innerHeight - 24 && r.bottom > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, el: s }; }
+  const g = $('#grip') || $('#cards'), r = g ? g.getBoundingClientRect() : { left: innerWidth / 2 - 40, width: 80, top: innerHeight - 40, height: 40 }; return { x: r.left + r.width / 2, y: Math.min(innerHeight - 20, r.top + r.height / 2), w: 46, el: g };
+}
+function awardTake(dx, dy) {
+  const box = $('#award'), cur = Award.cur; if (!box || !cur || !cur.ready || cur.gone) return; cur.gone = true; box.classList.remove('read');
+  const fly = $('.aw-fly', box), last = !Award.list.length, id = cur.id;
+  const fin = () => {
+    if (Award.live) { Award.live.stop(); Award.live = null; } fly.innerHTML = ''; fly.getAnimations().forEach(a => a.cancel()); fly.style.transform = '';
+    Award.wait.delete(id); renderCards(); const s = awardSlot(), g = $('#grip'); for (const e of [s, g]) if (e) { e.classList.remove('aw-hit'); void e.offsetWidth; e.classList.add('aw-hit'); }
+    if (!fxOff()) { Sfx.play('place'); fxBuzz(12); } awardNext();
+  };
+  if (last) box.classList.remove('on'); if (fxOff()) { fin(); return; }
+  Sfx.play('fly'); const to = awardTo(), r = fly.getBoundingClientRect(), w = fly.offsetWidth, x0 = r.left + r.width / 2 - (dx || 0), y0 = r.top + r.height / 2 - (dy || 0), way = to.x < x0 ? 1 : -1;
+  const a = awardArc(fly, { x: dx || 0, y: dy || 0, s: 1, ry: 0, rz: 0 }, { x: to.x - x0, y: to.y - y0, s: to.w / w, ry: 0, rz: way * 7 }, 620, way * -0.16, k => (k < 0.16 ? -0.035 * Math.sin(Math.PI * k / 0.16) : Math.pow((k - 0.16) / 0.84, 1.9)), true); a.onfinish = fin;
+  for (let i = 1; i < 7; i++) setTimeout(() => { if (fly.isConnected && fly.firstChild) awardDust(fly, 2, 0.35); }, 160 + i * 65);
+}
+// золотая пыль вокруг карты
+function awardDust(fly, n, k) {
+  if (fxOff()) return; const r = fly.getBoundingClientRect(), box = $('#award'); if (!box) return; k = k || 1;
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('i'), a = Math.random() * 6.28, R = 0.5 + Math.random() * 0.12, x = r.left + r.width / 2 + Math.cos(a) * r.width * R, y = r.top + r.height / 2 + Math.sin(a) * r.height * R, d = (26 + Math.random() * 46) * k; e.className = 'aw-d'; box.appendChild(e);
+    e.animate([{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d + 14}px) scale(.2)`, opacity: 0 }], { duration: 620 + Math.random() * 420, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).onfinish = () => e.remove();
+  }
+}
+function awardBind(box) {
+  let p = null; const fly = () => $('.aw-fly', box);
+  box.addEventListener('pointerdown', ev => { const c = Award.cur; if (!c || c.gone || p) return; ev.preventDefault(); if (!c.ready) { if (c.a) c.a.finish(); return; } p = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, t: Date.now() }; try { box.setPointerCapture(ev.pointerId); } catch (e) {} });
+  box.addEventListener('pointermove', ev => {
+    const r = fly().getBoundingClientRect(); if (Award.live) Award.live.tilt(((ev.clientX - r.left) / r.width - 0.5) * 1.6, ((ev.clientY - r.top) / r.height - 0.5) * 1.6);
+    if (!p || ev.pointerId !== p.id || !Award.cur || Award.cur.gone) return; p.dx = ev.clientX - p.x; p.dy = ev.clientY - p.y;
+    if (Math.hypot(p.dx, p.dy) > 9 || p.on) { if (!p.on) { p.on = true; fly().getAnimations().forEach(a => a.cancel()); } fly().style.transform = `translate3d(${p.dx}px,${p.dy}px,0) rotate(${(p.dx * 0.03).toFixed(2)}deg)`; }
+  });
+  const up = ev => {
+    if (!p || ev.pointerId !== p.id) return; const q = p; p = null; if (ev.type === 'pointercancel') { fly().style.transform = ''; return; }
+    if (!q.on) { awardTake(0, 0); return; }
+    if (Math.hypot(q.dx, q.dy) > 64 || (Math.hypot(q.dx, q.dy) > 24 && Date.now() - q.t < 260)) awardTake(q.dx, q.dy); else { const f = fly(), from = f.style.transform; f.style.transform = ''; f.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.3,1.5,.5,1)' }); }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('click', ev => { ev.stopPropagation(); if (ev.detail === 0) awardTake(0, 0); }); // нажатие с клавиатуры или голосом
+  box.addEventListener('keydown', ev => { if (['Enter', ' ', 'Escape', 'ArrowDown'].includes(ev.key)) { ev.preventDefault(); ev.stopPropagation(); const c = Award.cur; if (c && !c.ready && c.a) c.a.finish(); else awardTake(0, 0); } else if (ev.key === 'Tab') { ev.preventDefault(); $('.aw-h', box).focus(); } });
+}
+function awardEnd() {
+  const done = Award.done; awardDrop(true); if (done) done();
+  const st = App.st, stay = st && E.pending(st).kind === 'cards' && E.pending(st).players.includes(App.me); if (!stay && !isWide()) setTimeout(() => { if (!Award.on && Tray.open) setTray(false); }, 1300); // показали, куда легла, и закрыли ряд
+}
+// убрать всё немедленно: вышли из партии или кончается время хода
+function awardDrop(soft) {
+  if (Award.live) Award.live.stop(); Object.assign(Award, { on: false, list: [], wait: new Set(), cur: null, done: null, live: null }); document.body.classList.remove('awarding');
+  const b = $('#award'); if (b) { b.classList.remove('on'); b.id = ''; b.className = 'aw-old'; if (soft) setTimeout(() => b.remove(), 320); else b.remove(); }
+}
+function awardFinish() { const d = Award.done; if (!Award.on) return; awardDrop(); renderCards(); if (d) d(); }
+Bus.on('leave', () => awardDrop());
+// чужая карта: маленькая, летит от региона к плашке хозяина, пока идёт разбор
+function awardRival(x) {
+  if (!x.card || fxOff() || document.hidden || (x.p === App.me && !App.spectator)) return;
+  const T = TERRS[x.t]; fxFly(`<div class="fx-mc" style="--band:${T.fill}">${Art.pic(x.card)}<b></b></div>`, awardFrom(x.t), () => fxChipXY(x.p), { s0: 1, s1: 0.34, dur: 1050, lift: 54, spin: -16, delay: 160, fade: true, done: () => { Sfx.play('place', { v: 0.6 }); fxChipPop(x.p); } });
+}
+function fxChipPop(p) { const e = $('#players [data-p="' + p + '"]'); if (e && e.animate) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }); }
 
 /* ---------------- Разбор итогов раунда ----------------
    Движок считает раунд мгновенно, а мы показываем его по шагам. Из журнала восстанавливается доска до раскрытия, и по отчёту st.res
@@ -8485,10 +8740,12 @@ function rvAuto() {
   rvAt(ms, function next() { if (document.hidden || $('#modal').classList.contains('on') || Guide.cur) { rvAt(700, next, true); return; } rvGo(rv.i + 1); });
 }
 function rvDrop() { const rv = App.ui.review; if (!rv) return; rvHush(); App.ui.review = null; Fx.orLock = null; const w = $('#mapwrap'); if (w) w.classList.remove('rv-on'); for (const s of ['.rv-ov', '.rv-sb']) { const e = $(s); if (e) e.remove(); } }
-function endReview() {
-  const rv = App.ui.review; if (!rv) return; rvDrop(); fxFlush(); saveRes();
+function endReview(quick) { // quick — время хода кончается, карту региона показывать некогда
+  const rv = App.ui.review; if (!rv) return; if (!quick) awardAdd(rv.res); rvDrop(); fxFlush(); saveRes();
   if (rv.next) { startReview(rv.next); renderHeader(); renderPlayers(); renderTicker(); drawMap(); renderPanel(); return; }
-  renderPanel(); afterUpdate(); if (!App.guest) goHome(520); // сначала панель: от её высоты зависит, как лечь карте
+  const go = () => { renderPanel(); afterUpdate(); if (!App.guest) goHome(520); }; // сначала панель: от её высоты зависит, как лечь карте
+  if (quick || !Award.list.length) { Award.list = []; go(); return; }
+  Award.on = true; renderHeader(); renderPlayers(); renderTicker(); drawMap(); renderPanel(); awardRun(go); // Award.on заранее: пока карта не взята, урок не идёт дальше
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-rv]'), rv = App.ui.review; if (!b || !rv) return; const k = b.dataset.rv;
@@ -8592,7 +8849,7 @@ const RV_PLAY = {
     rvAt(t1 + 720, rvDone);
   },
   terr(s) {
-    s.list.forEach((x, i) => rvAt(420 + i * 420, () => { const row = $('#prompt [data-row="' + i + '"]'); if (row) row.classList.add('on'); if (x.d >= 0) { for (const q of E.TERR_PROVS[x.t]) fxRing(C(q), { c: clanColor(App.st, x.p), r0: 16, r1: 52, w: 5, dur: 640 }); Sfx.play(x.card ? 'card' : 'coin'); } else Sfx.play('page'); }));
+    s.list.forEach((x, i) => rvAt(420 + i * 420, () => { const row = $('#prompt [data-row="' + i + '"]'); if (row) row.classList.add('on'); if (x.d >= 0) { for (const q of E.TERR_PROVS[x.t]) fxRing(C(q), { c: clanColor(App.st, x.p), r0: 16, r1: 52, w: 5, dur: 640 }); Sfx.play(x.card ? 'card' : 'coin'); awardRival(x); } else Sfx.play('page'); }));
     rvAt(420 + s.list.length * 420 + 160, () => { rvShow(s); rvDone(); });
   },
   sum() { rvDone(); },
@@ -9198,7 +9455,7 @@ function fxCardAct(a, live, dl) {
   if (!CARDS[a.card] || (live && !App.st.terr[CARDS[a.card].terr].used)) return;
   const mine = a.p === App.me && !App.spectator, c = fxClan(a.p), T = CARDS[a.card].terr;
   Sfx.play('card'); if (fxOff() || document.hidden) return;
-  const art = Art.card(a.card), txt = fxCardText(a);
+  const art = Art.pic(a.card), txt = fxCardText(a);
   Fx.cards.push({ ms: (mine ? 1500 : 2000) + txt.length * 26, html: `<div class="fx-card" role="status" style="--cc:${c.color};--band:${TERRS[T].fill}"><div class="pic${TERRS[T].shadow ? ' sh' : ''}">${art || `<span class="kj">${TKANJI[T]}</span>`}</div><div class="tx"><i>${mine ? 'Вы играете' : c.name + ' играет'} карту</i><b>${esc(CARDS[a.card].name)}</b><p>${esc(txt)}</p></div><u></u></div>` });
   if (Fx.cards.length > 3) Fx.cards.shift(); fxCardNext();
   if (!live) return;
@@ -9232,14 +9489,14 @@ function fxBanDrop() { Fx.bans = []; if (Fx.ban) { fxStop(Fx.banT); const d = Fx
 const fxMyTurn = () => { const st = App.st; if (!st || App.spectator || !$('#game') || !$('#game').classList.contains('on')) return false; const pd = E.pending(st).players; return pd.length === 1 && pd[0] === App.me; };
 const FX_TODO = { setup: 'Займите провинцию', dragon: 'Верните жетон в запас', cards: 'Карта региона или пас', place: 'Выложите жетон', peek: 'Можно подсмотреть жетон', unicorn: 'Можно поменять два жетона' };
 function fxTurn() {
-  if (App.ui.review) { Fx.turnDue = true; return; } Fx.turnDue = false; if (!fxMyTurn()) return;
+  if (App.ui.review || Award.on) { Fx.turnDue = true; return; } Fx.turnDue = false; if (!fxMyTurn()) return;
   const k = E.pending(App.st).kind, quiet = k === 'setup' && Fx.setupSeen; if (k === 'setup') Fx.setupSeen = true;
   Sfx.play('turn', { v: quiet ? 0.4 : 1, delay: 0.12 }); fxBuzz(quiet ? 10 : [18, 60, 18]); if (!quiet) fxBanner('令', 'Ваш ход', FX_TODO[k] || '', { cls: 'my' }); fxTitle();
 }
 function fxTitle() { const t = document.hidden && fxMyTurn() ? '● Ваш ход — ' + Fx.title : Fx.title; if (document.title !== t) document.title = t; }
 // начало раунда: лента и карта первого игрока, перелетающая к новому владельцу
 function fxRound() {
-  const st = App.st; if (!st || st.phase === 'over' || !st.round || App.ui.review || Fx.round === st.round) return; const old = Fx.first; Fx.round = st.round; Fx.first = st.first;
+  const st = App.st; if (!st || st.phase === 'over' || !st.round || App.ui.review || Award.on || Fx.round === st.round) return; const old = Fx.first; Fx.round = st.round; Fx.first = st.first;
   if (fxOff()) return; const c = fxClan(st.first), me = st.first === App.me && !App.spectator;
   fxBanner(['一', '二', '三', '四', '五'][st.round - 1], 'Раунд ' + st.round, me ? 'Вы ходите первым' : 'Первым ходит ' + c.name, { col: '#1f3a52', snd: 'round' });
   if (old != null && old !== st.first && !document.hidden) fxFly('<div class="fx-disc fst"><span class="kj">一</span></div>', fxChipXY(old), () => fxChipXY(st.first), { s0: 0.6, s1: 0.6, dur: 700, lift: -46, delay: 250, done: () => { Sfx.play('coin'); } });
@@ -9285,7 +9542,7 @@ Bus.on('state', ({ st }) => {
   // жетоны, которые спрятали, но никто не принёс (откат, переподключение), показываем сразу
   let lost = 0; for (const id of [...Fx.hid]) if (!Fx.air.has(id)) { Fx.hid.delete(id); lost = 1; } for (const q of [...Fx.hidQ.keys()]) if (!Fx.air.has('q' + q)) { Fx.hidQ.delete(q); lost = 1; }
   Fx.prev = fxSnap(st); if (lost) drawMap(); // сначала запомнить поле: иначе отрисовка снова сочтёт эти жетоны новыми и спрячет
-  fxRound(); fxTitle(); if (Fx.turnDue && !App.ui.review) fxTurn();
+  fxRound(); fxTitle(); if (Fx.turnDue && !App.ui.review && !Award.on) fxTurn();
 });
 Bus.on('turn', fxTurn);
 Bus.on('deny', () => { Sfx.play('deny'); fxBuzz([10, 40, 10]); const p = $('#prompt'); if (p && p.animate && !fxOff()) p.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 220 }); });
@@ -9670,7 +9927,7 @@ function tutClick(ev) { const b = ev.target.closest('[data-t]'); if (!b) return;
   if (k === 'next') { if (Tut.L.steps[Tut.i].rv) { if (!rv) return; if (rv.i >= rv.items.length - 1) endReview(); else reviewGo(rv.i + 1); } else Tut.i++; tutTick(); }
   else if (k === 'nextl') schoolNext(Tut.L.id); else tutExit(k); }
 function tutTick() { // проверить, не выполнен ли шаг, и обновить облачко
-  if (!Tut.on || !App.st) return; let moved = false; const N = Tut.L.steps;
+  if (!Tut.on || !App.st || Award.on) return; let moved = false; const N = Tut.L.steps;
   while (N[Tut.i] && N[Tut.i].ok && N[Tut.i].ok(App.st)) { Tut.i++; moved = true; }
   if (moved) Tut.note = '';
   if (Tut.pi !== Tut.i) { Tut.pi = Tut.i; if (!App.ui.review) setTimeout(() => { if (!Tut.on || !App.st || App.ui.review || show.cur !== 'game') return; renderPanel(); if (Tut.L.steps[Tut.i].next) setTray(false); }, 0); } // строка под картой — под новый шаг
@@ -9790,8 +10047,8 @@ const SCHOOL_POOL = [[['army', 1], ['army', 1], ['army', 1], ['army', 1], ['army
 const bPos = (a, b) => ({ t: 'b', a, b }), sPos = q => ({ t: 's', q }), cPos = q => ({ t: 'c', q });
 const LAND = [25, 9, 30]; // Земли Журавля
 const read = (t, say, o) => Object.assign({ t, say, next: 'Дальше' }, o);
-const rvStep = (round, caps, o) => Object.assign({ rv: caps, ok: st => st.round > round && !App.ui.review, low: true }, o);
-const modalOn = () => $('#modal').classList.contains('on');
+const rvStep = (round, caps, o) => Object.assign({ rv: caps, ok: st => st.round > round && !App.ui.review && !Award.on, low: true }, o);
+const modalOn = () => Award.on || $('#modal').classList.contains('on');
 const cardEl = id => $(`#cards [data-card="${id}"]`);
 // кольцо на пути к карте: ручка листа карт → карта → «Сыграть» → место на карте → «Готово»
 function cardPath(id, spots) {
@@ -10233,7 +10490,7 @@ function fromHash() {
   joinRoom(v.db, v.room);
   return true;
 }
-window.RK = { App, E, B, Bus, Net, Room, Clock, Push, pushState: () => pushState(), CID, act, voiceText: s => voiceText(s), storyAll: () => storyAll(), storyScene: (r, i) => storyScene(r, i), storyKeys: () => storyKeys(), afterUpdate, Acct, stateHash, reduceRoom, tokXY: id => tokXY(id), posXY: p => posXY(p), C: q => C(q), drawMap: () => drawMap() };
+window.RK = { App, E, B, Bus, awardFace: (id, live) => awardFace(id, live), Net, Room, Clock, Push, pushState: () => pushState(), CID, act, voiceText: s => voiceText(s), storyAll: () => storyAll(), storyScene: (r, i) => storyScene(r, i), storyKeys: () => storyKeys(), afterUpdate, Acct, stateHash, reduceRoom, tokXY: id => tokXY(id), posXY: p => posXY(p), C: q => C(q), drawMap: () => drawMap() };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
