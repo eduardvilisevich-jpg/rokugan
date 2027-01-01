@@ -737,6 +737,9 @@ body.awarding #coach,body.awarding #nsayp{visibility:hidden}
 @media (max-height:500px) and (min-aspect-ratio:1/1){#award{gap:6px;--cw:min(74vw,600px)}#award .bcard .txt{font-size:14.5px;margin-bottom:7px}#award .bcard .when{font-size:12.5px;padding-top:6px}#award .bcard h2{font-size:19px}#award .bcard .type{margin-bottom:5px}.aw-t b{font-size:17px}.aw-t i{display:none}.aw-h{min-height:34px}}
 html.calm #award.read .aw-idle,html.calm #award.read .aw-h{animation:none}
 
+/* расписная рубашка, когда рисунки загружены */
+html.cardback .aw-b{background:#0c0706 var(--cardback) center/cover no-repeat}html.cardback .aw-b::before,html.cardback .aw-b b{display:none}
+
 /* --- разбор раунда --- */
 #prompt.review{padding:0;border:1.5px solid var(--ink);box-shadow:none;background:var(--light);overflow:hidden;margin-bottom:7px}
 .rv{color:var(--ink)}
@@ -1391,6 +1394,9 @@ html[data-look="lac"]{
 }
 @media (min-width:900px){[data-look="lac"] :is(.sin,.nroom,.rules){padding:34px 40px 36px}[data-look="lac"] #setup .sfoot{margin:-18px auto 0;background:none;position:static;max-width:640px}[data-look="lac"] :is(#setup,#lobby,#rules){padding-top:28px}}
 @media (max-height:700px){[data-look="lac"] .htiles button{min-height:102px;padding:33px 5px 10px}[data-look="lac"] .hmenu>button{min-height:56px}[data-look="lac"] .hmenu{gap:6px}}
+/* «Сделать целью»: красная кнопка, выбранная — золотая */
+[data-look="lac"] .ta [data-aim]{background:none;border-image-source:var(--b-red);color:#fff1cd;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+[data-look="lac"] .ta [data-aim].on{background:none;border-image-source:var(--b-paper);color:#7a1a13;text-shadow:none}
 </style></head><body>
 <script>'use strict';
 /* =====================================================================
@@ -4509,7 +4515,7 @@ function renderHome() {
       <div class="htiles">${tile('local', 'Игра с ботами', H_IC.bots)}${tile('create', 'Создать комнату', H_IC.room)}${tile('join', 'Войти по&nbsp;коду', H_IC.code)}</div>
       <div class="h2 ln tri"><button data-adv="tut">${Icons.ui('star', 15)}<span>Обучение</span></button><button data-a="rules">${Icons.ui('book', 15)}<span>Правила</span></button><button data-a="acct" class="${Acct.me ? 'in' : ''}">${H_IC.user}<span>${Acct.me ? esc(Acct.me.login) : 'Вход'}</span></button></div>
       ${instBtn() || pushHome()}
-      <p class="hver"><button type="button" class="hvb" data-awdemo aria-label="Версия 31 декабря, 23:52. Показать, как прилетает карта">Версия: 31 декабря, 23:52</button> <button data-a="server">Сервер</button></p>
+      <p class="hver"><button type="button" class="hvb" data-awdemo aria-label="Версия 1 января, 11:31. Показать, как прилетает карта">Версия: 1 января, 11:31</button> <button data-a="server">Сервер</button></p>
     </nav></div>`;
   H.onclick = (ev) => {
     const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -6304,7 +6310,7 @@ setTimeout(pushFresh, 3000); setTimeout(pushLast, 500);
 /* ---------------- Новая версия игры ----------------
    Телефон держит открытую игру в памяти и может долго показывать старую. Номер сборки лежит в manifest.json: если на сайте он больше нашего,
    на главном экране игра обновляется сама, а посреди партии — только когда вернулись на главный. Партия при этом не теряется. */
-const BUILD_ID = +'202612312352' || 0, Upd = { at: 0, id: 0 };
+const BUILD_ID = +'202701011131' || 0, Upd = { at: 0, id: 0 };
 async function updCheck(force) {
   if (!/^http/.test(location.protocol) || window.RK_FAST || (!force && Date.now() - Upd.at < 60000)) return; Upd.at = Date.now();
   try { const r = await fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (+j.rk_build > BUILD_ID) { Upd.id = +j.rk_build; updApply(); } } catch (e) {}
@@ -8229,6 +8235,36 @@ const Live = (() => {
     harvest: { k: [0, 0.95, 0, 0.5, 0.7, 0], body: 1, c: [0.5, 0.6], lazy: 0.7, sp: ['spirit', 26, [[0, 0.95, 1]]] },
     rebellion: { k: [0, 1.05, 1, 0.5, 0.9, 0.7], body: 0, c: [0.5, 0.85], sp: ['ember', 40, [[0, 0.85, 1], [0.35, 0.5, 0.4]]] },
     shrine: { k: [0.8, 0.8, -1.5, 0.9, 1, 0], body: 1, c: [0.5, 0.6], sp: ['spirit', 16, [[0, 0.95, 1]]] }, // k дыма меньше нуля: водопад течёт вниз
+    promotion: { k: [0, 1, 1, 0.5, 0.9, 0], body: 1, c: [0.5, 0.6], sp: ['ember', 26, [[0.1, 0.6, 0.2], [0.76, 0.6, 0.2]]] },
+    honor: { k: [0, 0.9, 1, 0.5, 0.8, 0.45], body: 1, c: [0.58, 0.9], sp: ['spirit', 14, [[0, 0.95, 1]]] },
+    peace: { k: [0.9, 0.9, 0, 0.5, 0.8, 0.35], body: 1, c: [0.5, 0.95], sp: ['spirit', 14, [[0.05, 0.75, 0.9]]] },
+    purpose: { k: [0, 1, 0, 0.75, 0.8, 0], body: 1, c: [0.5, 0.6], sp: ['leaf', 9, [[0.05, 0.5, 0.95]]] },
+    bushido: { k: [0, 0.9, 0, 0.5, 0.6, 0.6], body: 1, c: [0.36, 0.9], lazy: 0.6, sp: ['leaf', 16, [[0.1, 0.6, 0.85]]] },
+    bless: { k: [0, 0.9, 0, 0.6, 0.8, 0], body: 1, c: [0.5, 0.6], sp: ['spirit', 34, [[0.15, 0.85, 0.7]]] },
+    spy: { k: [0, 1, 0, 0.55, 0.7, 0.5], body: 1, c: [0.58, 0.5], sp: ['ash', 12, [[0, 1, 1]]] },
+    exchange: { k: [1, 0.7, 0, 0.5, 0.9, 0.7], body: 0, c: [0.79, 0.84], sp: ['spirit', 14, [[0, 0.9, 1]]] },
+    reinforce: { k: [0.8, 1, 0, 0.8, 0.5, 0.75], body: 0, c: [0.5, 1.2], sp: ['ash', 34, [[0, 1, 1]]] },
+    port: { k: [1, 0.7, 0, 0.5, 0.75, 0.6], body: 0, c: [0.5, 0.58], sp: ['spirit', 20, [[0, 0.95, 1]]] },
+    levies: { k: [0, 1, 1, 0.5, 0.95, 0.4], body: 1, c: [0.5, 1], sp: ['ember', 28, [[0.16, 0.8, 0.14], [0.66, 0.8, 0.14]]] },
+    dark: { k: [0.9, 1, 1.1, 0.5, 1, 0.8], body: 1, c: [0.68, 0.78], sp: ['wisp', 22, [[0.4, 0.8, 0.45]]] },
+    purge: { k: [0, 0.9, 1, 0.55, 0.9, 1], body: 1, c: [0.78, 0.2], sp: ['ember', 30, [[0.15, 0.85, 0.7]]] },
+    animate: { k: [0.6, 1, 0, 1, 1.05, 0.7], body: 1, c: [0.5, 0.88], sp: ['wisp', 24, [[0.05, 0.95, 0.9]]] },
+    crab: { k: [1, 1, 1, 0.9, 0.9, 0.9], body: 1, c: [0.5, 0.64], sp: ['ember', 32, [[0, 0.5, 0.25], [0.73, 0.5, 0.27]]] },
+    crane: { k: [0.85, 0.7, 1, 0.45, 0.6, 0.45], body: 1, c: [0.5, 0.9], sp: ['spirit', 12, [[0.05, 0.95, 0.9]]] },
+    dragon: { k: [0, 1, 1, 0.6, 0.9, 1], body: 2, c: [0.5, 0.4], sp: ['snow', 44, [[0, 1, 1]]] },
+    lion: { k: [0, 1, 0.8, 0.8, 1, 0.35], body: 1, c: [0.5, 0.64], sp: ['ember', 34, [[0, 0.95, 1]]] },
+    phoenix: { k: [0, 1, 1, 0, 0.8, 1], body: 2, c: [0.5, 0.4], sp: ['ember', 30, [[0.1, 0.7, 0.8]]] },
+    scorpion: { k: [0, 0.9, 1, 0.3, 1, 0.9], body: 2, c: [0.62, 0.3], sp: ['spirit', 18, [[0.3, 0.55, 0.36]]] },
+    unicorn: { k: [0, 1, 0, 0.9, 0.5, 0.4], body: 1, c: [0.53, 0.74], lazy: 0.75, sp: ['spirit', 18, [[0, 0.95, 1]]] },
+    sail: { k: [1, 0.7, 0, 0.5, 0.6, 0.85], body: 0, c: [0.5, 0.82], sp: ['spirit', 14, [[0, 0.9, 1]]] },
+    empire: { k: [0, 0.6, 1, 0.5, 0.7, 0.75], body: 2, c: [0.5, 0.4], sp: ['spirit', 24, [[0.25, 0.8, 0.5]]] },
+    humility: { k: [0, 0.8, 1, 0.5, 0.85, 0.8], body: 0, c: [0.42, 0.9], lazy: 0.7, sp: ['leaf', 10, [[0.25, 0.6, 0.6]]] },
+    influence: { k: [0.6, 1, 1, 0, 0.95, 0.5], body: 1, c: [0.75, 0.1], sp: ['spirit', 16, [[0.15, 0.85, 0.65]]] },
+    lost: { k: [0.9, 1, 0, 1, 1, 0], body: 1, c: [0.5, 0.6], sp: ['wisp', 28, [[0.05, 0.85, 0.9]]] },
+    scout: { k: [0, 0.95, 0, 0.9, 1, 0.3], body: 1, c: [0.36, 0.8], sp: ['ember', 24, [[0.6, 0.9, 0.36]]] },
+    shugenja: { k: [1, 1, 0, 0.9, 0.85, 0.8], body: 0, c: [0.5, 1.3], sp: ['ember', 30, [[0.03, 0.75, 0.26], [0.1, 0.9, 0.8]]] },
+    firstcard: { k: [0.8, 0.9, 0, 0.5, 0.6, 0.8], body: 0, c: [0.5, 0.7], sp: ['leaf', 10, [[0, 0.6, 1]]] },
+    back: { k: [0, 0, 0, 0, 0.6, 0], body: 1, c: [0.5, 0.5], sp: ['spirit', 12, [[0.05, 0.9, 0.9]]] },
     flat: { k: [0, 0, 0, 0, 0, 0], body: 1, c: [0.5, 0.5], au: 0.4, sp: ['ash', 16, [[0, 1, 1]]] }, // прежний рисунок: масок нет, только блик, искры и наклон
   };
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
@@ -8262,17 +8298,22 @@ const Live = (() => {
     c+=au*(vec3(1.,.8,.44)*(bl+b2)*(.2+.3*n(v*R/5.))+vec3(1.,.9,.62)*tw*(.18+.75*bl));
     c+=a.r*K[0]*smoothstep(.16,.5,c.r)*vec3(.55,.42,.2)*pow(max(0.,sin(u.x*38.+u.y*60.+t*1.9)*sin(u.x*21.-t*1.2)),3.)*.8; // отблеск на гребнях
     vec2 e=v-.5;c*=1.-dot(e,e)*.42;gl_FragColor=vec4(c,1.);}`;
-  const SP = { ember: ['255,150,48', 0.9, -0.05], spirit: ['255,222,150', 0.6, -0.018], ash: ['214,176,96', 0.45, 0.014] };
+  const SP = { ember: ['255,150,48', 0.9, -0.05], spirit: ['255,222,150', 0.6, -0.018], ash: ['214,176,96', 0.45, 0.014], wisp: ['168,96,255', 0.75, -0.02], snow: ['214,226,244', 0.8, 0.03], leaf: ['', 0.95, 0.03] };
+  const LEAF = (() => { const p = new Path2D(), Q = [[0, 1], [25, 0.4], [50, 0.95], [76, 0.36], [102, 0.8], [126, 0.3], [150, 0.44], [180, 0.26]], P = Q.concat(Q.slice(1, -1).reverse().map(([a, r]) => [-a, r])); P.forEach(([a, r], k) => { const x = Math.sin(a * Math.PI / 180) * r, y = -Math.cos(a * Math.PI / 180) * r; p[k ? 'lineTo' : 'moveTo'](x, y); }); p.closePath(); p.rect(-0.045, 0.2, 0.09, 0.85); return p; })();
   let dots = {};
   const dot = col => dots[col] || (dots[col] = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,248,224,1)'); r.addColorStop(0.18, `rgba(${col},.95)`); r.addColorStop(0.45, `rgba(${col},.28)`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; })());
   const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
   // искры, огоньки, пепел: место зависит только от времени, поэтому кадр можно нарисовать для любого t
   function sparks(g, w, h, cfg, t, L, fx, fy) {
-    const [kind, num, zones] = cfg.sp, [col, a0, vy] = SP[kind], im = dot(col); g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+    const [kind, num, zones] = cfg.sp, [col, a0, vy] = SP[kind], leaf = kind === 'leaf', fall = vy > 0, im = leaf ? null : dot(col); g.clearRect(0, 0, w, h); g.globalCompositeOperation = leaf ? 'source-over' : 'lighter';
     for (let i = 0; i < num; i++) {
       const life = 5 + rnd(i) * 6, ph = t / life + rnd(i + 50), k = Math.floor(ph), f = ph - k, z = zones[i % zones.length], s = i * 13 + k * 7, near = rnd(s + 3);
-      const x = z[0] + rnd(s) * z[2] + Math.sin(t * (0.5 + rnd(i + 9)) + i) * 0.018 + f * 0.05 * (rnd(s + 5) - 0.3) + L[0] * near * 0.05, y = (kind === 'ash' ? rnd(s + 1) : z[1] - rnd(s + 1) * 0.3) + vy * f * life * (0.6 + near) + L[1] * near * 0.04;
-      const r = w * (0.004 + near * near * 0.012) * (kind === 'spirit' ? 1.25 : 1); g.globalAlpha = a0 * Math.sin(Math.PI * f) * (0.55 + 0.45 * Math.sin(t * 5 + i * 3)); g.drawImage(im, ((x - 0.5) / fx + 0.5) * w - r, ((y - 0.5) / fy + 0.5) * h - r, r * 2, r * 2);
+      const x = z[0] + rnd(s) * z[2] + Math.sin(t * (0.5 + rnd(i + 9)) + i) * 0.018 + f * 0.05 * (rnd(s + 5) - 0.3) + L[0] * near * 0.05, y = (fall ? leaf ? z[1] - rnd(s + 1) * 0.55 : rnd(s + 1) : z[1] - rnd(s + 1) * 0.3) + vy * f * life * (0.6 + near) + L[1] * near * 0.04;
+      const r = w * (0.004 + near * near * 0.012) * (kind === 'spirit' ? 1.25 : 1); 
+      if (leaf) { // кленовый лист: кружится, пока падает
+        const q = w * (0.008 + near * 0.013); g.save(); g.translate(((x - 0.5 + Math.sin(t * 0.9 + i * 2) * 0.03) / fx + 0.5) * w, ((y - 0.5) / fy + 0.5) * h); g.rotate(t * (0.5 + rnd(i)) * (i % 2 ? 1 : -1) + i); g.scale(q, q * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1 + i * 1.7)))); g.globalAlpha = a0 * Math.min(1, Math.sin(Math.PI * f) * 2.2); g.fillStyle = i % 4 ? i % 2 ? '#a81a1e' : '#c42a22' : '#c99a3e'; g.fill(LEAF); g.restore(); continue;
+      }
+      g.globalAlpha = a0 * Math.sin(Math.PI * f) * (kind === 'snow' ? 1 : 0.55 + 0.45 * Math.sin(t * 5 + i * 3)); g.drawImage(im, ((x - 0.5) / fx + 0.5) * w - r, ((y - 0.5) / fy + 0.5) * h - r, r * 2, r * 2);
     }
     g.globalAlpha = 1;
   }
@@ -8312,8 +8353,8 @@ const Live = (() => {
 Art.photo = (id, big) => { const c = (window.RK_CARDS || {})[id]; return c ? (big ? c.i : c.s) : ''; };
 Art.svg = id => { const s = Art.card(id); return s ? 'svg:data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg width="960" height="720" ')) : ''; };
 function loadCards() {
-  if (window.RK_CARDS || loadCards.on) return; loadCards.on = true; const s = document.createElement('script'); s.src = 'cards.js?v=57e83608'; s.async = true;
-  s.onload = () => { if (App.st && show.cur === 'game') renderPanel(); }; s.onerror = () => { s.remove(); }; document.head.appendChild(s);
+  if (window.RK_CARDS || loadCards.on) return; loadCards.on = true; const s = document.createElement('script'); s.src = 'cards.js?v=a607b4c9'; s.async = true;
+  s.onload = () => { const k = (window.RK_CARDS || {}).back; if (k && k.b) { document.documentElement.style.setProperty('--cardback', `url(${k.b})`); document.documentElement.classList.add('cardback'); } if (App.st && show.cur === 'game') renderPanel(); }; s.onerror = () => { s.remove(); }; document.head.appendChild(s);
 }
 setTimeout(loadCards, 900);
 
